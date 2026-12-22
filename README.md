@@ -1,0 +1,130 @@
+# 배달 라이더 운행·수입 일지 — 웹 배포 패키지
+
+포항 배달라이더협회 회원 누구나 **피클(Pickle) 앱 없이 일반 웹 브라우저**에서 열어 자기 기록을 남길 수 있도록 만든 독립 실행 패키지입니다.
+서버·로그인·데이터베이스가 없고, 기록은 사용자의 브라우저(`localStorage`)에만 저장됩니다. GitHub Pages 같은 정적 호스팅에 폴더째 올리면 바로 동작합니다.
+
+## 파일 구성
+
+| 파일 | 설명 |
+| --- | --- |
+| `index.html` | 앱 전체(HTML·CSS·JS 포함, 단일 진입점). 외부 의존은 웹폰트 CDN 두 개뿐 |
+| `manifest.json` | PWA 매니페스트 (이름 `배달 라이더 운행·수입 일지`, `short_name` `운행일지`, `standalone`) |
+| `icon-192.png` / `icon-512.png` | 홈 화면 추가용 앱 아이콘 (파란색·흰색 스쿠터 + 수입 그래프 박스, 자체 제작) |
+| `README.md` | 이 문서 |
+| `LICENSE` (선택) | 배포 시 원하는 라이선스 파일이 있으면 함께 올리세요 |
+
+## 기능 요약
+
+- **오늘 기록**: 날짜별 배민·쿠팡·일반대행·기타·미션달성 매출과 건수(`−`/`+` 스테퍼), 원천징수 3.3%·산재보험·고용보험 자동 계산, 공제 적용/미적용, 지출(유류비·식비·정비), 주행거리·운행시간·메모, 하루 순수익·콜당 단가·시간당 수익 표시
+- **달력·통계·목표**: 남은 목표, 내 운행 분석 코치, 명예의 전당(최고 일 매출·**최고 평균단가 + 달성 날짜**·연속 운행·배지 12종), 월간 달력, 주간/월간 누적 요약, 플랫폼별 수익 비중, 요일별 수익 패턴, 오늘/이번 달 목표(매출·건수)
+- **데이터 백업 · 복원**(웹판 추가): `달력·통계·목표` 탭 최하단 카드에서 백업 JSON 저장 / 불러오기
+- 흰색·연한 하늘색 고정 톤(`color-scheme: light`, `theme-color #F5F9FF`), 협회 홈페이지(`https://phdra26.github.io/`) 푸터 바로가기 유지
+
+### 피클 미니앱 원본과 다른 점 (웹 배포용 조정)
+
+1. **저장 키 네임스페이스** — 같은 출처(`phdra26.github.io`)의 다른 페이지와 `localStorage` 키가 겹치지 않도록 모든 키에 `phdra_log_` 접두사를 붙였습니다.
+   - 날짜별 기록: `phdra_log_log_YYYY-MM-DD`
+   - 목표: `phdra_log_goal_daily`, `phdra_log_goal_monthly`, `phdra_log_goal_daily_sales`, `phdra_log_goal_daily_count`, `phdra_log_goal_monthly_sales`, `phdra_log_goal_monthly_count`
+   - 자동 원천징수 기본값: `phdra_log_auto_withholding_default`
+   - 축하 카드 확인 기록: `phdra_log_honor_ack`
+2. **외부 웹폰트** — [Pretendard](https://github.com/orioncactus/pretendard)(jsDelivr)와 JetBrains Mono(Google Fonts)를 `<link>`로 불러오고, 차단·오프라인이면 `system-ui` 등 시스템 폰트로 자연스럽게 폴백합니다.
+3. **PWA / 홈 화면 추가 메타** — `manifest.json`, `apple-touch-icon`, `theme-color`, `description`·`og:title`·`og:description` 추가. 브라우저 메뉴의 "홈 화면에 추가"로 앱처럼 열 수 있습니다(HTTPS 필요).
+4. **백업 · 복원 UI** — 브라우저 기본 `confirm()`/`alert()` 대신 페이지 내 확인 시트를 사용합니다.
+5. **개인 데이터 무포함** — 윤철님의 실제 기록·시드 데이터·하드코딩된 금액은 들어 있지 않습니다. 빈 상태로 시작합니다.
+
+## 백업 파일 형식
+
+`백업 파일 저장`을 누르면 `phdra-income-backup-YYYY-MM-DD.json` 파일이 내려받아집니다.
+
+```json
+{
+  "schema": "phdra-rider-income-log-v1",
+  "exported_at": "2026-12-22T01:35:00.000Z",
+  "entries": {
+    "2026-12-22": {
+      "mode": "platform",
+      "baemin": 50000, "baeminCount": 10,
+      "coupang": 120000, "coupangCount": 30,
+      "daehaeng": 0, "daehaengCount": 0,
+      "other": 0, "otherCount": 0, "mission": 5000,
+      "total": 0, "deliveries": 40,
+      "fuel": 10000, "food": 5000, "repair": 0,
+      "withholding": 5770, "industrial": 1230, "employment": 1120,
+      "autoWithholding": true, "autoIndustrial": true, "autoEmployment": true,
+      "deductionEnabled": true,
+      "km": 85.5, "hours": 8, "minutes": 30, "memo": ""
+    }
+  },
+  "settings": {
+    "dailySales": 200000,
+    "dailyCount": 50,
+    "monthlySales": 5000000,
+    "autoWithholdingDefault": true
+  }
+}
+```
+
+- 복원 시 `schema`가 `phdra-rider-income-log-v1`인지, `entries`의 날짜가 실제 `YYYY-MM-DD`인지 검증합니다. 손상된 JSON·다른 형식·빈 데이터는 카드 안에 친절한 오류 메시지로 안내합니다.
+- **기존 데이터와 병합**: 같은 날짜 기록과 백업에 들어 있는 설정만 바꾸고, 백업에 없는 기존 날짜는 그대로 둡니다.
+- **전체 덮어쓰기**: 이 기기의 `phdra_log_*` 기록·설정을 모두 지우고 백업 내용으로만 바꿉니다.
+- 복원 후 화면(오늘 기록·달력·통계·명예의 전당·목표)이 즉시 다시 그려집니다.
+
+## GitHub Pages 배포 방법
+
+`phdra26` 계정에는 현재 공개 저장소 `phdra26.github.io` 하나만 있습니다. 아래 둘 중 하나를 고릅니다.
+
+### 방법 A — 새 저장소 `phdra26/rider-income-log` (권장)
+
+- 주소: `https://phdra26.github.io/rider-income-log/`
+- 기존 협회 홈페이지 저장소(`phdra26.github.io`)는 전혀 수정하지 않습니다. 이 패키지 전용 저장소라 관리·롤백이 쉽습니다.
+
+```bash
+# 예시: 이 폴더에서 git 저장소를 만들고 phdra26 계정으로 새 공개 저장소를 생성·푸시
+cd phdra-rider-income-log-web
+git init -b main
+git add .
+git commit -m "Add standalone rider income log web app"
+gh repo create phdra26/rider-income-log --public --source=. --remote=origin --push \
+  --description "배달 라이더 운행·수입 일지 (웹)"
+# GitHub Pages 활성화 (main 브랜치 루트)
+gh api -X POST repos/phdra26/rider-income-log/pages \
+  -f 'source[branch]=main' -f 'source[path]=/'
+```
+
+또는 GitHub 웹에서: 저장소 생성 → 이 폴더의 파일 업로드 → **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**.
+
+### 방법 B — 기존 `phdra26.github.io` 저장소의 `rider-log/` 하위 폴더
+
+- 주소: `https://phdra26.github.io/rider-log/`
+- 이미 Pages가 켜져 있어(브랜치 `main`, 루트, 상태 `built`) 폴더를 추가하고 push하면 바로 서빙됩니다.
+- 기존 루트 `index.html` 등 파일은 그대로 두고 `rider-log/` 폴더만 추가합니다.
+
+```bash
+git clone https://github.com/phdra26/phdra26.github.io.git
+mkdir -p phdra26.github.io/rider-log
+cp phdra-rider-income-log-web/* phdra26.github.io/rider-log/
+cd phdra26.github.io && git add rider-log && git commit -m "Add rider income log web app" && git push
+```
+
+> 두 방법 모두 주소가 `phdra26.github.io` 출처이므로 브라우저 저장소를 사이트와 공유합니다. 이 패키지의 모든 키는 `phdra_log_` 접두사라 기존 홈페이지·후원 페이지 키와 충돌하지 않습니다.
+
+### 배포 후 확인 체크리스트
+
+1. 배포 주소가 200으로 열리고, 상단 탭(오늘 기록 / 달력·통계·목표)과 푸터 협회 링크가 보이는지
+2. `manifest.json`, `icon-192.png`, `icon-512.png`가 모두 200으로 응답하는지
+3. `달력·통계·목표` 탭 맨 아래 **데이터 백업 · 복원** 카드에서 백업 저장 → 새 브라우저(또는 시크릿 창)에서 불러오기가 되는지
+4. 모바일 브라우저 메뉴의 "홈 화면에 추가"로 설치했을 때 이름 `운행일지`와 아이콘이 나오는지 (HTTPS에서만 동작)
+
+## 주의 사항
+
+- 기록은 **그 브라우저의 저장 공간에만** 남습니다. 서버 동기화가 없으므로 폰을 바꾸거나 브라우저 캐시/사이트 데이터를 지우면 사라집니다. 반드시 `백업 파일 저장`으로 백업해 두세요.
+- 시크릿(비공개) 창에서는 창을 닫으면 기록이 사라집니다.
+- 백업 JSON에는 개인 운행·수입 기록이 들어 있으니 공유하지 마세요. 복원은 같은 앱 화면의 `백업 불러오기`로만 하면 됩니다.
+- 외부 폰트 CDN이 막힌 환경에서도 시스템 폰트로 동작합니다 (기능에는 영향 없음).
+- 이 패키지는 `mini-apps/rider-income-log/index.html`의 최신 버전(최고 평균단가 + 달성 날짜 포함)을 기반으로 하며, 원본 미니앱과 저장값은 건드리지 않았습니다.
+
+## 폰트·아이콘
+
+- **Pretendard** — SIL Open Font License 1.1, jsDelivr CDN(`cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9`)
+- **JetBrains Mono** — SIL Open Font License 1.1, Google Fonts
+- **앱 아이콘** — 이 패키지를 위해 Pillow로 새로 그린 자체 제작 이미지 (외부 이미지 사용 없음)
