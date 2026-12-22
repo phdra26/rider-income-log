@@ -3185,10 +3185,11 @@
     { id: 'd10', icon: '🏆', name: '일 10만 원', tone: 'blue', desc: '하루 세전 매출 10만 원 이상', test: function (s) { return s.bestDay >= 100000; } },
     { id: 'd20', icon: '🏆', name: '일 20만 원', tone: 'blue', desc: '하루 세전 매출 20만 원 이상', test: function (s) { return s.bestDay >= 200000; } },
     { id: 'd30', icon: '🏆', name: '일 30만 원', tone: 'blue', desc: '하루 세전 매출 30만 원 이상', test: function (s) { return s.bestDay >= 300000; } },
-    { id: 'c5', icon: '⚡', name: '단가 5천 원+', tone: 'gold', desc: '최고 평균단가 5,000원 이상', test: function (s) { return s.bestCall >= 5000; } },
-    { id: 'c7', icon: '⚡', name: '단가 7천 원+', tone: 'gold', desc: '최고 평균단가 7,000원 이상', test: function (s) { return s.bestCall >= 7000; } },
-    { id: 'c10', icon: '⚡', name: '단가 1만 원+', tone: 'gold', desc: '최고 평균단가 10,000원 이상', test: function (s) { return s.bestCall >= 10000; } }
+    { id: 'n100', icon: '📦', name: '누적 100건', tone: 'gold', desc: '누적 배달 100건 달성', test: function (s) { return s.totalDel >= 100; } },
+    { id: 'n1000', icon: '📦', name: '누적 1,000건', tone: 'gold', desc: '누적 배달 1,000건 달성', test: function (s) { return s.totalDel >= 1000; } },
+    { id: 'n5000', icon: '📦', name: '누적 5,000건', tone: 'gold', desc: '누적 배달 5,000건 달성', test: function (s) { return s.totalDel >= 5000; } }
   ];
+  var COUNT_TIERS = [100, 1000, 5000];
 
   function isRunDay(r) { return !!r && (revenueOf(r) > 0 || deliveriesOf(r) > 0); }
 
@@ -3231,7 +3232,7 @@
   }
 
   function computeHonor(skipDate) {
-    var out = { bestDay: 0, bestDayDate: '', bestCall: 0, bestCallDate: '', longest: 0, current: 0, runDays: 0, hasRecord: false };
+    var out = { bestDay: 0, bestDayDate: '', bestCall: 0, bestCallDate: '', longest: 0, current: 0, runDays: 0, hasRecord: false, totalDel: 0 };
     var runSet = {};
     var keys = Object.keys(records);
     for (var i = 0; i < keys.length; i++) {
@@ -3240,6 +3241,7 @@
       var r = records[ds];
       if (!r) continue;
       out.hasRecord = true;
+      out.totalDel += deliveriesOf(r);
       if (!isRunDay(r)) continue;
       runSet[ds] = true;
       out.runDays++;
@@ -3365,6 +3367,15 @@
         });
       }
     }
+    for (var ci = 0; ci < COUNT_TIERS.length; ci++) {
+      var ct = COUNT_TIERS[ci];
+      if (full.totalDel >= ct && past.totalDel < ct) {
+        out.push({
+          key: 'cnt' + ct, icon: '📦', kind: '누적 건수 배지', isCount: true,
+          value: ct, prev: past.totalDel, total: full.totalDel, delta: full.totalDel - past.totalDel
+        });
+      }
+    }
     return out;
   }
 
@@ -3379,11 +3390,18 @@
     var sig = congratsItems.map(function (c) { return c.key + ':' + c.value; }).join('|');
     if (sig !== congratsSig || card.hidden) {
       congratsSig = sig;
-      var hasRec = false, hasStreak = false;
-      congratsItems.forEach(function (c) { if (c.isStreak) hasStreak = true; else hasRec = true; });
-      $('congratsTitle').textContent = (hasRec && hasStreak)
+      var hasRec = false, hasStreak = false, hasCount = false, badgeN = 0;
+      congratsItems.forEach(function (c) {
+        if (c.isStreak) { hasStreak = true; badgeN++; }
+        else if (c.isCount) { hasCount = true; badgeN++; }
+        else hasRec = true;
+      });
+      $('congratsTitle').textContent = (hasRec && badgeN > 0)
         ? '기록도 배지도 새로 세웠어요!'
-        : hasStreak ? '새 연속 운행 배지를 달성했어요!' : '오늘 최고 기록을 갈아치웠어요!';
+        : badgeN >= 2 ? ('새 운행 배지 ' + badgeN + '개를 달성했어요!')
+        : hasStreak ? '새 연속 운행 배지를 달성했어요!'
+        : hasCount ? '누적 건수 배지를 달성했어요!'
+        : '오늘 최고 기록을 갈아치웠어요!';
       var list = $('congratsList');
       list.textContent = '';
       var frag = document.createDocumentFragment();
@@ -3408,6 +3426,10 @@
           kind.textContent = '연속 운행 배지';
           val.textContent = c.value + '일 연속 달성!';
           sub.textContent = '이전 최장 ' + c.prev + '일 연속';
+        } else if (c.isCount) {
+          kind.textContent = '누적 건수 배지';
+          val.textContent = '누적 ' + fmtInt(c.value) + '건 달성!';
+          sub.textContent = '이전 누적 ' + fmtInt(c.prev) + '건 · 지금 누적 ' + fmtInt(c.total) + '건';
         } else {
           kind.textContent = c.kind;
           val.textContent = withWon(c.value);
@@ -3419,7 +3441,7 @@
         main.appendChild(sub);
         var delta = document.createElement('span');
         delta.className = 'con_delta';
-        delta.textContent = '+' + (c.isStreak ? c.delta + '일' : fmtAmount(c.delta) + '원');
+        delta.textContent = '+' + (c.isStreak ? c.delta + '일' : c.isCount ? fmtInt(c.delta) + '건' : fmtAmount(c.delta) + '원');
         li.appendChild(ico);
         li.appendChild(main);
         li.appendChild(delta);
