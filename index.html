@@ -617,24 +617,28 @@
   .weekrow .sat { color: var(--sat); }
   .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
   .cell {
-    min-height: 56px;
+    min-height: 64px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    gap: 1px;
-    padding: 7px 1px 5px;
+    gap: 0;
+    padding: 6px 1px 5px;
     border-radius: 10px;
     background: transparent;
     color: var(--text);
     overflow: hidden;
   }
   .cell.blank { pointer-events: none; }
-  .cell .d { font-size: 12.5px; font-weight: 600; line-height: 16px; }
-  .cell .a { max-width: 100%; font-size: 10.5px; font-weight: 700; line-height: 13px; letter-spacing: -0.03em; white-space: nowrap; }
+  .cell .d { font-size: 12.5px; font-weight: 600; line-height: 15px; }
+  .cell .a { max-width: 100%; font-size: 10px; font-weight: 700; line-height: 12px; letter-spacing: -0.03em; white-space: nowrap; }
+  .cell .a.long { font-size: 9px; letter-spacing: -0.04em; }
   .cell .a.pos { color: var(--navy); }
   .cell .a.neg { color: var(--red); }
   .cell .a.zero { color: var(--quiet); }
+  .cell .c { max-width: 100%; margin-top: 1px; font-size: 9.5px; font-weight: 700; line-height: 11px; letter-spacing: -0.02em; white-space: nowrap; color: var(--quiet); }
+  .cell .c.long { font-size: 8.5px; letter-spacing: -0.03em; }
+  .cell.sel .c { color: var(--on-key); }
   .cell.today .d::after {
     content: "";
     display: inline-block;
@@ -1942,6 +1946,12 @@
     }
     return sign + a.toLocaleString('ko-KR');
   }
+  /* calendar cell delivery count: 58건, and 1,234건 shrinks via .long when needed */
+  function compactCount(n) {
+    n = Math.round(n || 0);
+    if (n <= 0) return '';
+    return fmtInt(n) + '건';
+  }
 
   /* ---------- storage (never written at page load) ---------- */
   /* 웹 배포본: phdra26.github.io 의 다른 페이지와 겹치지 않도록 모든 키에 phdra_log_ 접두사 사용 */
@@ -2610,7 +2620,8 @@
       if (ds === selectedDate) btn.classList.add('sel');
       var r = records[ds];
       var aria = viewM + '월 ' + d + '일 ' + WEEK[new Date(viewY, viewM - 1, d).getDay()] + '요일';
-      if (r) aria += ', 순수익 ' + withWon(netOf(r));
+      var del = r ? deliveriesOf(r) : 0;
+      if (r) aria += ', 순수익 ' + withWon(netOf(r)) + (del > 0 ? ', ' + fmtInt(del) + '건' : '');
       btn.setAttribute('aria-label', aria);
       var dEl = document.createElement('span');
       dEl.className = 'd';
@@ -2619,9 +2630,17 @@
       if (r) {
         var aEl = document.createElement('span');
         var net = netOf(r);
-        aEl.className = 'a ' + (net < 0 ? 'neg' : net === 0 ? 'zero' : 'pos');
-        aEl.textContent = compactNet(net);
+        var aTxt = compactNet(net);
+        aEl.className = 'a ' + (net < 0 ? 'neg' : net === 0 ? 'zero' : 'pos') + (aTxt.length >= 7 ? ' long' : '');
+        aEl.textContent = aTxt;
         btn.appendChild(aEl);
+        if (del > 0) {
+          var cEl = document.createElement('span');
+          var cTxt = compactCount(del);
+          cEl.className = 'c' + (cTxt.length >= 7 ? ' long' : '');
+          cEl.textContent = cTxt;
+          btn.appendChild(cEl);
+        }
       }
       frag.appendChild(btn);
     }
