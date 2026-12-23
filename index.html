@@ -692,6 +692,12 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .sumfilters { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0 0 10px; }
+  .sumseg { display: inline-flex; gap: 2px; max-width: 100%; padding: 3px; border-radius: 999px; background: var(--fill); border: 1px solid #e3edfa; }
+  .sumchip { min-height: 44px; padding: 0 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--quiet); display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; transition: background 160ms ease,color 160ms ease,box-shadow 160ms ease; }
+  .sumchip[aria-pressed="true"] { background: var(--brand-grad); color: var(--on-key); box-shadow: 0 2px 8px rgba(29,111,232,0.22); }
+  .sumsub { margin: -5px 0 8px; font-size: 12px; font-weight: 800; color: var(--brand-deep); }
+  .sumnote { margin: 9px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--quiet); }
 
   /* revenue analysis – platform share & weekday pattern */
   .ancard { padding-bottom: 14px; }
@@ -1753,9 +1759,21 @@
                 <button type="button" class="segbtn" data-period="month" aria-pressed="false">이번 달</button>
               </div>
             </div>
+            <div class="sumfilters">
+              <div class="sumseg" id="weekModeSeg" role="group" aria-label="주간 기준">
+                <button type="button" class="sumchip" data-wmode="mon" aria-pressed="true">월~일</button>
+                <button type="button" class="sumchip" data-wmode="coupang" aria-pressed="false">쿠팡 주간 (수~화)</button>
+              </div>
+              <div class="sumseg" id="platformSeg" role="group" aria-label="플랫폼 보기">
+                <button type="button" class="sumchip" data-pf="all" aria-pressed="true">전체</button>
+                <button type="button" class="sumchip" data-pf="coupang" aria-pressed="false">쿠팡</button>
+                <button type="button" class="sumchip" data-pf="baemin" aria-pressed="false">배민</button>
+              </div>
+            </div>
             <p class="periodcap" id="sumRange">이번 주 · 12월 21일(월) ~ 27일(일)</p>
+            <p class="sumsub" id="sumSub" hidden></p>
             <p class="sumnet">
-              <span class="sumlabel">순수익</span>
+              <span class="sumlabel" id="sumLabel">순수익</span>
               <span class="sumnum" id="sumNet">0원</span>
             </p>
             <div class="percall">
@@ -1788,6 +1806,7 @@
                 <dd id="sumKm">0km</dd>
               </div>
             </dl>
+            <p class="sumnote" id="sumNote" hidden>지출·주행거리는 전체 보기에서 합산돼요</p>
           </section>
 
           <section class="card ancard" aria-labelledby="pbTitle" id="platformShareCard">
@@ -2020,6 +2039,8 @@
   var KEY_GOAL_MONTHLY_SALES = STORAGE_NS + 'goal_monthly_sales';
   var KEY_GOAL_MONTHLY_COUNT = STORAGE_NS + 'goal_monthly_count';
   var KEY_AUTO_WITHHOLD_DEFAULT = STORAGE_NS + 'auto_withholding_default';
+  var KEY_SUM_WEEK = STORAGE_NS + 'summary_week_mode';
+  var KEY_SUM_PF = STORAGE_NS + 'summary_platform';
 
   function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -2033,6 +2054,8 @@
   var viewM = now.getMonth() + 1;
   var activeTab = 'record';
   var period = 'week';
+  var summaryWeekMode = 'mon';
+  var summaryPlatform = 'all';
   var currentMode = 'platform';
   var records = {};
   var goals = { daily: 0, monthly: 0, dailySales: 0, dailyCount: 0, monthlySales: 0, monthlyCount: 0 };
@@ -2151,15 +2174,22 @@
     return fri;
   }
   function baeminPayDate(ds) { return addBiz(ds, 3); }
+  function payoutSplit(r) {
+    if (!r || r.mode === 'simple') return { coupang: 0, baemin: 0 };
+    var rev = revenueOf(r), cp = r.coupang || 0, bm = r.baemin || 0;
+    if (rev <= 0) return { coupang: 0, baemin: 0 };
+    var pool = rev - deductionOf(r);
+    var cpAmt = cp > 0 ? Math.round(pool * cp / rev) : 0;
+    var bmAmt = bm > 0 ? (cp + bm === rev ? pool - cpAmt : Math.round(pool * bm / rev)) : 0;
+    return { coupang: cpAmt, baemin: bmAmt };
+  }
   function payoutItemsFor(ds, r) {
     if (!r || r.mode === 'simple') return [];
     var rev = revenueOf(r), cp = r.coupang || 0, bm = r.baemin || 0;
     if (rev <= 0 || (cp <= 0 && bm <= 0)) return [];
-    var pool = rev - deductionOf(r), out = [];
-    var cpAmt = cp > 0 ? Math.round(pool * cp / rev) : 0;
-    var bmAmt = bm > 0 ? (cp + bm === rev ? pool - cpAmt : Math.round(pool * bm / rev)) : 0;
-    if (cp > 0) { var wk = coupangWeek(ds); out.push({ date: coupangPayDate(ds), pf: 'coupang', from: wk.s, to: wk.e, amt: cpAmt }); }
-    if (bm > 0) out.push({ date: baeminPayDate(ds), pf: 'baemin', from: ds, to: ds, amt: bmAmt });
+    var sp = payoutSplit(r), out = [];
+    if (cp > 0) { var wk = coupangWeek(ds); out.push({ date: coupangPayDate(ds), pf: 'coupang', from: wk.s, to: wk.e, amt: sp.coupang }); }
+    if (bm > 0) out.push({ date: baeminPayDate(ds), pf: 'baemin', from: ds, to: ds, amt: sp.baemin });
     return out;
   }
   function allPayoutItems() {
@@ -2260,6 +2290,9 @@
     goals.monthlySales = parseInt(String(storeGet(KEY_GOAL_MONTHLY_SALES) || '').replace(/\D/g, ''), 10) || 0;
     goals.monthlyCount = parseInt(String(storeGet(KEY_GOAL_MONTHLY_COUNT) || '').replace(/\D/g, ''), 10) || 0;
     autoWithholdingDefault = storeGet(KEY_AUTO_WITHHOLD_DEFAULT) === '1';
+    summaryWeekMode = storeGet(KEY_SUM_WEEK) === 'coupang' ? 'coupang' : 'mon';
+    var sumPfStored = storeGet(KEY_SUM_PF);
+    summaryPlatform = (sumPfStored === 'coupang' || sumPfStored === 'baemin') ? sumPfStored : 'all';
   }
 
   /* ---------- form fields ---------- */
@@ -3057,33 +3090,81 @@
     renderWeekdayPattern(list, label);
   }
 
-  function renderSummary() {
-    var wkStart = startOfWeek(todayStr), wkEnd = addDays(wkStart, 6);
-    var mm = monthStartEnd();
+  function summaryRange() {
     var isWeek = period === 'week';
-    var list = isWeek ? datesInRange(wkStart, wkEnd) : datesInRange(mm.start, mm.end);
+    if (!isWeek) {
+      var mm = monthStartEnd();
+      return { start: mm.start, end: mm.end, label: '이번 달 · ' + mm.y + '년 ' + mm.m + '월', coupang: false };
+    }
+    if (summaryWeekMode === 'coupang') {
+      var cw = coupangWeek(todayStr);
+      return { start: cw.s, end: cw.e, label: '쿠팡 주간 · ' + weekRangeCaption(cw.s, cw.e), coupang: true };
+    }
+    var ws = startOfWeek(todayStr), we = addDays(ws, 6);
+    return { start: ws, end: we, label: '이번 주 · ' + weekRangeCaption(ws, we), coupang: false };
+  }
+  function platformSummary(list, pf) {
+    var t = { rev: 0, ded: 0, net: 0, deliveries: 0 };
+    for (var i = 0; i < list.length; i++) {
+      var r = records[list[i]];
+      if (!r || r.mode === 'simple') continue;
+      var pr = pf === 'coupang' ? (r.coupang || 0) : (r.baemin || 0);
+      var pc = pf === 'coupang' ? (r.coupangCount || 0) : (r.baeminCount || 0);
+      var sp = payoutSplit(r);
+      var netPart = pf === 'coupang' ? sp.coupang : sp.baemin;
+      t.rev += pr; t.deliveries += pc; t.net += netPart; t.ded += pr - netPart;
+    }
+    return t;
+  }
+  function renderSummary() {
+    var rng = summaryRange();
+    var list = datesInRange(rng.start, rng.end);
     var t = sumDates(list);
     var segBtns = document.querySelectorAll('#periodSeg .segbtn');
     for (var i = 0; i < segBtns.length; i++) {
       var on = segBtns[i].getAttribute('data-period') === period;
       segBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
     }
-    $('sumRange').textContent = isWeek
-      ? ('이번 주 · ' + weekRangeCaption(wkStart, wkEnd))
-      : ('이번 달 · ' + mm.y + '년 ' + mm.m + '월');
+    $('weekModeSeg').hidden = period !== 'week';
+    var wmBtns = document.querySelectorAll('#weekModeSeg .sumchip');
+    for (var w = 0; w < wmBtns.length; w++) wmBtns[w].setAttribute('aria-pressed', wmBtns[w].getAttribute('data-wmode') === summaryWeekMode ? 'true' : 'false');
+    var pfBtns = document.querySelectorAll('#platformSeg .sumchip');
+    for (var f = 0; f < pfBtns.length; f++) pfBtns[f].setAttribute('aria-pressed', pfBtns[f].getAttribute('data-pf') === summaryPlatform ? 'true' : 'false');
+    var single = summaryPlatform !== 'all';
+    var pfName = summaryPlatform === 'coupang' ? '쿠팡' : '배민';
+    $('sumRange').textContent = rng.label + (single ? ' · ' + pfName + '만' : '');
+    var subEl = $('sumSub');
+    if (rng.coupang) { subEl.hidden = false; subEl.textContent = '정산 예정 ' + payDateText(coupangPayDate(todayStr)); }
+    else { subEl.hidden = true; subEl.textContent = ''; }
     var netEl = $('sumNet');
-    netEl.textContent = withWon(t.net);
-    netEl.classList.toggle('neg', t.net < 0);
-    $('sumRev').textContent = withWon(t.rev);
-    $('sumDed').textContent = withWon(t.ded);
-    $('sumAfterTax').textContent = withWon(t.rev - t.ded);
-    $('sumExp').textContent = withWon(t.exp);
-    $('sumPerCall').textContent = t.deliveries > 0 ? withWon(t.rev / t.deliveries) : '–';
-    $('sumDel').textContent = fmtInt(t.deliveries) + '건';
-    $('sumKm').textContent = fmtKm(t.km) + 'km';
+    if (single) {
+      var p = platformSummary(list, summaryPlatform);
+      netEl.textContent = withWon(p.net);
+      netEl.classList.toggle('neg', p.net < 0);
+      $('sumLabel').textContent = '순수익 · ' + pfName + '만 (지출 제외)';
+      $('sumRev').textContent = withWon(p.rev);
+      $('sumDed').textContent = withWon(p.ded);
+      $('sumAfterTax').textContent = withWon(p.rev - p.ded);
+      $('sumExp').textContent = '–';
+      $('sumPerCall').textContent = p.deliveries > 0 ? withWon(p.rev / p.deliveries) : '–';
+      $('sumDel').textContent = fmtInt(p.deliveries) + '건';
+      $('sumKm').textContent = '–';
+      $('sumNote').hidden = false;
+    } else {
+      netEl.textContent = withWon(t.net);
+      netEl.classList.toggle('neg', t.net < 0);
+      $('sumLabel').textContent = '순수익';
+      $('sumRev').textContent = withWon(t.rev);
+      $('sumDed').textContent = withWon(t.ded);
+      $('sumAfterTax').textContent = withWon(t.rev - t.ded);
+      $('sumExp').textContent = withWon(t.exp);
+      $('sumPerCall').textContent = t.deliveries > 0 ? withWon(t.rev / t.deliveries) : '–';
+      $('sumDel').textContent = fmtInt(t.deliveries) + '건';
+      $('sumKm').textContent = fmtKm(t.km) + 'km';
+      $('sumNote').hidden = true;
+    }
     renderAnalysis();
   }
-
   function setGoalRow(prefix, goal, actual, actualLabel) {
     var fill = $(prefix + 'Bar');
     var pctEl = $(prefix + 'Pct');
@@ -4215,6 +4296,23 @@
   for (var pi = 0; pi < periodBtns.length; pi++) {
     periodBtns[pi].addEventListener('click', function () {
       period = this.getAttribute('data-period') === 'month' ? 'month' : 'week';
+      renderSummary();
+    });
+  }
+  var wmBtns = document.querySelectorAll('#weekModeSeg .sumchip');
+  for (var wi = 0; wi < wmBtns.length; wi++) {
+    wmBtns[wi].addEventListener('click', function () {
+      summaryWeekMode = this.getAttribute('data-wmode') === 'coupang' ? 'coupang' : 'mon';
+      storeSet(KEY_SUM_WEEK, summaryWeekMode);
+      renderSummary();
+    });
+  }
+  var pfBtns = document.querySelectorAll('#platformSeg .sumchip');
+  for (var fi = 0; fi < pfBtns.length; fi++) {
+    pfBtns[fi].addEventListener('click', function () {
+      var v = this.getAttribute('data-pf');
+      summaryPlatform = (v === 'coupang' || v === 'baemin') ? v : 'all';
+      storeSet(KEY_SUM_PF, summaryPlatform);
       renderSummary();
     });
   }
