@@ -700,6 +700,16 @@
   .sumnote { margin: 9px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--quiet); }
   #periodSeg .segbtn { padding: 0 9px; }
   .sumhint { margin: -2px 0 0; font-size: 11px; line-height: 1.45; color: var(--quiet); }
+  /* 🖼️ 정산 요약 카드 이미지 저장 */
+  .sumcardbtn{width:100%;min-height:48px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;border:1px solid #bfd9fb;background:linear-gradient(135deg,#f2f8ff 0%,#e4f1ff 100%);color:#17458f;font-size:14.5px;font-weight:800;letter-spacing:-0.01em;box-shadow:0 2px 8px rgba(29,111,232,0.08)}
+  .sumcardbtn:active{background:#e1edfc}
+  .cardmodal{max-width:460px}
+  .cardpreview{margin:10px 0 0;display:flex;justify-content:center;background:var(--fill);border:1px solid var(--border);border-radius:14px;padding:8px}
+  .cardpreview img{display:block;max-width:100%;max-height:52vh;width:auto;height:auto;border-radius:10px;box-shadow:0 6px 18px rgba(15,35,66,0.14)}
+  .cardhint{margin:10px 0 0;text-align:center;font-size:12.5px;line-height:1.45;color:var(--quiet)}
+  .cardacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .cardacts .btn{font-size:15px;padding:0 8px;white-space:nowrap}
+  .cardacts #cardShare{grid-column:1/-1}
 
   /* revenue analysis – platform share & weekday pattern */
   .ancard { padding-bottom: 14px; }
@@ -1811,6 +1821,7 @@
               </div>
             </dl>
             <p class="sumnote" id="sumNote" hidden>지출·주행거리는 전체 보기에서 합산돼요</p>
+            <button type="button" class="sumcardbtn" id="sumCardBtn">🖼️ 요약 카드 이미지 저장</button>
           </section>
 
           <section class="card ancard" aria-labelledby="pbTitle" id="platformShareCard">
@@ -1980,6 +1991,20 @@
         <button type="button" id="restoreCancel" class="btn ghost">취소</button>
       </div>
     </div>
+  </div>
+
+  <div id="cardBackdrop" class="sheet-backdrop" hidden></div>
+  <div id="cardSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="cardSheetTitle" hidden>
+  <div class="sheet-in cardmodal">
+  <h2 id="cardSheetTitle">정산 요약 카드 미리보기</h2>
+  <div class="cardpreview"><img id="cardPreviewImg" alt="정산 요약 카드 미리보기"></div>
+  <p class="cardhint">저장이 안 되면 이미지를 길게 눌러 사진함에 저장하세요</p>
+  <div class="cardacts">
+  <button type="button" id="cardClose" class="btn ghost">닫기</button>
+  <button type="button" id="cardSave" class="btn primary">이미지 저장 (PNG)</button>
+  <button type="button" id="cardShare" class="btn primary" hidden>공유하기</button>
+  </div>
+  </div>
   </div>
 
 <script>
@@ -3176,6 +3201,310 @@
     }
     renderAnalysis();
   }
+  /* ---------- 🖼️ 정산 요약 카드 이미지 저장 (Canvas 1080x1350, 외부 라이브러리·이미지 0) ---------- */
+  var cardUrl = null, cardBlob = null, cardFile = null, cardName = '';
+  function rrPath(g, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+  function fitFont(g, text, weight, max, min, maxW, font) {
+    var s = max;
+    while (s > min) {
+      g.font = weight + ' ' + s + 'px ' + font;
+      if (g.measureText(text).width <= maxW) break;
+      s -= 2;
+    }
+    g.font = weight + ' ' + s + 'px ' + font;
+    return s;
+  }
+  function drawEmblem(g, x, y, w, h) {
+    var cx = x + w / 2;
+    g.save();
+    g.beginPath();
+    g.moveTo(cx, y);
+    g.lineTo(x + w, y + h * 0.14);
+    g.lineTo(x + w, y + h * 0.56);
+    g.quadraticCurveTo(x + w, y + h * 0.86, cx, y + h);
+    g.quadraticCurveTo(x, y + h * 0.86, x, y + h * 0.56);
+    g.lineTo(x, y + h * 0.14);
+    g.closePath();
+    var gr = g.createLinearGradient(0, y, 0, y + h);
+    gr.addColorStop(0, '#2563EB');
+    gr.addColorStop(0.55, '#1D6DF2');
+    gr.addColorStop(1, '#0F2342');
+    g.fillStyle = gr;
+    g.fill();
+    g.lineWidth = 5;
+    g.strokeStyle = '#F5B731';
+    g.stroke();
+    g.beginPath();
+    g.arc(cx, y + h * 0.50, w * 0.30, Math.PI * 1.08, Math.PI * 1.92);
+    g.strokeStyle = '#8FE3F5';
+    g.lineWidth = 6;
+    g.lineCap = 'round';
+    g.stroke();
+    var ly = [0.56, 0.66, 0.76], ll = [0.42, 0.52, 0.38];
+    g.strokeStyle = '#35C6E0';
+    g.lineWidth = 5;
+    for (var i = 0; i < 3; i++) {
+      g.beginPath();
+      g.moveTo(cx - w * 0.28, y + h * ly[i]);
+      g.lineTo(cx - w * 0.28 + w * ll[i], y + h * ly[i]);
+      g.stroke();
+    }
+    g.restore();
+  }
+  function cardData() {
+    function txt(id) { var el = $(id); return el ? el.textContent.trim() : ''; }
+    var rng = summaryRange();
+    var single = summaryPlatform !== 'all';
+    var chip = summaryPlatform === 'coupang' ? '쿠팡만' : (summaryPlatform === 'baemin' ? '배민만' : '전체');
+    return {
+      start: rng.start,
+      range: txt('sumRange'),
+      sub: $('sumSub').hidden ? '' : txt('sumSub'),
+      label: txt('sumLabel'),
+      net: txt('sumNet'),
+      percall: txt('sumPerCall'),
+      stats: [
+        ['총수입(세전)', txt('sumRev')],
+        ['공제', txt('sumDed')],
+        ['실수입(세후)', txt('sumAfterTax')],
+        ['총 지출', txt('sumExp')],
+        ['총 건수', txt('sumDel')],
+        ['총 주행거리', txt('sumKm')]
+      ],
+      chip: chip,
+      note: single ? '지출·주행거리는 전체 보기 기준에서 합산됩니다' : ''
+    };
+  }
+  function renderSummaryCard(d) {
+    var c = document.createElement('canvas');
+    c.width = 1080;
+    c.height = 1350;
+    var g = c.getContext('2d');
+    var W = 1080, H = 1350, M = 72, CW = W - M * 2;
+    var NAVY = '#0F2342', BLUE = '#1D6DF2', GOLD = '#F5B731', QUIET = '#57657D', LINE = '#DCE7F5';
+    var FONT = 'Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Roboto, sans-serif';
+    g.textBaseline = 'alphabetic';
+    g.textAlign = 'left';
+    g.fillStyle = '#FFFFFF';
+    g.fillRect(0, 0, W, H);
+    var bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#F7FBFF');
+    bg.addColorStop(0.5, '#FFFFFF');
+    bg.addColorStop(1, '#EAF4FF');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+    var glow = g.createRadialGradient(W - 100, 0, 0, W - 100, 0, 620);
+    glow.addColorStop(0, 'rgba(29,109,242,0.14)');
+    glow.addColorStop(1, 'rgba(29,109,242,0)');
+    g.fillStyle = glow;
+    g.fillRect(0, 0, W, 560);
+    g.fillStyle = GOLD;
+    g.fillRect(0, 0, W, 10);
+    drawEmblem(g, M, 56, 96, 108);
+    g.fillStyle = NAVY;
+    g.font = '800 38px ' + FONT;
+    g.fillText('배달라이더협회', 192, 112);
+    g.fillStyle = BLUE;
+    g.font = '700 28px ' + FONT;
+    g.fillText('운행·수입 정산 요약', 192, 156);
+    var by = 196, bh = 148;
+    rrPath(g, M, by, CW, bh, 26);
+    g.fillStyle = '#F5F9FF';
+    g.fill();
+    g.strokeStyle = LINE;
+    g.lineWidth = 2.5;
+    g.stroke();
+    g.font = '800 25px ' + FONT;
+    var chipW = g.measureText(d.chip).width + 44;
+    rrPath(g, M + 30, by + 22, chipW, 46, 23);
+    g.fillStyle = BLUE;
+    g.fill();
+    g.fillStyle = '#FFFFFF';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(d.chip, M + 30 + chipW / 2, by + 46);
+    g.textBaseline = 'alphabetic';
+    if (d.sub) {
+      g.textAlign = 'right';
+      g.fillStyle = '#2563EB';
+      fitFont(g, d.sub, '700', 26, 16, CW - 60 - chipW - 24, FONT);
+      g.fillText(d.sub, M + CW - 30, by + 55);
+    }
+    g.textAlign = 'left';
+    g.fillStyle = NAVY;
+    fitFont(g, d.range, '800', 32, 20, CW - 60, FONT);
+    g.fillText(d.range, M + 30, by + 118);
+    var my = 370, mh = 280;
+    rrPath(g, M, my, CW, mh, 32);
+    var mg = g.createLinearGradient(M, my, M + CW, my + mh);
+    mg.addColorStop(0, '#0F2342');
+    mg.addColorStop(0.6, '#123B78');
+    mg.addColorStop(1, '#1D6DF2');
+    g.fillStyle = mg;
+    g.fill();
+    g.strokeStyle = 'rgba(245,183,49,0.85)';
+    g.lineWidth = 5;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(M + 30, my + 58);
+    g.lineTo(M + 30, my + 26);
+    g.lineTo(M + 62, my + 26);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(M + CW - 30, my + mh - 58);
+    g.lineTo(M + CW - 30, my + mh - 26);
+    g.lineTo(M + CW - 62, my + mh - 26);
+    g.stroke();
+    g.fillStyle = '#A9C7FF';
+    g.font = '700 30px ' + FONT;
+    g.fillText(d.label, M + 48, my + 72);
+    g.fillStyle = d.net.charAt(0) === '−' ? '#FF9A9A' : '#FFFFFF';
+    fitFont(g, d.net, '900', 124, 56, CW - 96, FONT);
+    g.fillText(d.net, M + 48, my + 186);
+    var perLabel = '1콜당 평균단가 ';
+    g.font = '700 28px ' + FONT;
+    var w1 = g.measureText(perLabel).width;
+    g.font = '800 32px ' + FONT;
+    var w2 = g.measureText(d.percall).width;
+    var pw = w1 + w2 + 56, py = my + 210;
+    rrPath(g, M + 48, py, pw, 54, 27);
+    g.fillStyle = 'rgba(245,183,49,0.16)';
+    g.fill();
+    g.strokeStyle = 'rgba(245,183,49,0.55)';
+    g.lineWidth = 2;
+    g.stroke();
+    g.textBaseline = 'middle';
+    g.font = '700 28px ' + FONT;
+    g.fillStyle = '#C4D8FF';
+    g.fillText(perLabel, M + 48 + 26, py + 29);
+    g.font = '800 32px ' + FONT;
+    g.fillStyle = GOLD;
+    g.fillText(d.percall, M + 48 + 26 + w1, py + 29);
+    g.textBaseline = 'alphabetic';
+    var gy = 678, th = 126, gap = 18, tw = (CW - gap) / 2;
+    var dotCols = [BLUE, GOLD, BLUE, GOLD, '#9DB4D6', '#9DB4D6'];
+    for (var i = 0; i < d.stats.length; i++) {
+      var x = M + (i % 2) * (tw + gap), y = gy + Math.floor(i / 2) * (th + gap);
+      rrPath(g, x, y, tw, th, 22);
+      g.fillStyle = '#FFFFFF';
+      g.fill();
+      g.strokeStyle = LINE;
+      g.lineWidth = 2;
+      g.stroke();
+      g.fillStyle = dotCols[i];
+      rrPath(g, x + 28, y + 30, 10, 22, 5);
+      g.fill();
+      g.fillStyle = QUIET;
+      g.font = '700 26px ' + FONT;
+      g.fillText(d.stats[i][0], x + 50, y + 48);
+      g.fillStyle = d.stats[i][1].charAt(0) === '−' ? '#C62828' : NAVY;
+      fitFont(g, d.stats[i][1], '800', 40, 22, tw - 56, FONT);
+      g.fillText(d.stats[i][1], x + 28, y + 100);
+    }
+    if (d.note) {
+      g.fillStyle = QUIET;
+      g.font = '600 24px ' + FONT;
+      g.fillText(d.note, M + 6, gy + 3 * th + 2 * gap + 42);
+    }
+    var dy = 1170;
+    g.strokeStyle = LINE;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(M, dy);
+    g.lineTo(W - M, dy);
+    g.stroke();
+    g.fillStyle = NAVY;
+    g.font = '800 30px ' + FONT;
+    g.fillText('배달라이더협회 · phdra26.github.io', M, dy + 52);
+    g.textAlign = 'right';
+    g.fillStyle = '#2563EB';
+    g.font = '800 25px ' + FONT;
+    g.fillText('운행·수입 일지', W - M, dy + 52);
+    g.textAlign = 'left';
+    g.fillStyle = QUIET;
+    g.font = '600 22px ' + FONT;
+    g.fillText('phdra26.github.io/rider-income-log/', M, dy + 94);
+    return c;
+  }
+  function cardFileName(d) {
+    var t = new Date();
+    return 'rider-summary-' + d.start.replace(/-/g, '') + '-' + pad2(t.getHours()) + pad2(t.getMinutes()) + '.png';
+  }
+  function dataUrlToBlob(u) {
+    var p = String(u).split(','), b = atob(p[1] || ''), a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return new Blob([a], { type: 'image/png' });
+  }
+  function openCardModal() {
+    var d = cardData();
+    var canvas = renderSummaryCard(d);
+    cardName = cardFileName(d);
+    if (cardUrl) { try { URL.revokeObjectURL(cardUrl); } catch (e) {} cardUrl = null; }
+    cardBlob = null;
+    cardFile = null;
+    $('cardShare').hidden = true;
+    $('cardPreviewImg').removeAttribute('src');
+    $('cardBackdrop').hidden = false;
+    $('cardSheet').hidden = false;
+    requestAnimationFrame(function () {
+      $('cardBackdrop').classList.add('open');
+      $('cardSheet').classList.add('open');
+    });
+    function done(blob) {
+      if (!blob || $('cardSheet').hidden) return;
+      cardBlob = blob;
+      cardFile = new File([blob], cardName, { type: 'image/png' });
+      cardUrl = URL.createObjectURL(blob);
+      $('cardPreviewImg').src = cardUrl;
+      var canShare = false;
+      try { canShare = !!(navigator.canShare && navigator.canShare({ files: [cardFile] })); } catch (e) {}
+      $('cardShare').hidden = !canShare;
+    }
+    if (canvas.toBlob) canvas.toBlob(done, 'image/png');
+    else done(dataUrlToBlob(canvas.toDataURL('image/png')));
+    try { $('cardClose').focus(); } catch (e) {}
+  }
+  function closeCardModal() {
+    $('cardBackdrop').classList.remove('open');
+    $('cardSheet').classList.remove('open');
+    setTimeout(function () {
+      if (!$('cardSheet').classList.contains('open')) {
+        $('cardBackdrop').hidden = true;
+        $('cardSheet').hidden = true;
+        $('cardPreviewImg').removeAttribute('src');
+        if (cardUrl) { try { URL.revokeObjectURL(cardUrl); } catch (e) {} cardUrl = null; }
+        cardBlob = null;
+        cardFile = null;
+      }
+    }, 200);
+  }
+  function saveCardImage() {
+    if (!cardUrl || !cardBlob) return;
+    var a = document.createElement('a');
+    a.href = cardUrl;
+    a.download = cardName;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { try { document.body.removeChild(a); } catch (e) {} }, 1500);
+  }
+  function shareCardImage() {
+    if (!cardFile) return;
+    try {
+      var p = navigator.share({ files: [cardFile], title: '운행·수입 정산 요약' });
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
   function setGoalRow(prefix, goal, actual, actualLabel) {
     var fill = $(prefix + 'Bar');
     var pctEl = $(prefix + 'Pct');
@@ -4362,9 +4691,15 @@
   $('sheetCancel').addEventListener('click', closeDeleteSheet);
   $('sheetBackdrop').addEventListener('click', closeDeleteSheet);
   $('sheetConfirm').addEventListener('click', confirmDelete);
+  $('sumCardBtn').addEventListener('click', openCardModal);
+  $('cardClose').addEventListener('click', closeCardModal);
+  $('cardBackdrop').addEventListener('click', closeCardModal);
+  $('cardSave').addEventListener('click', saveCardImage);
+  $('cardShare').addEventListener('click', shareCardImage);
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (!$('restoreSheet').hidden) closeRestoreModal();
+    if (!$('cardSheet').hidden) closeCardModal();
+    else if (!$('restoreSheet').hidden) closeRestoreModal();
     else if (!$('sheet').hidden) closeDeleteSheet();
   });
 
