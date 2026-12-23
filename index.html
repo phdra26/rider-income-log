@@ -1185,6 +1185,33 @@
     .backup-actions { grid-template-columns: 1fr; }
   }
 
+  /* 💸 정산 예정일 (입금 캘린더) */
+  .pay_rule { margin: -2px 0 10px; font-size: 12.5px; font-weight: 600; color: var(--quiet); }
+  .pay_sum { display: flex; flex-direction: column; gap: 2px; padding: 14px 15px 13px; margin-bottom: 12px; border-radius: 14px; border: 1px solid var(--gold-line); background: linear-gradient(135deg,#f2f8ff 0%,#e2f0ff 52%,#fff6df 100%); box-shadow: 0 4px 14px rgba(29,111,232,0.08); }
+  .pay_sum_l { font-size: 12.5px; font-weight: 800; letter-spacing: -0.01em; color: #1b4aa6; }
+  .pay_sum_amt { font-family: var(--font-mono); font-size: 24px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.15; color: var(--navy); white-space: nowrap; }
+  .pay_sum_sub { font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .pay_sum_next { margin-top: 7px; padding-top: 7px; border-top: 1px dashed rgba(29,111,232,0.28); font-size: 13px; font-weight: 800; letter-spacing: -0.01em; color: #17458f; }
+  .pay_day { padding: 9px 0 8px; border-top: 1px dashed var(--border); }
+  .pay_day:first-child { border-top: 0; padding-top: 0; }
+  .pay_dayhead { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 7px; min-height: 26px; margin-bottom: 2px; }
+  .pay_date { font-size: 15px; font-weight: 900; letter-spacing: -0.01em; color: var(--navy); white-space: nowrap; }
+  .pay_dday { padding: 2px 8px; border-radius: 999px; background: var(--fill); color: var(--brand-deep); font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .pay_dday.today { background: var(--brand-grad); color: #fff; }
+  .pay_daytot { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--gold-ink); white-space: nowrap; }
+  .pay_daytot b { font-family: var(--font-mono); font-size: 14px; font-weight: 900; letter-spacing: -0.02em; }
+  .pay_row { display: flex; align-items: center; gap: 8px; min-height: 38px; }
+  .pay_pf { flex: none; min-width: 46px; padding: 3px 8px; border-radius: 8px; font-size: 12px; font-weight: 800; text-align: center; color: #fff; white-space: nowrap; }
+  .pay_pf.coupang { background: #c2570e; }
+  .pay_pf.baemin { background: #0e7c76; }
+  .pay_span { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pay_amt { flex: none; font-family: var(--font-mono); font-size: 17px; font-weight: 900; letter-spacing: -0.02em; color: var(--navy); white-space: nowrap; }
+  .pay_more { display: block; width: 100%; min-height: 44px; margin-top: 6px; border-radius: 12px; background: var(--fill); color: var(--brand-deep); font-size: 13.5px; font-weight: 800; }
+  .pay_empty { padding: 8px 0 2px; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--quiet); }
+  .pay_foot { margin-top: 8px; font-size: 11.5px; line-height: 1.45; color: var(--quiet); }
+  .payhint { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid #bfd9fb; background: linear-gradient(135deg,#f2f8ff 0%,#e4f1ff 100%); font-size: 12.5px; font-weight: 800; line-height: 1.45; color: #17458f; }
+  .payhint_ico { flex: none; font-size: 14px; line-height: 1.3; }
+
   @media (min-width: 900px) {
     #panelRecord { max-width: 600px; margin-left: auto; margin-right: auto; }
     .stats-grid { grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr); gap: 16px; align-items: start; }
@@ -1369,6 +1396,11 @@
           </div>
         </div>
       </section>
+
+      <p class="payhint" id="payHint" hidden>
+        <span class="payhint_ico" aria-hidden="true">💸</span>
+        <span id="payHintText"></span>
+      </p>
 
       <p class="tipstrip" id="recordTip" hidden>
         <span class="tipstrip_ico" aria-hidden="true">💡</span>
@@ -1697,6 +1729,22 @@
         </div>
 
         <div class="col">
+          <section class="card paycard" id="payCard" aria-labelledby="payTitle">
+            <div class="cardhead">
+              <h2 id="payTitle">💸 정산 예정일</h2>
+            </div>
+            <p class="pay_rule">쿠팡 수~화→금 · 배민 3영업일 · 공휴일 순연</p>
+            <div class="pay_sum" id="paySum" hidden>
+              <span class="pay_sum_l">다가오는 정산 예정 총액</span>
+              <strong class="pay_sum_amt" id="paySumAmt">0원</strong>
+              <span class="pay_sum_sub" id="paySumSub"></span>
+              <span class="pay_sum_next" id="paySumNext"></span>
+            </div>
+            <div class="pay_list" id="payList"></div>
+            <button type="button" class="pay_more" id="payMore" hidden>더 보기</button>
+            <p class="pay_empty" id="payEmpty" hidden>쿠팡·배민 매출을 입력하면 정산 예정일이 자동으로 계산돼요</p>
+            <p class="pay_foot">일반대행 · 기타 · 미션 · 총액만 입력은 정산 예정일 계산에서 빠져요</p>
+          </section>
           <section class="card" aria-labelledby="sumTitle">
             <div class="cardhead">
               <h2 id="sumTitle">누적 요약</h2>
@@ -2086,6 +2134,111 @@
       r.km || r.hours || r.minutes || (r.memo && r.memo.trim()));
   }
 
+  /* ---------- 💸 정산 예정일 (입금 캘린더) ---------- */
+  /* 대한민국 관공서 공휴일 2026~2027 (대체공휴일 포함)
+     2026: 월력요항 + 2026.4.30 개정(노동절 5/1·제헌절 7/17 추가) / 2027: 2027 월력요항 */
+  var KR_HOLIDAYS = '20260101,20260216,20260217,20260218,20260301,20260302,20260501,20260505,20260524,20260525,20260603,20260606,20260717,20260815,20260817,20260924,20260925,20260926,20261003,20261005,20261009,20261225,20270101,20270206,20270207,20270208,20270209,20270301,20270501,20270503,20270505,20270513,20270606,20270717,20270719,20270815,20270816,20270914,20270915,20270916,20271003,20271004,20271009,20271011,20271225,20271227';
+  var KR_HOL = {};
+  KR_HOLIDAYS.split(',').forEach(function (s) { KR_HOL[s] = 1; });
+  function isHoliday(ds) { return !!KR_HOL[ds.replace(/-/g, '')]; }
+  function bizDay(ds) { var w = parseYmd(ds).getDay(); return w > 0 && w < 6 && !isHoliday(ds); }
+  function nextBiz(ds) { var d = ds; do { d = addDays(d, 1); } while (!bizDay(d)); return d; }
+  function addBiz(ds, n) { var d = ds, k = 0; while (k < n) { d = addDays(d, 1); if (bizDay(d)) k++; } return d; }
+  function coupangWeek(ds) { var tue = addDays(ds, (2 - parseYmd(ds).getDay() + 7) % 7); return { s: addDays(tue, -6), e: tue }; }
+  function coupangPayDate(ds) {
+    var wk = coupangWeek(ds), fri = addDays(wk.e, 3);
+    for (var i = 1; i <= 3; i++) { if (isHoliday(addDays(wk.e, i))) return nextBiz(fri); }
+    return fri;
+  }
+  function baeminPayDate(ds) { return addBiz(ds, 3); }
+  function payoutItemsFor(ds, r) {
+    if (!r || r.mode === 'simple') return [];
+    var rev = revenueOf(r), cp = r.coupang || 0, bm = r.baemin || 0;
+    if (rev <= 0 || (cp <= 0 && bm <= 0)) return [];
+    var pool = rev - deductionOf(r), out = [];
+    var cpAmt = cp > 0 ? Math.round(pool * cp / rev) : 0;
+    var bmAmt = bm > 0 ? (cp + bm === rev ? pool - cpAmt : Math.round(pool * bm / rev)) : 0;
+    if (cp > 0) { var wk = coupangWeek(ds); out.push({ date: coupangPayDate(ds), pf: 'coupang', from: wk.s, to: wk.e, amt: cpAmt }); }
+    if (bm > 0) out.push({ date: baeminPayDate(ds), pf: 'baemin', from: ds, to: ds, amt: bmAmt });
+    return out;
+  }
+  function allPayoutItems() {
+    var out = [], idx = {}, keys = Object.keys(records);
+    for (var i = 0; i < keys.length; i++) {
+      var items = payoutItemsFor(keys[i], records[keys[i]]);
+      for (var j = 0; j < items.length; j++) {
+        var it = items[j], k = it.date + '|' + it.pf + '|' + it.from + '|' + it.to;
+        if (idx[k]) idx[k].amt += it.amt;
+        else { idx[k] = it; out.push(it); }
+      }
+    }
+    return out;
+  }
+  function shortMd(ds) { var d = parseYmd(ds); return (d.getMonth() + 1) + '/' + d.getDate(); }
+  function payDateText(ds) {
+    var d = parseYmd(ds);
+    return (ds.slice(0, 4) !== todayStr.slice(0, 4) ? d.getFullYear() + '.' : '') + (d.getMonth() + 1) + '/' + d.getDate() + '(' + WEEK[d.getDay()] + ')';
+  }
+  function ddayText(ds) {
+    var n = Math.round((parseYmd(ds) - parseYmd(todayStr)) / 86400000);
+    return n <= 0 ? '오늘' : 'D-' + n;
+  }
+  var payExpanded = false;
+  function renderPayout() {
+    var sumEl = $('paySum'), listEl = $('payList'), moreEl = $('payMore'), emptyEl = $('payEmpty');
+    var items = allPayoutItems().filter(function (it) { return it.date >= todayStr; });
+    items.sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return (a.pf === 'coupang' ? 0 : 1) - (b.pf === 'coupang' ? 0 : 1);
+    });
+    if (!items.length) {
+      sumEl.hidden = true; listEl.hidden = true; listEl.innerHTML = '';
+      moreEl.hidden = true; emptyEl.hidden = false;
+      return;
+    }
+    var groups = [], total = 0;
+    items.forEach(function (it) {
+      total += it.amt;
+      var g = groups.length ? groups[groups.length - 1] : null;
+      if (!g || g.date !== it.date) { g = { date: it.date, items: [], total: 0 }; groups.push(g); }
+      g.items.push(it); g.total += it.amt;
+    });
+    $('paySumAmt').textContent = withWon(total);
+    $('paySumSub').textContent = '세후 예상 · ' + items.length + '건 예정';
+    $('paySumNext').textContent = '다음 입금 ' + payDateText(groups[0].date) + ' · ' + withWon(groups[0].total);
+    sumEl.hidden = false; emptyEl.hidden = true; listEl.hidden = false;
+    var html = '', cnt = 0;
+    for (var gi = 0; gi < groups.length; gi++) {
+      var g = groups[gi];
+      if (!payExpanded && cnt > 0 && cnt + g.items.length > 6) break;
+      cnt += g.items.length;
+      var dd = ddayText(g.date);
+      html += '<div class="pay_day"><div class="pay_dayhead"><span class="pay_date">' + payDateText(g.date) + '</span><span class="pay_dday' + (dd === '오늘' ? ' today' : '') + '">' + dd + '</span>' +
+        (g.items.length > 1 ? '<span class="pay_daytot">합계 <b>' + withWon(g.total) + '</b></span>' : '') + '</div>';
+      for (var k = 0; k < g.items.length; k++) {
+        var it = g.items[k];
+        html += '<div class="pay_row"><span class="pay_pf ' + it.pf + '">' + (it.pf === 'coupang' ? '쿠팡' : '배민') + '</span><span class="pay_span">' +
+          (it.pf === 'coupang' ? shortMd(it.from) + '~' + shortMd(it.to) : shortMd(it.to)) +
+          '</span><b class="pay_amt">' + withWon(it.amt) + '</b></div>';
+      }
+      html += '</div>';
+    }
+    listEl.innerHTML = html;
+    moreEl.hidden = items.length <= 6;
+    moreEl.textContent = payExpanded ? '접기' : '더 보기 (' + items.length + '건)';
+  }
+  function renderPayHint() {
+    var el = $('payHint');
+    var items = payoutItemsFor(selectedDate, records[selectedDate]);
+    if (!items.length) { el.hidden = true; $('payHintText').textContent = ''; return; }
+    var parts = items.map(function (it) {
+      return (it.pf === 'coupang' ? '쿠팡' : '배민') + ' ' + payDateText(it.date) + ' · ' + withWon(it.amt);
+    });
+    var past = items.some(function (it) { return it.date < todayStr; });
+    $('payHintText').textContent = (past ? '정산일 · ' : '입금 예정 · ') + parts.join(' · ');
+    el.hidden = false;
+  }
+
   function loadAll() {
     records = {};
     try {
@@ -2381,6 +2534,7 @@
     $('unitOther').textContent = unitPriceText(rec.other, rec.otherCount);
     renderIncomeStrip();
     renderGoalToday();
+    renderPayHint();
     renderRecordTip();
     renderCongrats();
     updateStepButtons();
@@ -3762,6 +3916,7 @@
 
   function renderStats() {
     renderCalendar();
+    renderPayout();
     renderSummary();
     syncGoalInputs();
     renderGoalCard();
@@ -4050,6 +4205,7 @@
   /* ---------- events ---------- */
   $('tabRecord').addEventListener('click', function () { switchTab('record'); });
   $('tabStats').addEventListener('click', function () { switchTab('stats'); });
+  $('payMore').addEventListener('click', function () { payExpanded = !payExpanded; renderPayout(); });
 
   var modeBtns = document.querySelectorAll('#modeSeg .segbtn');
   for (var mi = 0; mi < modeBtns.length; mi++) {
