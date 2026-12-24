@@ -678,6 +678,7 @@
   .percall { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; background: var(--fill); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
   .percall-label { font-size: 13px; font-weight: 600; color: var(--quiet); }
   .percall-val { flex: none; font-family: "JetBrains Mono", Pretendard, sans-serif; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; color: var(--brand-deep); white-space: nowrap; }
+  .excl-note { font-size: 11px; font-weight: 600; letter-spacing: 0; opacity: 0.85; }
   .sumstats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
   .sumstats > div { min-width: 0; }
   .sumstats dt { display: flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--quiet); margin-bottom: 1px; }
@@ -1318,7 +1319,7 @@
         <p class="hero-net"><span id="heroNet">0</span><span class="unit">원</span></p>
         <div class="hero-call">
           <div class="hero-call-l">
-            <span class="hero-call-label">1콜당 평균단가</span>
+            <span class="hero-call-label">1콜당 평균단가<span class="excl-note" id="heroPerCallNote" hidden> (기타 제외)</span></span>
             <span class="hero-call-val"><span id="heroPerCall">–</span><span class="unit" id="heroPerCallUnit" hidden>원</span></span>
           </div>
           <span class="hero-call-sub" id="heroCallSub">총 0건</span>
@@ -1808,7 +1809,7 @@
               <span class="sumnum" id="sumNet">0원</span>
             </p>
             <div class="percall">
-              <span class="percall-label">1콜당 평균단가</span>
+              <span class="percall-label">1콜당 평균단가<span class="excl-note" id="sumPerCallNote"> (기타 제외)</span></span>
               <span class="percall-val" id="sumPerCall">–</span>
             </div>
             <dl class="sumstats">
@@ -2166,6 +2167,13 @@
     var c = platformCount(r);
     return c > 0 ? c : (r.deliveries || 0);
   }
+  /* 1콜당 평균단가 기준: 기타(other 금액·otherCount)는 분자·분모에서 모두 빠진다. 총수입·총 건수는 그대로. */
+  function callBase(r) {
+    if (!r) return { amount: 0, count: 0 };
+    if (r.mode === 'simple') return { amount: r.total || 0, count: r.deliveries || 0 };
+    return { amount: revenueOf(r) - (r.other || 0), count: deliveriesOf(r) - (r.otherCount || 0) };
+  }
+  function hasOther(r) { return !!r && r.mode !== 'simple' && ((r.other || 0) > 0 || (r.otherCount || 0) > 0); }
   function expenseOf(r) { return r ? (r.fuel || 0) + (r.food || 0) + (r.repair || 0) : 0; }
   /* 원천징수 3.3% — 총수입(세전)의 3.3%, 10원 단위 절사 */
   function calcAutoWithholding(gross) {
@@ -2621,10 +2629,12 @@
     var rev = revenueOf(rec), exp = expenseOf(rec), ded = deductionOf(rec), net = netOf(rec);
     var afterTax = rev - ded;
     var del = deliveriesOf(rec), dmin = driveMinOf(rec);
+    var call = callBase(rec);
     $('heroDateLabel').textContent = dateLabel(selectedDate, false);
     $('heroNet').textContent = fmtAmount(net);
-    $('heroPerCall').textContent = del > 0 ? fmtAmount(rev / del) : '–';
-    $('heroPerCallUnit').hidden = !(del > 0);
+    $('heroPerCall').textContent = call.count > 0 ? fmtAmount(call.amount / call.count) : '–';
+    $('heroPerCallUnit').hidden = !(call.count > 0);
+    $('heroPerCallNote').hidden = !hasOther(rec);
     $('heroCallSub').textContent = '총 ' + fmtInt(del) + '건';
     $('heroRev').textContent = withWon(rev);
     $('heroDed').textContent = withWon(ded);
@@ -2934,7 +2944,7 @@
     return out;
   }
   function sumDates(list) {
-    var t = { rev: 0, ded: 0, exp: 0, net: 0, deliveries: 0, km: 0, days: 0 };
+    var t = { rev: 0, ded: 0, exp: 0, net: 0, deliveries: 0, other: 0, otherCount: 0, km: 0, days: 0 };
     for (var i = 0; i < list.length; i++) {
       var r = records[list[i]];
       if (!r) continue;
@@ -2944,6 +2954,7 @@
       t.exp += expenseOf(r);
       t.net += netOf(r);
       t.deliveries += deliveriesOf(r);
+      if (r.mode !== 'simple') { t.other += r.other || 0; t.otherCount += r.otherCount || 0; }
       t.km += r.km || 0;
     }
     t.km = Math.round(t.km * 10) / 10;
@@ -3220,6 +3231,7 @@
     if (rng.coupang) { subEl.hidden = false; subEl.textContent = '쿠팡 정산 주간 · 정산 예정 ' + payDateText(coupangPayDate(rng.base)); }
     else { subEl.hidden = true; subEl.textContent = ''; }
     var netEl = $('sumNet');
+    $('sumPerCallNote').hidden = single;
     if (single) {
       var p = platformSummary(list, summaryPlatform);
       netEl.textContent = withWon(p.net);
@@ -3241,7 +3253,8 @@
       $('sumDed').textContent = withWon(t.ded);
       $('sumAfterTax').textContent = withWon(t.rev - t.ded);
       $('sumExp').textContent = withWon(t.exp);
-      $('sumPerCall').textContent = t.deliveries > 0 ? withWon(t.rev / t.deliveries) : '–';
+      var callAmt = t.rev - t.other, callCnt = t.deliveries - t.otherCount;
+      $('sumPerCall').textContent = callCnt > 0 ? withWon(callAmt / callCnt) : '–';
       $('sumDel').textContent = fmtInt(t.deliveries) + '건';
       $('sumKm').textContent = fmtKm(t.km) + 'km';
       $('sumNote').hidden = true;
@@ -3319,6 +3332,7 @@
       label: txt('sumLabel'),
       net: txt('sumNet'),
       percall: txt('sumPerCall'),
+      perLabel: single ? '1콜당 평균단가 ' : '1콜당 평균단가(기타 제외) ',
       stats: [
         ['총수입(세전)', txt('sumRev')],
         ['공제', txt('sumDed')],
@@ -3417,7 +3431,7 @@
     g.fillStyle = d.net.charAt(0) === '−' ? '#FF9A9A' : '#FFFFFF';
     fitFont(g, d.net, '900', 124, 56, CW - 96, FONT);
     g.fillText(d.net, M + 48, my + 186);
-    var perLabel = '1콜당 평균단가 ';
+    var perLabel = d.perLabel || '1콜당 평균단가 ';
     g.font = '700 28px ' + FONT;
     var w1 = g.measureText(perLabel).width;
     g.font = '800 32px ' + FONT;
@@ -3875,10 +3889,10 @@
       if (!isRunDay(r)) continue;
       runSet[ds] = true;
       out.runDays++;
-      var rev = revenueOf(r), del = deliveriesOf(r);
+      var rev = revenueOf(r), call = callBase(r);
       if (rev > out.bestDay) { out.bestDay = rev; out.bestDayDate = ds; }
-      if (del > 0) {
-        var per = Math.round(rev / del);
+      if (call.count > 0) {
+        var per = Math.round(call.amount / call.count);
         if (per > out.bestCall) { out.bestCall = per; out.bestCallDate = ds; }
       }
     }
@@ -3965,8 +3979,8 @@
     var todayRec = records[todayStr];
     if (!isRunDay(todayRec)) return out;
     var todayRev = revenueOf(todayRec);
-    var todayDel = deliveriesOf(todayRec);
-    var todayCall = todayDel > 0 ? Math.round(todayRev / todayDel) : 0;
+    var todayCb = callBase(todayRec);
+    var todayCall = todayCb.count > 0 ? Math.round(todayCb.amount / todayCb.count) : 0;
     var past = computeHonor(todayStr);
     var full = computeHonor(null);
     if (past.runDays >= 1) {
@@ -4135,7 +4149,7 @@
     if (goals.dailySales > 0) {
       var todayRec = records[todayStr];
       var todayRev = revenueOf(todayRec);
-      var todayDel = deliveriesOf(todayRec);
+      var todayCb = callBase(todayRec);
       var remD = goals.dailySales - todayRev;
       if (remD <= 0) {
         return {
@@ -4145,8 +4159,8 @@
         };
       }
       var sub2 = '오늘 매출 ' + withWon(todayRev) + ' / 목표 ' + withWon(goals.dailySales);
-      if (todayDel > 0 && todayRev > 0) {
-        var need = Math.ceil(remD / (todayRev / todayDel));
+      if (todayCb.count > 0 && todayCb.amount > 0) {
+        var need = Math.ceil(remD / (todayCb.amount / todayCb.count));
         return { icon: '🎯', tone: 'blue', main: '오늘 목표까지 ' + withWon(remD) + ' 남았어요', sub: sub2 + ' · 지금 단가로 ' + fmtInt(need) + '건 더 뛰면 달성!' };
       }
       return { icon: '🎯', tone: 'blue', main: '오늘 목표까지 ' + withWon(remD) + ' 남았어요', sub: sub2 };
@@ -4163,7 +4177,8 @@
   }
 
   function coachPlatformAgg(fromDate) {
-    var rows = PLATFORMS.map(function (p) { return { label: p.label, amount: 0, count: 0 }; });
+    var defs = PLATFORMS.filter(function (p) { return p.key !== 'other'; });
+    var rows = defs.map(function (p) { return { label: p.label, amount: 0, count: 0 }; });
     var keys = Object.keys(records);
     for (var i = 0; i < keys.length; i++) {
       var ds = keys[i];
@@ -4171,9 +4186,9 @@
       if (fromDate && ds < fromDate) continue;
       var r = records[ds];
       if (!r || r.mode === 'simple' || !isRunDay(r)) continue;
-      for (var j = 0; j < PLATFORMS.length; j++) {
-        rows[j].amount += r[PLATFORMS[j].key] || 0;
-        rows[j].count += r[PLATFORMS[j].cnt] || 0;
+      for (var j = 0; j < defs.length; j++) {
+        rows[j].amount += r[defs[j].key] || 0;
+        rows[j].count += r[defs[j].cnt] || 0;
       }
     }
     return rows.filter(function (x) { return x.count > 0; }).map(function (x) {
@@ -4191,7 +4206,7 @@
       return {
         icon: '⚡', tone: 'blue',
         main: (recent ? '최근 30일 ' : '') + one.label + ' 콜당 평균단가 ' + withWon(one.rate) + ' (' + fmtInt(one.count) + '건)',
-        sub: '플랫폼이 2개 이상 기록되면 단가를 나란히 비교해 드려요.'
+        sub: '기타 제외 · 플랫폼이 2개 이상 기록되면 단가를 나란히 비교해 드려요.'
       };
     }
     var best = active[0], second = active[1];
@@ -4199,7 +4214,7 @@
     return {
       icon: '⚡', tone: 'gold',
       main: (recent ? '최근 가장 ' : '지금까지 가장 ') + '단가가 높았던 플랫폼은 ' + best.label + ' (콜당 ' + withWon(best.rate) + ')',
-      sub: (recent ? '최근 30일 ' : '전체 기록 ') + fmtInt(best.count) + '건 기준 · ' + second.label + '(' + withWon(second.rate) + ')보다 +' + withWon(gap)
+      sub: (recent ? '최근 30일 ' : '전체 기록 ') + fmtInt(best.count) + '건 기준 · 기타 제외 · ' + second.label + '(' + withWon(second.rate) + ')보다 +' + withWon(gap)
     };
   }
 
@@ -4232,20 +4247,22 @@
   function coachPaceItem(runDates) {
     var todayRec = records[todayStr];
     var todayRun = isRunDay(todayRec) && runDates.indexOf(todayStr) >= 0;
-    var todayRev = revenueOf(todayRec), todayDel = deliveriesOf(todayRec);
+    var todayRev = revenueOf(todayRec);
+    var todayCb = callBase(todayRec);
     var past = runDates.filter(function (d) { return d !== todayStr; });
     if (!past.length) return null;
-    var sumRev = 0, sumDel = 0;
+    var sumRev = 0, sumCallRev = 0, sumCallDel = 0;
     for (var i = 0; i < past.length; i++) {
-      var r = records[past[i]];
+      var r = records[past[i]], cb = callBase(r);
       sumRev += revenueOf(r);
-      sumDel += deliveriesOf(r);
+      sumCallRev += cb.amount;
+      sumCallDel += cb.count;
     }
     var avgRev = sumRev / past.length;
-    var avgRate = sumDel > 0 ? sumRev / sumDel : 0;
+    var avgRate = sumCallDel > 0 ? sumCallRev / sumCallDel : 0;
     if (todayRun && todayRev > 0) {
-      if (todayDel > 0 && avgRate > 0) {
-        var todayRate = todayRev / todayDel;
+      if (todayCb.count > 0 && todayCb.amount > 0 && avgRate > 0) {
+        var todayRate = todayCb.amount / todayCb.count;
         var diffRate = Math.round(todayRate - avgRate);
         var diffDay = Math.round(todayRev - avgRev);
         var up = diffRate >= 0;
@@ -4253,7 +4270,7 @@
           icon: up ? '📈' : '🎯',
           tone: up ? 'gold' : 'blue',
           main: up ? ('평균보다 콜당 단가가 +' + withWon(diffRate) + ' 높아요') : ('평균보다 콜당 단가가 ' + withWon(-diffRate) + ' 낮아요'),
-          sub: '오늘 콜당 ' + withWon(todayRate) + ' vs 평균 ' + withWon(avgRate) + ' · 오늘 일 매출도 평균보다 ' + (diffDay >= 0 ? '+' : '−') + withWon(Math.abs(diffDay))
+          sub: '오늘 콜당 ' + withWon(todayRate) + ' vs 평균 ' + withWon(avgRate) + '(기타 제외) · 오늘 일 매출도 평균보다 ' + (diffDay >= 0 ? '+' : '−') + withWon(Math.abs(diffDay))
         };
       }
       var dDay = Math.round(todayRev - avgRev);
@@ -4267,7 +4284,7 @@
     if (avgRate > 0) {
       return {
         icon: '📊', tone: 'blue',
-        main: '운행일 평균 일 매출 ' + withWon(avgRev) + ' · 콜당 ' + withWon(avgRate),
+        main: '운행일 평균 일 매출 ' + withWon(avgRev) + ' · 콜당 ' + withWon(avgRate) + '(기타 제외)',
         sub: past.length + '일 기록 기준 · 오늘 기록을 남기면 평균 대비 페이스를 바로 알려드려요.'
       };
     }
@@ -4336,12 +4353,12 @@
     if (selectedDate !== todayStr) return '';
     var todayRec = records[todayStr];
     var todayRun = isRunDay(todayRec);
-    var rev = revenueOf(todayRec), del = deliveriesOf(todayRec);
-    if (todayRun && del > 0 && rev > 0 && goals.dailySales > 0) {
+    var rev = revenueOf(todayRec), call = callBase(todayRec);
+    if (todayRun && call.count > 0 && call.amount > 0 && goals.dailySales > 0) {
       var rem = goals.dailySales - rev;
       if (rem > 0) {
-        var need = Math.ceil(rem / (rev / del));
-        return '지금 단가(' + withWon(rev / del) + ')로 ' + fmtInt(need) + '건 더 뛰면 오늘 목표 달성!';
+        var need = Math.ceil(rem / (call.amount / call.count));
+        return '지금 단가(' + withWon(call.amount / call.count) + (hasOther(todayRec) ? ', 기타 제외' : '') + ')로 ' + fmtInt(need) + '건 더 뛰면 오늘 목표 달성!';
       }
     }
     var mm = monthStartEnd();
@@ -4359,14 +4376,14 @@
       if (drem > 0) return '오늘 목표까지 ' + withWon(drem) + ' 남았어요';
       return drem === 0 ? '오늘 목표를 딱 맞췄어요!' : '오늘 목표 초과 달성! (+' + fmtAmount(-drem) + '원)';
     }
-    if (todayRun && del > 0 && rev > 0) {
+    if (todayRun && call.count > 0 && call.amount > 0) {
       var runDates = coachRunDates();
       var past = runDates.filter(function (d) { return d !== todayStr; });
       if (past.length) {
-        var sumRev = 0, sumDel = 0;
-        for (var i = 0; i < past.length; i++) { sumRev += revenueOf(records[past[i]]); sumDel += deliveriesOf(records[past[i]]); }
-        if (sumDel > 0) {
-          var diff = Math.round(rev / del - sumRev / sumDel);
+        var sumCallRev = 0, sumCallDel = 0;
+        for (var i = 0; i < past.length; i++) { var cb = callBase(records[past[i]]); sumCallRev += cb.amount; sumCallDel += cb.count; }
+        if (sumCallDel > 0) {
+          var diff = Math.round(call.amount / call.count - sumCallRev / sumCallDel);
           if (diff > 0) return '평균보다 콜당 단가가 +' + withWon(diff) + ' 높아요!';
           if (diff < 0) return '평균보다 콜당 단가가 ' + withWon(-diff) + ' 낮아요';
         }
