@@ -467,6 +467,13 @@
   .memoblock { padding-top: 6px; }
   .memolabel { display: flex; margin-bottom: 6px; }
   .memoblock .input { width: 100%; text-align: left; font-weight: 500; }
+  /* 🌤️ 날씨·상황 태그 칩 (sumchip 스타일 + 테두리) */
+  .tagblock { padding-top: 10px; margin-top: 8px; border-top: 1px dashed var(--border); }
+  .taglabel { display: flex; margin-bottom: 6px; }
+  .tagsub { font-size: 11.5px; font-weight: 600; color: var(--quiet); }
+  .tagchips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tagchip { border: 1.5px solid var(--border); background: var(--fill); }
+  .tagchip[aria-pressed="true"] { border-color: transparent; }
   .cardfoot {
     display: flex;
     justify-content: flex-end;
@@ -638,7 +645,8 @@
     overflow: hidden;
   }
   .cell.blank { pointer-events: none; }
-  .cell .d { font-size: 12.5px; font-weight: 600; line-height: 15px; }
+  .cell .d { font-size: 12.5px; font-weight: 600; line-height: 15px; white-space: nowrap; }
+  .cell .ti { font-style: normal; font-size: 9px; line-height: 1; margin-left: 1px; vertical-align: 1px; }
   .cell .a { max-width: 100%; font-size: 10px; font-weight: 700; line-height: 12px; letter-spacing: -0.03em; white-space: nowrap; }
   .cell .a.long { font-size: 9px; letter-spacing: -0.04em; }
   .cell .a.pos { color: var(--navy); }
@@ -781,6 +789,10 @@
   .vs3 .vs_tbl small { display: block; }
   .vs3 .vs_tbl .vs_df { font-size: 10.5px; }
   .vs_note { margin: 8px 0 0; font-size: 11px; line-height: 1.4; color: var(--quiet); }
+  /* 🌤️ 날씨·상황별 평단가 카드 (pb_list 행 스타일 재사용) */
+  .wtcard .vs_hl { background: #eef4ff; color: #17458f; }
+  .wtcard .pb_fill { background: var(--brand-grad); }
+  .wt_m { flex: none; font-size: 12px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
   .an_legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; font-size: 12px; font-weight: 600; color: var(--quiet); }
   .an_legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
   .an_legend .an_legend_note { margin-left: auto; font-weight: 500; }
@@ -1723,6 +1735,10 @@
             <span class="usuffix">분</span>
           </div>
         </div>
+        <div class="tagblock">
+          <span class="rlabel taglabel" id="tagLabel">🌤️ 날씨·상황 태그<span class="tagsub">여러 개 선택 가능</span></span>
+          <div class="tagchips" id="tagChips" role="group" aria-labelledby="tagLabel"></div>
+        </div>
         <div class="memoblock">
           <label class="rlabel memolabel" for="fMemo"><svg class="glyph" aria-hidden="true"><use href="#glyph-pencil"></use></svg>한 줄 메모</label>
           <input id="fMemo" class="input" type="text" maxlength="80" autocomplete="off" placeholder="예: 저녁 피크에 콜이 잘 붙었어요" aria-label="한 줄 메모" />
@@ -1906,6 +1922,15 @@
             <table class="vs_tbl" id="vsTbl">
               <thead><tr><th>날짜</th><th>배민</th><th>쿠팡</th><th class="vs_dh">대행</th><th>차이</th></tr></thead><tbody id="vsBody"></tbody></table>
             <p class="vs_note" id="vsDhNote" hidden>일반대행 기록은 아직 없어요 · 기록하면 3개 플랫폼 비교로 바뀌어요</p>
+          </section>
+
+          <section class="card ancard wtcard" aria-labelledby="wtTitle" id="wtCard">
+            <div class="cardhead"><h2 id="wtTitle">🌤️ 날씨·상황별 평단가</h2><span class="an_period" id="wtPeriod">이번 주</span></div>
+            <p class="vs_sub">기타·미션 제외 · 순수 배달료 기준</p>
+            <p class="periodcap" id="wtRange"></p>
+            <p class="vs_hl" id="wtHl" hidden></p>
+            <div class="pb_list" id="wtList"></div>
+            <p class="an_empty" id="wtEmpty" hidden>선택한 기간에 태그 기록이 없어요 · 오늘 기록에서 날씨 태그를 눌러 보세요</p>
           </section>
 
           <section class="card ancard" aria-labelledby="wdTitle" id="weekdayPatternCard">
@@ -2172,6 +2197,37 @@
   var currentDeductionEnabled = true;
   var pendingDelete = null;
 
+  /* ---------- 🌤️ 날씨·상황 태그 ---------- */
+  var TAG_DEFS = [
+    { key: 'sun', icon: '☀️', label: '맑음', phrase: '맑은 날' },
+    { key: 'rain', icon: '🌧️', label: '비', phrase: '비 온 날' },
+    { key: 'snow', icon: '❄️', label: '눈/한파', phrase: '눈·한파 날' },
+    { key: 'heat', icon: '🔥', label: '폭염', phrase: '폭염 날' },
+    { key: 'peak', icon: '⏰', label: '피크', phrase: '피크 날' },
+    { key: 'holiday', icon: '🎉', label: '연휴/행사', phrase: '연휴·행사 날' }
+  ];
+  function tagByKey(k) { for (var i = 0; i < TAG_DEFS.length; i++) if (TAG_DEFS[i].key === k) return TAG_DEFS[i]; return null; }
+  function normTags(v) {
+    return Array.isArray(v) ? TAG_DEFS.map(function (t) { return t.key; }).filter(function (k) { return v.indexOf(k) >= 0; }) : [];
+  }
+  var TIP_ORDER = ['snow', 'rain', 'heat', 'holiday', 'peak', 'sun'];
+  function topTag(t) {
+    for (var i = 0; i < TIP_ORDER.length; i++) if (t.indexOf(TIP_ORDER[i]) >= 0) return TIP_ORDER[i];
+    return '';
+  }
+  var currentTags = [];
+  function buildTagChips() {
+    var h = '';
+    TAG_DEFS.forEach(function (t) {
+      h += '<button type="button" class="sumchip tagchip" data-tag="' + t.key + '" aria-pressed="false">' + t.icon + ' ' + t.label + '</button>';
+    });
+    $('tagChips').innerHTML = h;
+  }
+  function applyTagUI() {
+    var b = $('tagChips').children;
+    for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', currentTags.indexOf(b[i].dataset.tag) >= 0 ? 'true' : 'false');
+  }
+
   /* ---------- record model ---------- */
   function emptyRecord() {
     return {
@@ -2185,7 +2241,8 @@
       fuel: 0, food: 0, repair: 0,
       withholding: 0, industrial: 0, employment: 0, autoWithholding: false, autoIndustrial: false, autoEmployment: false, deductionEnabled: true,
       km: 0, hours: 0, minutes: 0,
-      memo: ''
+      memo: '',
+      tags: []
     };
   }
   function normalizeRecord(raw) {
@@ -2208,6 +2265,7 @@
     rec.km = Math.round(toNum(raw.km) * 10) / 10;
     rec.hours = toInt(raw.hours); rec.minutes = toInt(raw.minutes);
     rec.memo = typeof raw.memo === 'string' ? raw.memo.slice(0, 80) : '';
+    rec.tags = normTags(raw.tags);
     if (!raw.mode) {
       var pSum = rec.baemin + rec.coupang + rec.daehaeng + rec.other + rec.mission;
       rec.mode = (rec.total > 0 && pSum === 0) ? 'simple' : 'platform';
@@ -2270,7 +2328,7 @@
     return !(r.baemin || r.baeminCount || r.coupang || r.coupangCount || r.daehaeng || r.daehaengCount ||
       r.other || r.otherCount || r.mission || r.total || r.deliveries || r.fuel || r.food || r.repair ||
       r.withholding || r.industrial || r.employment ||
-      r.km || r.hours || r.minutes || (r.memo && r.memo.trim()));
+      r.km || r.hours || r.minutes || (r.memo && r.memo.trim()) || (r.tags && r.tags.length));
   }
 
   /* ---------- 💸 정산 예정일 (입금 캘린더) ---------- */
@@ -2483,7 +2541,8 @@
       km: Math.round(toNum(F.km.el.value) * 10) / 10,
       hours: Math.floor(totalMin / 60),
       minutes: totalMin % 60,
-      memo: String(F.memo.el.value || '').trim().slice(0, 80)
+      memo: String(F.memo.el.value || '').trim().slice(0, 80),
+      tags: currentTags.slice()
     };
     if (rec.mode === 'platform') rec.deliveries = platformCount(rec);
     var gross = revenueOf(rec);
@@ -2534,8 +2593,10 @@
     currentAutoEmployment = rec ? !!r.autoEmployment : false;
     currentDeductionEnabled = rec ? r.deductionEnabled !== false : true;
     currentMissionPlatform = (r.missionPlatform === 'baemin' || r.missionPlatform === 'coupang') ? r.missionPlatform : '';
+    currentTags = r.tags ? r.tags.slice() : [];
     applyModeUI();
     applyMissionPlatUI();
+    applyTagUI();
     setIntField(F.baemin, r.baemin);
     setIntField(F.baeminCount, r.baeminCount);
     setIntField(F.coupang, r.coupang);
@@ -2962,11 +3023,22 @@
       var r = records[ds];
       var aria = viewM + '월 ' + d + '일 ' + WEEK[new Date(viewY, viewM - 1, d).getDay()] + '요일';
       var del = r ? deliveriesOf(r) : 0;
-      if (r) aria += ', 순수익 ' + withWon(netOf(r)) + (del > 0 ? ', ' + fmtInt(del) + '건' : '');
+      var tt = r && r.tags ? topTag(r.tags) : '';
+      if (r) {
+        aria += ', 순수익 ' + withWon(netOf(r)) + (del > 0 ? ', ' + fmtInt(del) + '건' : '');
+        if (tt) aria += ', 태그 ' + tagByKey(tt).label;
+      }
       btn.setAttribute('aria-label', aria);
       var dEl = document.createElement('span');
       dEl.className = 'd';
       dEl.textContent = String(d);
+      if (tt) {
+        var tiEl = document.createElement('i');
+        tiEl.className = 'ti';
+        tiEl.setAttribute('aria-hidden', 'true');
+        tiEl.textContent = tagByKey(tt).icon;
+        dEl.appendChild(tiEl);
+      }
       btn.appendChild(dEl);
       if (r) {
         var aEl = document.createElement('span');
@@ -3286,6 +3358,48 @@
     $('vsBody').innerHTML = tb;
     $('vsTbl').hidden = !R.length;
   }
+  /* 🌤️ 날씨·상황별 평단가: 기타·미션 제외 순수 배달료(callBase), 누적 요약·비교 카드와 같은 선택 기간 */
+  function renderWeatherStats() {
+    var g = summaryRange(), L = datesInRange(g.start, g.end), agg = {}, rows = [], i, j, r, cb, tk, a;
+    for (i = 0; i < L.length; i++) {
+      r = records[L[i]];
+      if (!r || !r.tags || !r.tags.length) continue;
+      cb = callBase(r);
+      if (r.mode !== 'simple') cb.amount -= r.mission || 0; /* callBase는 미션을 포함하므로 기타·미션 제외 순수 배달료로 보정 */
+      for (j = 0; j < r.tags.length; j++) {
+        tk = r.tags[j];
+        a = agg[tk] || (agg[tk] = { key: tk, days: 0, amount: 0, count: 0 });
+        a.days++; a.amount += cb.amount; a.count += cb.count;
+      }
+    }
+    for (i = 0; i < TAG_DEFS.length; i++) {
+      a = agg[TAG_DEFS[i].key];
+      if (a) { a.avg = a.count > 0 ? a.amount / a.count : null; rows.push(a); }
+    }
+    rows.sort(function (x, y) { return (x.avg == null) - (y.avg == null) || y.avg - x.avg; });
+    $('wtPeriod').textContent = period === 'month' ? '이번 달' : (summaryWeekOffset === -1 ? '지난주' : '이번 주');
+    $('wtRange').textContent = g.label;
+    var el = $('wtList'), hl = $('wtHl');
+    hl.hidden = true; hl.textContent = '';
+    $('wtEmpty').hidden = rows.length > 0;
+    if (!rows.length) { el.textContent = ''; return; }
+    var mx = rows[0].avg || 0, h = '';
+    rows.forEach(function (a) {
+      var td = tagByKey(a.key);
+      var w = a.avg != null && mx > 0 ? Math.max(4, Math.round(a.avg / mx * 100)) : 0;
+      h += '<div class="pb_row"><div class="pb_top"><span class="pb_name">' + td.icon + ' ' + td.label + '</span><span class="wt_m">기록 ' + a.days + '일 · ' + fmtInt(a.count) + '건</span><b class="pb_amt">' + (a.avg != null ? withWon(Math.round(a.avg)) : '–') + '</b></div><div class="pb_track"><i class="pb_fill" style="width:' + w + '%"></i></div></div>';
+    });
+    el.innerHTML = h;
+    var v = rows.filter(function (x) { return x.avg != null; });
+    if (v.length < 2) return;
+    var hi = v[0], lo = v[v.length - 1], sun = v.filter(function (x) { return x.key === 'sun'; })[0];
+    var c = (sun && sun !== hi) ? sun : lo;
+    var dh = Math.round(hi.avg - c.avg), d1 = tagByKey(hi.key), d2 = tagByKey(c.key);
+    hl.hidden = false;
+    hl.textContent = dh > 0
+      ? (d1.icon + ' ' + d1.phrase + '이 ' + d2.icon + ' ' + d2.label + '보다 콜당 +' + fmtInt(dh) + '원 높아요')
+      : '선택한 기간엔 태그별 평단가가 같아요';
+  }
   function renderAnalysis() {
     var wkStart = startOfWeek(todayStr), wkEnd = addDays(wkStart, 6);
     var mm = monthStartEnd();
@@ -3295,6 +3409,7 @@
     renderPlatformShare(list, label);
     renderWeekdayPattern(list, label);
     renderVsAvg();
+    renderWeatherStats();
   }
 
   function summaryRange() {
@@ -4809,6 +4924,16 @@
   $('tabRecord').addEventListener('click', function () { switchTab('record'); });
   $('tabStats').addEventListener('click', function () { switchTab('stats'); });
   $('payMore').addEventListener('click', function () { payExpanded = !payExpanded; renderPayout(); });
+
+  buildTagChips();
+  var tagBtns = $('tagChips').children;
+  for (var tgi = 0; tgi < tagBtns.length; tgi++) {
+    tagBtns[tgi].addEventListener('click', function () {
+      var k = this.getAttribute('data-tag'), ix = currentTags.indexOf(k);
+      if (ix >= 0) currentTags.splice(ix, 1); else currentTags.push(k);
+      currentTags = normTags(currentTags); applyTagUI(); onRecordInput();
+    });
+  }
 
   var modeBtns = document.querySelectorAll('#modeSeg .segbtn');
   for (var mi = 0; mi < modeBtns.length; mi++) {
