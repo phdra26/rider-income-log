@@ -1761,6 +1761,7 @@
           <section class="card rgoalcard" id="statsGoalCard" aria-labelledby="rgsTitle">
             <div class="cardhead rgs_head" id="rgsHead">
               <h2 id="rgsTitle">남은 목표</h2>
+              <span class="hall_count" id="rgsDays"></span>
               <button type="button" id="rgsEdit" class="rgs_edit">목표 수정</button>
             </div>
             <div class="rgs_grid" id="rgsGrid"></div>
@@ -3928,6 +3929,8 @@
     grid.hidden = !hasAny;
     empty.hidden = hasAny;
     if (!hasAny) return;
+    var mm = monthStartEnd(), td = +todayStr.slice(8, 10), rm = daysInMonth(mm.y, mm.m) - td + 1;
+    $('rgsDays').textContent = '이번 달 ' + rm + '일 남음';
     var frag = document.createDocumentFragment();
     items.forEach(function (it) {
       var p = goalParts(it.goal, it.actual, it.isCount);
@@ -4501,28 +4504,33 @@
   }
 
   function coachWeekdayItem(runDates) {
-    if (runDates.length < 2) return null;
-    var sum = [0, 0, 0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0, 0, 0];
-    for (var i = 0; i < runDates.length; i++) {
-      var rev = revenueOf(records[runDates[i]]);
-      if (!(rev > 0)) continue;
-      var wd = parseYmd(runDates[i]).getDay();
-      sum[wd] += rev;
-      cnt[wd]++;
+    var cutoff = addDays(todayStr, -29), recent = true;
+    for (var pass = 0; pass < 2; pass++) {
+      var sum = [0, 0, 0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0, 0, 0];
+      for (var i = 0; i < runDates.length; i++) {
+        if (pass === 0 && runDates[i] < cutoff) continue;
+        var rev = revenueOf(records[runDates[i]]);
+        if (!(rev > 0)) continue;
+        var wd = parseYmd(runDates[i]).getDay();
+        sum[wd] += rev;
+        cnt[wd]++;
+      }
+      var bestWd = -1, bestAvg = 0, distinct = 0, totalDays = 0;
+      for (var w = 0; w < 7; w++) {
+        if (!cnt[w]) continue;
+        distinct++;
+        totalDays += cnt[w];
+        var avg = sum[w] / cnt[w];
+        if (avg > bestAvg) { bestAvg = avg; bestWd = w; }
+      }
+      if (distinct >= 2) break;
+      recent = false;
     }
-    var bestWd = -1, bestAvg = 0, distinct = 0, totalDays = 0;
-    for (var w = 0; w < 7; w++) {
-      if (!cnt[w]) continue;
-      distinct++;
-      totalDays += cnt[w];
-      var avg = sum[w] / cnt[w];
-      if (avg > bestAvg) { bestAvg = avg; bestWd = w; }
-    }
-    if (bestWd < 0 || distinct < 2) return null;
+    if (distinct < 2) return null;
     return {
       icon: '📅', tone: 'blue',
-      main: '수입이 제일 잘 나오는 요일은 ' + WEEK[bestWd] + '요일 (평균 ' + withWon(bestAvg) + ')',
-      sub: '운행 ' + totalDays + '일 기록 기준 · 요일별 하루 평균 매출'
+      main: (recent ? '최근 30일 ' : '') + '수입이 제일 잘 나' + (recent ? '왔던' : '오는') + ' 요일은 ' + WEEK[bestWd] + '요일 (평균 ' + withWon(bestAvg) + ')',
+      sub: (recent ? '최근 30일 중 ' : '전체 ') + '운행 ' + totalDays + '일 기록 기준 · 요일별 하루 평균 매출'
     };
   }
 
@@ -4532,16 +4540,21 @@
     var todayRev = revenueOf(todayRec);
     var todayCb = callBase(todayRec);
     var past = runDates.filter(function (d) { return d !== todayStr; });
-    if (!past.length) return null;
+    var recent = true;
+    var base = past.filter(function (d) { return d >= addDays(todayStr, -29); });
+    if (!base.length) { base = past; recent = false; }
+    if (!base.length) return null;
     var sumRev = 0, sumCallRev = 0, sumCallDel = 0;
-    for (var i = 0; i < past.length; i++) {
-      var r = records[past[i]], cb = callBase(r);
+    for (var i = 0; i < base.length; i++) {
+      var r = records[base[i]], cb = callBase(r);
       sumRev += revenueOf(r);
       sumCallRev += cb.amount;
       sumCallDel += cb.count;
     }
-    var avgRev = sumRev / past.length;
+    var avgRev = sumRev / base.length;
     var avgRate = sumCallDel > 0 ? sumCallRev / sumCallDel : 0;
+    var pd = recent ? '최근 30일 운행 ' : '전체 운행 ', pm = pd + '평균 일 매출 ';
+    var subP = pd + base.length + '일 기록 기준 · 오늘 기록을 남기면 평균 대비 페이스를 바로 알려드려요.';
     if (todayRun && todayRev > 0) {
       if (todayCb.count > 0 && todayCb.amount > 0 && avgRate > 0) {
         var todayRate = todayCb.amount / todayCb.count;
@@ -4551,29 +4564,29 @@
         return {
           icon: up ? '📈' : '🎯',
           tone: up ? 'gold' : 'blue',
-          main: up ? ('평균보다 콜당 단가가 +' + withWon(diffRate) + ' 높아요') : ('평균보다 콜당 단가가 ' + withWon(-diffRate) + ' 낮아요'),
-          sub: '오늘 콜당 ' + withWon(todayRate) + ' vs 평균 ' + withWon(avgRate) + '(기타 제외) · 오늘 일 매출도 평균보다 ' + (diffDay >= 0 ? '+' : '−') + withWon(Math.abs(diffDay))
+          main: '평균보다 콜당 단가가 ' + (up ? '+' + withWon(diffRate) + ' 높아요' : withWon(-diffRate) + ' 낮아요'),
+          sub: '오늘 콜당 ' + withWon(todayRate) + ' vs ' + pd + base.length + '일 평균 ' + withWon(avgRate) + '(기타 제외) · 오늘 일 매출도 평균보다 ' + (diffDay >= 0 ? '+' : '−') + withWon(Math.abs(diffDay))
         };
       }
       var dDay = Math.round(todayRev - avgRev);
       return {
         icon: dDay >= 0 ? '📈' : '🎯',
         tone: dDay >= 0 ? 'gold' : 'blue',
-        main: dDay >= 0 ? ('오늘 일 매출은 평균보다 +' + withWon(dDay) + ' 높아요') : ('오늘 일 매출은 평균보다 ' + withWon(-dDay) + ' 낮아요'),
-        sub: '오늘 ' + withWon(todayRev) + ' vs 운행일 평균 ' + withWon(avgRev) + ' (' + past.length + '일 기준)'
+        main: '오늘 일 매출은 평균보다 ' + (dDay >= 0 ? '+' + withWon(dDay) + ' 높아요' : withWon(-dDay) + ' 낮아요'),
+        sub: '오늘 ' + withWon(todayRev) + ' vs ' + pd + base.length + '일 평균 ' + withWon(avgRev)
       };
     }
     if (avgRate > 0) {
       return {
         icon: '📊', tone: 'blue',
-        main: '운행일 평균 일 매출 ' + withWon(avgRev) + ' · 콜당 ' + withWon(avgRate) + '(기타 제외)',
-        sub: past.length + '일 기록 기준 · 오늘 기록을 남기면 평균 대비 페이스를 바로 알려드려요.'
+        main: pm + withWon(avgRev) + ' · 콜당 ' + withWon(avgRate) + '(기타 제외)',
+        sub: subP
       };
     }
     return {
       icon: '📊', tone: 'blue',
-      main: '운행일 평균 일 매출 ' + withWon(avgRev),
-      sub: past.length + '일 기록 기준 · 오늘 기록을 남기면 평균 대비 페이스를 바로 알려드려요.'
+      main: pm + withWon(avgRev),
+      sub: subP
     };
   }
 
