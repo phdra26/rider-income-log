@@ -744,6 +744,29 @@
   .pb_fill.on { min-width: 3px; }
   .pb_sub { font-size: 12px; font-weight: 500; color: var(--quiet); line-height: 1.4; }
   .an_empty { padding: 6px 0 4px; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--quiet); }
+  /* ⚖️ 배민 vs 쿠팡 순수 평단가 비교 (기타·미션 제외) */
+  .vs_sub { margin: 0 0 8px; font-size: 11.5px; font-weight: 600; color: var(--quiet); }
+  #vsSeg { margin: 0 0 8px; }
+  #vsSeg .segbtn { flex: 1; padding: 0 6px; }
+  .vs_box { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .vs_side { min-width: 0; padding: 9px 4px 8px; border-radius: 14px; border: 1px solid var(--border); background: var(--fill); text-align: center; }
+  .vs_name { font-size: 12.5px; font-weight: 800; color: var(--quiet); }
+  .vs_name .dot { display: inline-block; margin-right: 4px; vertical-align: 1px; }
+  .vs_val { display: block; margin: 1px 0; font-family: "JetBrains Mono", Pretendard, sans-serif; font-size: 24px; font-weight: 800; line-height: 1.15; color: #0d7a73; white-space: nowrap; }
+  .vs_side.cp .vs_val { color: #b45309; }
+  .vs_meta { display: block; font-size: 11.5px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
+  .vs_bar { height: 10px; margin: 8px 0; }
+  .vs_hl { margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 800; text-align: center; background: var(--fill); color: var(--quiet); }
+  .vs_hl.bm { background: #e6f7f5; color: #0b6b65; }
+  .vs_hl.cp { background: #fff1e4; color: #9a4a0a; }
+  .vs_tbl { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11px; }
+  .vs_tbl th { padding: 5px 2px; border-bottom: 1px solid var(--border); font-weight: 700; color: var(--quiet); text-align: right; white-space: nowrap; }
+  .vs_tbl td { padding: 6px 2px; border-bottom: 1px dashed var(--border); font-family: "JetBrains Mono", Pretendard, sans-serif; font-weight: 700; text-align: right; white-space: nowrap; }
+  .vs_tbl th:first-child { width: 48px; }
+  .vs_tbl th:first-child, .vs_tbl td:first-child { text-align: left; padding-left: 0; color: var(--navy); }
+  .vs_tbl small { font-size: 10px; font-weight: 600; color: var(--quiet); }
+  .vs_tbl tr:last-child td { border: 0; }
+  .vs_tbl .vs_df { font-weight: 800; }
   .an_legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; font-size: 12px; font-weight: 600; color: var(--quiet); }
   .an_legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
   .an_legend .an_legend_note { margin-left: auto; font-weight: 500; }
@@ -1850,6 +1873,23 @@
             <div class="pb_stack" id="pbStack" role="img" aria-label="플랫폼별 수익 비중 누적 막대"></div>
             <div class="pb_list" id="pbList"></div>
             <p class="an_empty" id="pbEmpty" hidden>이 기간에는 아직 기록이 없어요.</p>
+          </section>
+
+          <section class="card ancard vscard" aria-labelledby="vsTitle" id="vsCard">
+            <div class="cardhead"><h2 id="vsTitle">⚖️ 배민 vs 쿠팡 평단가 비교</h2></div>
+            <p class="vs_sub">기타·미션 제외 · 순수 배달료 기준</p>
+            <div class="seg small" id="vsSeg" role="group" aria-label="비교 기간">
+              <button type="button" class="segbtn" data-period="week" aria-pressed="false">이번 주</button><button type="button" class="segbtn" data-period="week" data-woffset="-1" aria-pressed="false">지난주</button><button type="button" class="segbtn" data-period="month" aria-pressed="false">이번 달</button>
+            </div>
+            <p class="periodcap" id="vsRange"></p>
+            <div class="vs_box">
+              <div class="vs_side"><span class="vs_name"><i class="dot baemin"></i>배민</span><b class="vs_val" id="vsBmVal">–</b><span class="vs_meta" id="vsBmMeta"></span></div>
+              <div class="vs_side cp"><span class="vs_name"><i class="dot coupang"></i>쿠팡</span><b class="vs_val" id="vsCpVal">–</b><span class="vs_meta" id="vsCpMeta"></span></div>
+            </div>
+            <div class="pb_stack vs_bar"><i class="pb_fill baemin" id="vsBarBm"></i><i class="pb_fill coupang" id="vsBarCp"></i></div>
+            <p class="vs_hl" id="vsHl"></p>
+            <table class="vs_tbl" id="vsTbl">
+              <thead><tr><th>날짜</th><th>배민</th><th>쿠팡</th><th>차이</th></tr></thead><tbody id="vsBody"></tbody></table>
           </section>
 
           <section class="card ancard" aria-labelledby="wdTitle" id="weekdayPatternCard">
@@ -3169,6 +3209,49 @@
     note.appendChild(pb);
     note.appendChild(document.createTextNode(' (총수입 ' + withWon(rev[peakWd]) + ' · 순수익 ' + withWon(net[peakWd]) + ')'));
   }
+  /* ⚖️ 배민 vs 쿠팡 순수 평단가 비교 (기타·미션·일반대행 제외: baemin/baeminCount·coupang/coupangCount만 사용) */
+  function renderVsAvg() {
+    var g = summaryRange(), L = datesInRange(g.start, g.end), bm = 0, bn = 0, cp = 0, cn = 0, R = [], i, r, a, b, c, d;
+    for (i = 0; i < L.length; i++) {
+      r = records[L[i]];
+      if (!r) continue;
+      a = r.baemin || 0; b = r.baeminCount || 0; c = r.coupang || 0; d = r.coupangCount || 0;
+      bm += a; bn += b; cp += c; cn += d;
+      if (b > 0 || d > 0) R.push([L[i], a, b, c, d]);
+    }
+    R.reverse();
+    $('vsRange').textContent = g.label;
+    var bA = bn > 0 ? bm / bn : 0, cA = cn > 0 ? cp / cn : 0, t = bA + cA;
+    var bR = bn > 0 ? Math.round(bA) : null, cR = cn > 0 ? Math.round(cA) : null;
+    $('vsBmVal').textContent = bR != null ? withWon(bR) : '–';
+    $('vsCpVal').textContent = cR != null ? withWon(cR) : '–';
+    $('vsBmMeta').textContent = fmtInt(bn) + '건 · ' + withWon(bm);
+    $('vsCpMeta').textContent = fmtInt(cn) + '건 · ' + withWon(cp);
+    var bb = $('vsBarBm').style, cb = $('vsBarCp').style;
+    bb.width = t ? (bA / t * 100).toFixed(1) + '%' : '0%';
+    cb.width = t ? (cA / t * 100).toFixed(1) + '%' : '0%';
+    var hl = $('vsHl');
+    hl.className = 'vs_hl';
+    if (bR == null && cR == null) hl.textContent = '이 기간에는 기록이 없어요';
+    else if (bR == null || cR == null) hl.textContent = '한쪽만 기록 있어요';
+    else if (bR === cR) hl.textContent = '두 플랫폼 단가가 같아요';
+    else {
+      var w = cR > bR, diff = Math.abs(cR - bR), lo = Math.min(bR, cR), pc = lo > 0 ? ' (+' + (Math.round(diff / lo * 1000) / 10) + '%)' : '';
+      hl.textContent = (w ? '쿠팡' : '배민') + '이 콜당 +' + fmtInt(diff) + '원 높아요' + pc;
+      hl.classList.add(w ? 'cp' : 'bm');
+    }
+    var tb = '';
+    for (i = 0; i < R.length; i++) {
+      r = R[i];
+      a = r[2] > 0 ? Math.round(r[1] / r[2]) : null;
+      c = r[4] > 0 ? Math.round(r[3] / r[4]) : null;
+      var df = '–';
+      if (a != null && c != null) df = c === a ? '0' : (c > a ? '쿠팡 +' : '배민 +') + fmtInt(Math.abs(c - a));
+      tb += '<tr><td>' + shortMd(r[0]) + '</td><td>' + (a != null ? withWon(a) + ' <small>(' + r[2] + '건)</small>' : '–') + '</td><td>' + (c != null ? withWon(c) + ' <small>(' + r[4] + '건)</small>' : '–') + '</td><td class="vs_df">' + df + '</td></tr>';
+    }
+    $('vsBody').innerHTML = tb;
+    $('vsTbl').hidden = !R.length;
+  }
   function renderAnalysis() {
     var wkStart = startOfWeek(todayStr), wkEnd = addDays(wkStart, 6);
     var mm = monthStartEnd();
@@ -3177,6 +3260,7 @@
     var label = isWeek ? '이번 주' : '이번 달';
     renderPlatformShare(list, label);
     renderWeekdayPattern(list, label);
+    renderVsAvg();
   }
 
   function summaryRange() {
@@ -3212,7 +3296,7 @@
     var rng = summaryRange();
     var list = datesInRange(rng.start, rng.end);
     var t = sumDates(list);
-    var segBtns = document.querySelectorAll('#periodSeg .segbtn');
+    var segBtns = document.querySelectorAll('#periodSeg .segbtn,#vsSeg .segbtn');
     for (var i = 0; i < segBtns.length; i++) {
       var boff = segBtns[i].getAttribute('data-woffset') === '-1' ? -1 : 0;
       var on = segBtns[i].getAttribute('data-period') === period && (period === 'month' || boff === summaryWeekOffset);
@@ -4696,7 +4780,7 @@
   for (var mi = 0; mi < modeBtns.length; mi++) {
     modeBtns[mi].addEventListener('click', function () { setMode(this.getAttribute('data-mode')); });
   }
-  var periodBtns = document.querySelectorAll('#periodSeg .segbtn');
+  var periodBtns = document.querySelectorAll('#periodSeg .segbtn,#vsSeg .segbtn');
   for (var pi = 0; pi < periodBtns.length; pi++) {
     periodBtns[pi].addEventListener('click', function () {
       period = this.getAttribute('data-period') === 'month' ? 'month' : 'week';
