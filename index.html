@@ -752,7 +752,7 @@
   .pb_fill.on { min-width: 3px; }
   .pb_sub { font-size: 12px; font-weight: 500; color: var(--quiet); line-height: 1.4; }
   .an_empty { padding: 6px 0 4px; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--quiet); }
-  /* ⚖️ 배민 vs 쿠팡 순수 평단가 비교 (기타·미션 제외) */
+  /* ⚖️ 배민 vs 쿠팡 순수 평균단가 비교 (기타·미션 제외) */
   .vs_sub { margin: 0 0 8px; font-size: 11.5px; font-weight: 600; color: var(--quiet); }
   #vsSeg { margin: 0 0 8px; }
   #vsSeg .segbtn { flex: 1; padding: 0 6px; }
@@ -789,7 +789,7 @@
   .vs3 .vs_tbl small { display: block; }
   .vs3 .vs_tbl .vs_df { font-size: 10.5px; }
   .vs_note { margin: 8px 0 0; font-size: 11px; line-height: 1.4; color: var(--quiet); }
-  /* 🌤️ 날씨·상황별 평단가 카드 (pb_list 행 스타일 재사용) */
+  /* 🌤️ 날씨·상황별 평균단가 카드 (pb_list 행 스타일 재사용) */
   .wtcard .vs_hl { background: #eef4ff; color: #17458f; }
   .wtcard .pb_fill { background: var(--brand-grad); }
   .wt_m { flex: none; font-size: 12px; font-weight: 600; color: var(--quiet); white-space: nowrap; }
@@ -1906,7 +1906,7 @@
           </section>
 
           <section class="card ancard vscard" aria-labelledby="vsTitle" id="vsCard">
-            <div class="cardhead"><h2 id="vsTitle">⚖️ 배민 vs 쿠팡 평단가 비교</h2></div>
+            <div class="cardhead"><h2 id="vsTitle">⚖️ 배민 vs 쿠팡 평균단가 비교</h2></div>
             <p class="vs_sub">기타·미션 제외 · 순수 배달료 기준</p>
             <div class="seg small" id="vsSeg" role="group" aria-label="비교 기간">
               <button type="button" class="segbtn" data-period="week" aria-pressed="false">이번 주</button><button type="button" class="segbtn" data-period="week" data-woffset="-1" aria-pressed="false">지난주</button><button type="button" class="segbtn" data-period="month" aria-pressed="false">이번 달</button>
@@ -1925,7 +1925,7 @@
           </section>
 
           <section class="card ancard wtcard" aria-labelledby="wtTitle" id="wtCard">
-            <div class="cardhead"><h2 id="wtTitle">🌤️ 날씨·상황별 평단가</h2><span class="an_period" id="wtPeriod">이번 주</span></div>
+            <div class="cardhead"><h2 id="wtTitle">🌤️ 날씨·상황별 평균단가</h2><span class="an_period" id="wtPeriod">이번 주</span></div>
             <p class="vs_sub">기타·미션 제외 · 순수 배달료 기준</p>
             <p class="periodcap" id="wtRange"></p>
             <p class="vs_hl" id="wtHl" hidden></p>
@@ -3299,7 +3299,7 @@
     note.appendChild(pb);
     note.appendChild(document.createTextNode(' (총수입 ' + withWon(rev[peakWd]) + ' · 순수익 ' + withWon(net[peakWd]) + ')'));
   }
-  /* ⚖️ 배민 vs 쿠팡 (+ 일반대행) 순수 평단가 비교: 기타·미션 제외, baemin·coupang·daehaeng의 금액/건수만 사용 */
+  /* ⚖️ 배민 vs 쿠팡 (+ 일반대행) 순수 평균단가 비교: 기타·미션 제외, baemin·coupang·daehaeng의 금액/건수만 사용 */
   function renderVsAvg() {
     var g = summaryRange(), L = datesInRange(g.start, g.end), P = [0, 0, 0], N = [0, 0, 0], R = [], i, j, r, w, n, v, tmp;
     for (i = 0; i < L.length; i++) {
@@ -3358,7 +3358,7 @@
     $('vsBody').innerHTML = tb;
     $('vsTbl').hidden = !R.length;
   }
-  /* 🌤️ 날씨·상황별 평단가: 기타·미션 제외 순수 배달료(callBase), 누적 요약·비교 카드와 같은 선택 기간 */
+  /* 🌤️ 날씨·상황별 평균단가: 기타·미션 제외 순수 배달료(callBase), 누적 요약·비교 카드와 같은 선택 기간 */
   function renderWeatherStats() {
     var g = summaryRange(), L = datesInRange(g.start, g.end), agg = {}, rows = [], i, j, r, cb, tk, a;
     for (i = 0; i < L.length; i++) {
@@ -3398,7 +3398,7 @@
     hl.hidden = false;
     hl.textContent = dh > 0
       ? (d1.icon + ' ' + d1.phrase + '이 ' + d2.icon + ' ' + d2.label + '보다 콜당 +' + fmtInt(dh) + '원 높아요')
-      : '선택한 기간엔 태그별 평단가가 같아요';
+      : '선택한 기간엔 태그별 평균단가가 같아요';
   }
   function renderAnalysis() {
     var wkStart = startOfWeek(todayStr), wkEnd = addDays(wkStart, 6);
