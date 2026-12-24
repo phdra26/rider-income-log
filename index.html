@@ -731,6 +731,8 @@
   /* revenue analysis – platform share & weekday pattern */
   .ancard { padding-bottom: 14px; }
   .an_period { flex: none; padding: 3px 9px; border-radius: 999px; background: var(--fill); font-size: 12px; font-weight: 800; color: var(--brand-deep); white-space: nowrap; }
+  .pseg { margin: 2px 0 6px; }
+  .pseg .segbtn { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: 13px; }
   .pb_stack { display: flex; width: 100%; height: 14px; border-radius: 999px; overflow: hidden; background: var(--track); margin: 2px 0 14px; }
   .pb_seg { min-width: 0; height: 100%; display: block; }
   .pb_seg.baemin, .pb_fill.baemin { background: #17A8A0; }
@@ -1898,8 +1900,14 @@
           <section class="card ancard" aria-labelledby="pbTitle" id="platformShareCard">
             <div class="cardhead">
               <h2 id="pbTitle">플랫폼별 수익 비중</h2>
-              <span class="an_period" id="pbPeriod">이번 주</span>
             </div>
+            <div class="seg small pseg" id="pbSeg" role="group" aria-label="플랫폼별 수익 비중 기간">
+              <button type="button" class="segbtn" data-p="week" data-o="0" aria-pressed="true">이번 주</button>
+              <button type="button" class="segbtn" data-p="week" data-o="-1" aria-pressed="false">지난주</button>
+              <button type="button" class="segbtn" data-p="month" data-o="0" aria-pressed="false">이번 달</button>
+              <button type="button" class="segbtn" data-p="month" data-o="-1" aria-pressed="false">지난달</button>
+            </div>
+            <p class="periodcap" id="pbPeriod">이번 주 · 12월 21일(월) ~ 27일(일)</p>
             <div class="pb_stack" id="pbStack" role="img" aria-label="플랫폼별 수익 비중 누적 막대"></div>
             <div class="pb_list" id="pbList"></div>
             <p class="an_empty" id="pbEmpty" hidden>이 기간에는 아직 기록이 없어요.</p>
@@ -1936,12 +1944,18 @@
           <section class="card ancard" aria-labelledby="wdTitle" id="weekdayPatternCard">
             <div class="cardhead">
               <h2 id="wdTitle">요일별 수익 패턴</h2>
-              <span class="an_period" id="wdPeriod">이번 주</span>
             </div>
+            <div class="seg small pseg" id="wdSeg" role="group" aria-label="요일별 수익 패턴 기간">
+              <button type="button" class="segbtn" data-p="week" data-o="0" aria-pressed="true">이번 주</button>
+              <button type="button" class="segbtn" data-p="week" data-o="-1" aria-pressed="false">지난주</button>
+              <button type="button" class="segbtn" data-p="month" data-o="0" aria-pressed="false">이번 달</button>
+              <button type="button" class="segbtn" data-p="month" data-o="-1" aria-pressed="false">지난달</button>
+            </div>
+            <p class="periodcap" id="wdPeriod">이번 주 · 12월 21일(월) ~ 27일(일)</p>
             <div class="an_legend" aria-hidden="true">
               <span><i class="an_sw rev"></i>총수입(세전)</span>
               <span><i class="an_sw net"></i>순수익</span>
-              <span class="an_legend_note">기간 누적 기준</span>
+              <span class="an_legend_note">요일별 평균 · 기록일 기준</span>
             </div>
             <div class="wd_chart" id="wdChart" role="img" aria-label="요일별 수익 막대그래프"></div>
             <p class="an_note" id="wdPeak"></p>
@@ -2186,6 +2200,7 @@
   var summaryWeekMode = 'mon';
   var summaryPlatform = 'all';
   var summaryWeekOffset = 0;
+  var pbPeriod = 'week', pbOffset = 0, wdPeriod = 'week', wdOffset = 0;
   var currentMode = 'platform';
   var currentMissionPlatform = '';
   var records = {};
@@ -3218,7 +3233,7 @@
   var WD_ORDER = [1, 2, 3, 4, 5, 6, 0];
   var WD_NAME = ['일', '월', '화', '수', '목', '금', '토'];
   function renderWeekdayPattern(list, periodLabel) {
-    var rev = [0, 0, 0, 0, 0, 0, 0], net = [0, 0, 0, 0, 0, 0, 0], has = [false, false, false, false, false, false, false];
+    var rev = [0, 0, 0, 0, 0, 0, 0], net = [0, 0, 0, 0, 0, 0, 0], days = [0, 0, 0, 0, 0, 0, 0], has = [false, false, false, false, false, false, false];
     var any = false;
     for (var i = 0; i < list.length; i++) {
       var r = records[list[i]];
@@ -3227,8 +3242,10 @@
       var wd = parseYmd(list[i]).getDay();
       rev[wd] += revenueOf(r);
       net[wd] += netOf(r);
+      days[wd]++;
       has[wd] = true;
     }
+    for (var da = 0; da < 7; da++) if (days[da] > 0) { rev[da] /= days[da]; net[da] /= days[da]; }
     $('wdPeriod').textContent = periodLabel;
     var chart = $('wdChart'), note = $('wdPeak');
     chart.textContent = '';
@@ -3276,7 +3293,7 @@
         bNet.style.height = hNet + 'px';
         bars.appendChild(bRev);
         bars.appendChild(bNet);
-        colAria += '총수입 ' + withWon(rev[wd]) + ', 순수익 ' + withWon(net[wd]);
+        colAria += '평균 총수입 ' + withWon(rev[wd]) + ', 평균 순수익 ' + withWon(net[wd]);
       }
       col.setAttribute('aria-label', colAria);
       col.appendChild(val);
@@ -3297,7 +3314,7 @@
     var pb = document.createElement('b');
     pb.textContent = WD_NAME[peakWd] + '요일';
     note.appendChild(pb);
-    note.appendChild(document.createTextNode(' (총수입 ' + withWon(rev[peakWd]) + ' · 순수익 ' + withWon(net[peakWd]) + ')'));
+    note.appendChild(document.createTextNode(' (평균 총수입 ' + withWon(rev[peakWd]) + ' · 평균 순수익 ' + withWon(net[peakWd]) + ')'));
   }
   /* ⚖️ 배민 vs 쿠팡 (+ 일반대행) 순수 평균단가 비교: 기타·미션 제외, baemin·coupang·daehaeng의 금액/건수만 사용 */
   function renderVsAvg() {
@@ -3400,14 +3417,28 @@
       ? (d1.icon + ' ' + d1.phrase + '이 ' + d2.icon + ' ' + d2.label + '보다 콜당 +' + fmtInt(dh) + '원 높아요')
       : '선택한 기간엔 태그별 평균단가가 같아요';
   }
+  function periodRange(kind, off) {
+    if (kind === 'month') {
+      var d = parseYmd(todayStr), y = d.getFullYear(), m = d.getMonth() + 1 + off;
+      if (m < 1) { m += 12; y--; } else if (m > 12) { m -= 12; y++; }
+      return { start: ymdOf(new Date(y, m - 1, 1)), end: ymdOf(new Date(y, m, 0)), label: (off === -1 ? '지난달' : '이번 달') + ' · ' + y + '년 ' + m + '월' };
+    }
+    var base = off === -1 ? addDays(todayStr, -7) : todayStr, ws = startOfWeek(base), we = addDays(ws, 6);
+    return { start: ws, end: we, label: (off === -1 ? '지난주' : '이번 주') + ' · ' + weekRangeCaption(ws, we) };
+  }
+  function setSegPressed(id, kind, off) {
+    var bs = document.querySelectorAll('#' + id + ' .segbtn');
+    for (var i = 0; i < bs.length; i++) {
+      var o = bs[i].getAttribute('data-o') === '-1' ? -1 : 0;
+      bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-p') === kind && o === off ? 'true' : 'false');
+    }
+  }
   function renderAnalysis() {
-    var wkStart = startOfWeek(todayStr), wkEnd = addDays(wkStart, 6);
-    var mm = monthStartEnd();
-    var isWeek = period === 'week';
-    var list = isWeek ? datesInRange(wkStart, wkEnd) : datesInRange(mm.start, mm.end);
-    var label = isWeek ? '이번 주' : '이번 달';
-    renderPlatformShare(list, label);
-    renderWeekdayPattern(list, label);
+    var pr = periodRange(pbPeriod, pbOffset), wr = periodRange(wdPeriod, wdOffset);
+    renderPlatformShare(datesInRange(pr.start, pr.end), pr.label);
+    renderWeekdayPattern(datesInRange(wr.start, wr.end), wr.label);
+    setSegPressed('pbSeg', pbPeriod, pbOffset);
+    setSegPressed('wdSeg', wdPeriod, wdOffset);
     renderVsAvg();
     renderWeatherStats();
   }
@@ -4950,6 +4981,18 @@
       renderSummary();
     });
   }
+  function bindPeriodSeg(id) {
+    var bs = document.querySelectorAll('#' + id + ' .segbtn');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].addEventListener('click', function () {
+        var k = this.getAttribute('data-p') === 'month' ? 'month' : 'week', o = this.getAttribute('data-o') === '-1' ? -1 : 0;
+        if (id === 'pbSeg') { pbPeriod = k; pbOffset = o; } else { wdPeriod = k; wdOffset = o; }
+        renderAnalysis();
+      });
+    }
+  }
+  bindPeriodSeg('pbSeg');
+  bindPeriodSeg('wdSeg');
   var wmBtns = document.querySelectorAll('#weekModeSeg .sumchip');
   for (var wi = 0; wi < wmBtns.length; wi++) {
     wmBtns[wi].addEventListener('click', function () {
