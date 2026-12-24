@@ -696,6 +696,14 @@
   .sumseg { display: inline-flex; gap: 2px; max-width: 100%; padding: 3px; border-radius: 999px; background: var(--fill); border: 1px solid #e3edfa; }
   .sumchip { min-height: 44px; padding: 0 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--quiet); display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; transition: background 160ms ease,color 160ms ease,box-shadow 160ms ease; }
   .sumchip[aria-pressed="true"] { background: var(--brand-grad); color: var(--on-key); box-shadow: 0 2px 8px rgba(29,111,232,0.22); }
+  /* 미션 소속 플랫폼 (정산 예정일·플랫폼 요약 합산) */
+  .misplat { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; min-width: 0; }
+  .misplat_l { flex: none; font-size: 12.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .misplat .sumseg { padding: 2px; flex: 0 1 auto; min-width: 0; }
+  .misplat .sumchip { min-height: 44px; padding: 0 10px; font-size: 12.5px; }
+  .misplat.on .misplat_l { color: #8a5a00; }
+  .misplat.on .sumseg { border-color: #f0d498; background: #fff7e6; }
+  .misplat_hint { margin: 4px 0 0; font-size: 11.5px; line-height: 1.45; font-weight: 600; color: #8a5a00; }
   .sumsub { margin: -5px 0 8px; font-size: 12px; font-weight: 800; color: var(--brand-deep); }
   .sumnote { margin: 9px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--quiet); }
   #periodSeg .segbtn { padding: 0 9px; }
@@ -1538,6 +1546,15 @@
                 <span class="usuffix">원</span>
               </div>
             </div>
+            <div class="misplat" id="missionPlatRow">
+              <span class="misplat_l" id="missionPlatLabel">미션 소속 플랫폼</span>
+              <div class="sumseg" id="missionPlatSeg" role="group" aria-label="미션 소속 플랫폼">
+                <button type="button" class="sumchip" data-mpf="" aria-pressed="true">미지정</button>
+                <button type="button" class="sumchip" data-mpf="baemin" aria-pressed="false">배민</button>
+                <button type="button" class="sumchip" data-mpf="coupang" aria-pressed="false">쿠팡</button>
+              </div>
+            </div>
+            <p class="misplat_hint" id="missionPlatHint" hidden>미지정 미션은 정산 예정일·플랫폼 요약에 합산되지 않아요</p>
           </div>
         </div>
 
@@ -1751,7 +1768,7 @@
             <div class="cardhead">
               <h2 id="payTitle">💸 정산 예정일</h2>
             </div>
-            <p class="pay_rule">쿠팡 수~화→금 · 배민 3영업일 · 공휴일 순연</p>
+            <p class="pay_rule">쿠팡 수~화→금 · 배민 3영업일 · 공휴일 순연 · 미션은 소속 플랫폼에 합산</p>
             <div class="pay_sum" id="paySum" hidden>
               <span class="pay_sum_l">다가오는 정산 예정 총액</span>
               <strong class="pay_sum_amt" id="paySumAmt">0원</strong>
@@ -1761,7 +1778,7 @@
             <div class="pay_list" id="payList"></div>
             <button type="button" class="pay_more" id="payMore" hidden>더 보기</button>
             <p class="pay_empty" id="payEmpty" hidden>쿠팡·배민 매출을 입력하면 정산 예정일이 자동으로 계산돼요</p>
-            <p class="pay_foot">일반대행 · 기타 · 미션 · 총액만 입력은 정산 예정일 계산에서 빠져요</p>
+            <p class="pay_foot">일반대행 · 기타 · 미지정 미션 · 총액만 입력은 정산 예정일 계산에서 빠져요</p>
           </section>
           <section class="card" aria-labelledby="sumTitle">
             <div class="cardhead">
@@ -2088,6 +2105,7 @@
   var summaryPlatform = 'all';
   var summaryWeekOffset = 0;
   var currentMode = 'platform';
+  var currentMissionPlatform = '';
   var records = {};
   var goals = { daily: 0, monthly: 0, dailySales: 0, dailyCount: 0, monthlySales: 0, monthlyCount: 0 };
   var currentAutoWithholding = false;
@@ -2105,7 +2123,7 @@
       coupang: 0, coupangCount: 0,
       daehaeng: 0, daehaengCount: 0,
       other: 0, otherCount: 0,
-      mission: 0,
+      mission: 0, missionPlatform: '',
       total: 0, deliveries: 0,
       fuel: 0, food: 0, repair: 0,
       withholding: 0, industrial: 0, employment: 0, autoWithholding: false, autoIndustrial: false, autoEmployment: false, deductionEnabled: true,
@@ -2122,6 +2140,7 @@
     rec.daehaeng = toInt(raw.daehaeng); rec.daehaengCount = toInt(raw.daehaengCount);
     rec.other = toInt(raw.other); rec.otherCount = toInt(raw.otherCount);
     rec.mission = toInt(raw.mission);
+    rec.missionPlatform = (raw.missionPlatform === 'baemin' || raw.missionPlatform === 'coupang') ? raw.missionPlatform : '';
     rec.total = toInt(raw.total); rec.deliveries = toInt(raw.deliveries);
     rec.fuel = toInt(raw.fuel); rec.food = toInt(raw.food); rec.repair = toInt(raw.repair);
     rec.withholding = toInt(raw.withholding); rec.industrial = toInt(raw.industrial); rec.employment = toInt(raw.employment);
@@ -2205,10 +2224,17 @@
     return fri;
   }
   function baeminPayDate(ds) { return addBiz(ds, 3); }
+  function payoutBase(r) {
+    var cp = r.coupang || 0, bm = r.baemin || 0, ms = r.mission || 0, mp = r.missionPlatform;
+    if (mp === 'coupang') cp += ms; else if (mp === 'baemin') bm += ms;
+    return { coupang: cp, baemin: bm };
+  }
   function payoutSplit(r) {
     if (!r || r.mode === 'simple') return { coupang: 0, baemin: 0 };
-    var rev = revenueOf(r), cp = r.coupang || 0, bm = r.baemin || 0;
+    var rev = revenueOf(r);
     if (rev <= 0) return { coupang: 0, baemin: 0 };
+    var pb = payoutBase(r), cp = pb.coupang, bm = pb.baemin;
+    if (cp <= 0 && bm <= 0) return { coupang: 0, baemin: 0 };
     var pool = rev - deductionOf(r);
     var cpAmt = cp > 0 ? Math.round(pool * cp / rev) : 0;
     var bmAmt = bm > 0 ? (cp + bm === rev ? pool - cpAmt : Math.round(pool * bm / rev)) : 0;
@@ -2216,7 +2242,7 @@
   }
   function payoutItemsFor(ds, r) {
     if (!r || r.mode === 'simple') return [];
-    var rev = revenueOf(r), cp = r.coupang || 0, bm = r.baemin || 0;
+    var rev = revenueOf(r), pb = payoutBase(r), cp = pb.coupang, bm = pb.baemin;
     if (rev <= 0 || (cp <= 0 && bm <= 0)) return [];
     var sp = payoutSplit(r), out = [];
     if (cp > 0) { var wk = coupangWeek(ds); out.push({ date: coupangPayDate(ds), pf: 'coupang', from: wk.s, to: wk.e, amt: sp.coupang }); }
@@ -2375,6 +2401,7 @@
       other: parseInt(digs(F.other.el), 10) || 0,
       otherCount: parseInt(digs(F.otherCount.el), 10) || 0,
       mission: parseInt(digs(F.mission.el), 10) || 0,
+      missionPlatform: currentMissionPlatform,
       total: parseInt(digs(F.total.el), 10) || 0,
       deliveries: parseInt(digs(F.deliveries.el), 10) || 0,
       fuel: parseInt(digs(F.fuel.el), 10) || 0,
@@ -2417,6 +2444,22 @@
     }
   }
 
+  function applyMissionPlatUI() {
+    var btns = document.querySelectorAll('#missionPlatSeg .sumchip');
+    for (var i = 0; i < btns.length; i++) {
+      var v = btns[i].getAttribute('data-mpf') || '';
+      btns[i].setAttribute('aria-pressed', v === currentMissionPlatform ? 'true' : 'false');
+    }
+  }
+  function updateMissionPlatUI(rec) {
+    var row = $('missionPlatRow');
+    if (!row) return;
+    var ms = (rec && rec.mission) || 0;
+    row.classList.toggle('on', ms > 0);
+    var hint = $('missionPlatHint');
+    if (hint) hint.hidden = !(ms > 0 && currentMissionPlatform === '');
+  }
+
   function fillForm(rec) {
     var r = rec || emptyRecord();
     currentMode = r.mode === 'simple' ? 'simple' : 'platform';
@@ -2424,7 +2467,9 @@
     currentAutoIndustrial = rec ? !!r.autoIndustrial : false;
     currentAutoEmployment = rec ? !!r.autoEmployment : false;
     currentDeductionEnabled = rec ? r.deductionEnabled !== false : true;
+    currentMissionPlatform = (r.missionPlatform === 'baemin' || r.missionPlatform === 'coupang') ? r.missionPlatform : '';
     applyModeUI();
+    applyMissionPlatUI();
     setIntField(F.baemin, r.baemin);
     setIntField(F.baeminCount, r.baeminCount);
     setIntField(F.coupang, r.coupang);
@@ -2600,6 +2645,7 @@
     renderIncomeStrip();
     renderGoalToday();
     renderPayHint();
+    updateMissionPlatUI(rec);
     renderRecordTip();
     renderCongrats();
     updateStepButtons();
@@ -3143,6 +3189,7 @@
       var r = records[list[i]];
       if (!r || r.mode === 'simple') continue;
       var pr = pf === 'coupang' ? (r.coupang || 0) : (r.baemin || 0);
+      if (r.missionPlatform === pf) pr += r.mission || 0;
       var pc = pf === 'coupang' ? (r.coupangCount || 0) : (r.baeminCount || 0);
       var sp = payoutSplit(r);
       var netPart = pf === 'coupang' ? sp.coupang : sp.baemin;
@@ -4658,6 +4705,15 @@
       summaryPlatform = (v === 'coupang' || v === 'baemin') ? v : 'all';
       storeSet(KEY_SUM_PF, summaryPlatform);
       renderSummary();
+    });
+  }
+  var mplBtns = document.querySelectorAll('#missionPlatSeg .sumchip');
+  for (var mpli = 0; mpli < mplBtns.length; mpli++) {
+    mplBtns[mpli].addEventListener('click', function () {
+      var v = this.getAttribute('data-mpf');
+      currentMissionPlatform = (v === 'baemin' || v === 'coupang') ? v : '';
+      applyMissionPlatUI();
+      onRecordInput();
     });
   }
 
