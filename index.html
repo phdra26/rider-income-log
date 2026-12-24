@@ -1636,7 +1636,7 @@
         <div id="dedFields">
           <p class="dedhint">쿠팡·배민 등 정산 시 빠지는 금액을 입력해요. ‘3.3% 자동’이나 산재·고용 ‘자동’을 켜면 총수입 기준으로 계산돼요.</p>
           <div class="row" id="withholdRow">
-            <label class="rlabel" for="fWithholding">원천징수 <span class="ratechip">3.3%</span></label>
+            <label class="rlabel" for="fWithholding">원천징수 <span class="ratechip">3%+0.3%</span></label>
             <div class="field">
               <input id="fWithholding" class="input amt" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="원천징수 (소득세·지방소득세)" />
               <span class="usuffix">원</span>
@@ -1644,7 +1644,7 @@
           </div>
           <p class="autonote" id="autoWithholdNote" hidden></p>
           <div class="row" id="industrialRow">
-            <label class="rlabel" for="fIndustrial">산재보험 <span class="ratechip">0.706%</span></label>
+            <label class="rlabel" for="fIndustrial">산재보험 <span class="ratechip">0.88%</span></label>
             <div class="field">
               <input id="fIndustrial" class="input amt" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="산재보험" />
               <span class="usuffix">원</span>
@@ -1657,7 +1657,7 @@
           </div>
           <p class="autonote" id="autoIndustrialNote" hidden></p>
           <div class="row" id="employmentRow">
-            <label class="rlabel" for="fEmployment">고용보험 <span class="ratechip">0.642%</span></label>
+            <label class="rlabel" for="fEmployment">고용보험 <span class="ratechip">0.80%</span></label>
             <div class="field">
               <input id="fEmployment" class="input amt" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="고용보험" />
               <span class="usuffix">원</span>
@@ -1669,7 +1669,7 @@
             </button>
           </div>
           <p class="autonote" id="autoEmploymentNote" hidden></p>
-          <p class="dedfine">산재(약 0.706%)·고용(약 0.642%)은 일별 예상치이며, 월 최저 기준보수(10,640원) 등 실제 정산 금액과 다르면 직접 고쳐 쓸 수 있어요.</p>
+          <p class="dedfine">2026 법정 기준 · 소득세 3%·주민세 0.3%(각 10원 절사) · 산재 0.88%·고용 0.80%(경비 19.8% 제외, 원 미만 절사) · 고용보험 월 최저 하한 10,640원은 플랫폼별 별도 · 실제 정산과 다르면 직접 수정</p>
         </div>
         <p class="dedoff" id="dedOffNote" hidden>공제 미적용 상태예요. 입력해 둔 금액은 그대로 보관되고, 순수익에는 공제를 빼지 않아요.</p>
         <p class="cardfoot">공제 합계 <b id="dedTotal">0원</b></p>
@@ -2231,20 +2231,22 @@
   }
   function hasOther(r) { return !!r && r.mode !== 'simple' && ((r.other || 0) > 0 || (r.otherCount || 0) > 0); }
   function expenseOf(r) { return r ? (r.fuel || 0) + (r.food || 0) + (r.repair || 0) : 0; }
-  /* 원천징수 3.3% — 총수입(세전)의 3.3%, 10원 단위 절사 */
+  /* 2026 법정: 소득세 3%(10원 절사) + 주민세 소득세의 10%(10원 절사) */
   function calcAutoWithholding(gross) {
     var g = Math.max(0, Math.round(gross || 0));
-    return Math.floor(g * 33 / 10000) * 10;
+    var taxInc = Math.floor(g * 3 / 1000) * 10;
+    var taxLoc = Math.floor(taxInc / 100) * 10;
+    return taxInc + taxLoc;
   }
-  /* 산재보험 — 기준보수(총수입 × 0.802)의 0.88%, 10원 단위 절사 (총수입 기준 약 0.706%) */
+  /* 2026 법정: 경비 19.8% 제외 보수(× 0.802) × 0.88%, 원 미만 절사 */
   function calcAutoIndustrial(gross) {
     var g = Math.max(0, Math.round(gross || 0));
-    return Math.floor(g * 802 * 88 / 100000000) * 10;
+    return Math.floor(g * 802 * 88 / 10000000);
   }
-  /* 고용보험 — 기준보수(총수입 × 0.802)의 0.8%, 10원 단위 절사 (총수입 기준 약 0.642%) */
+  /* 2026 법정: 경비 19.8% 제외 보수(× 0.802) × 0.80%, 원 미만 절사 */
   function calcAutoEmployment(gross) {
     var g = Math.max(0, Math.round(gross || 0));
-    return Math.floor(g * 802 * 8 / 10000000) * 10;
+    return Math.floor(g * 802 * 8 / 1000000);
   }
   function withholdingOf(r) {
     if (!r) return 0;
@@ -2599,8 +2601,8 @@
     if (!on) { note.textContent = ''; return; }
     var g = Math.max(0, Math.round(gross || 0));
     note.textContent = g > 0
-      ? ('총수입 ' + fmtInt(g) + '원의 3.3% → ' + withWon(calcAutoWithholding(g)) + ' 자동 적용 중 (10원 단위 절사) · 금액을 고치면 직접 입력')
-      : '총수입을 입력하면 3.3%가 자동으로 계산돼요 (10원 단위 절사)';
+      ? ('총수입 ' + fmtInt(g) + '원의 소득세 3%·주민세 0.3% → ' + withWon(calcAutoWithholding(g)) + ' 자동 적용 중 (각 10원 절사) · 금액을 고치면 직접 입력')
+      : '총수입을 입력하면 소득세 3%·주민세 0.3%를 자동으로 계산해요 (각 10원 절사)';
   }
 
   function setAutoWithholding(on) {
@@ -2627,15 +2629,15 @@
     n1.hidden = !indOn;
     n1.textContent = indOn
       ? (g > 0
-        ? ('총수입 ' + fmtInt(g) + '원의 기준보수(80.2%) 0.88% → ' + withWon(calcAutoIndustrial(g)) + ' 자동 적용 중 (10원 단위 절사) · 금액을 고치면 직접 입력')
-        : '총수입을 입력하면 산재보험을 자동으로 계산해요 (기준보수 80.2% × 0.88%, 10원 단위 절사)')
+        ? ('총수입 ' + fmtInt(g) + '원의 보수(경비 19.8% 제외) 0.88% → ' + withWon(calcAutoIndustrial(g)) + ' 자동 적용 중 (원 미만 절사) · 금액을 고치면 직접 입력')
+        : '총수입을 입력하면 산재보험을 자동으로 계산해요 (보수 × 0.88%, 경비 19.8% 제외·원 미만 절사)')
       : '';
     var n2 = $('autoEmploymentNote');
     n2.hidden = !empOn;
     n2.textContent = empOn
       ? (g > 0
-        ? ('총수입 ' + fmtInt(g) + '원의 기준보수(80.2%) 0.8% → ' + withWon(calcAutoEmployment(g)) + ' 자동 적용 중 (10원 단위 절사) · 금액을 고치면 직접 입력')
-        : '총수입을 입력하면 고용보험을 자동으로 계산해요 (기준보수 80.2% × 0.8%, 10원 단위 절사)')
+        ? ('총수입 ' + fmtInt(g) + '원의 보수(경비 19.8% 제외) 0.80% → ' + withWon(calcAutoEmployment(g)) + ' 자동 적용 중 (원 미만 절사) · 금액을 고치면 직접 입력')
+        : '총수입을 입력하면 고용보험을 자동으로 계산해요 (보수 × 0.80%, 경비 19.8% 제외·원 미만 절사)')
       : '';
   }
 
