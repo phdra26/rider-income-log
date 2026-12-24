@@ -767,6 +767,20 @@
   .vs_tbl small { font-size: 10px; font-weight: 600; color: var(--quiet); }
   .vs_tbl tr:last-child td { border: 0; }
   .vs_tbl .vs_df { font-weight: 800; }
+  .vs_side.dh .vs_val { color: #3453c8; }
+  .vs_hl.dh { background: #eef1ff; color: #2f4cc0; }
+  .vs_tbl .vs_dh { display: none; }
+  .vs3 .vs_box { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .vs3 .vs_side { padding: 9px 2px 8px; }
+  .vs3 .vs_val { font-size: 19px; }
+  .vs3 .vs_name { font-size: 11px; }
+  .vs3 .vs_meta { font-size: 10px; }
+  .vs3 .vs_tbl .vs_dh { display: table-cell; }
+  .vs3 .vs_tbl th:first-child { width: 34px; }
+  .vs3 .vs_tbl th:last-child { width: 76px; }
+  .vs3 .vs_tbl small { display: block; }
+  .vs3 .vs_tbl .vs_df { font-size: 10.5px; }
+  .vs_note { margin: 8px 0 0; font-size: 11px; line-height: 1.4; color: var(--quiet); }
   .an_legend { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; font-size: 12px; font-weight: 600; color: var(--quiet); }
   .an_legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
   .an_legend .an_legend_note { margin-left: auto; font-weight: 500; }
@@ -1885,11 +1899,13 @@
             <div class="vs_box">
               <div class="vs_side"><span class="vs_name"><i class="dot baemin"></i>배민</span><b class="vs_val" id="vsBmVal">–</b><span class="vs_meta" id="vsBmMeta"></span></div>
               <div class="vs_side cp"><span class="vs_name"><i class="dot coupang"></i>쿠팡</span><b class="vs_val" id="vsCpVal">–</b><span class="vs_meta" id="vsCpMeta"></span></div>
+              <div class="vs_side dh" id="vsDae" hidden><span class="vs_name"><i class="dot daehaeng"></i>일반대행</span><b class="vs_val" id="vsDaeVal">–</b><span class="vs_meta" id="vsDaeMeta"></span></div>
             </div>
-            <div class="pb_stack vs_bar"><i class="pb_fill baemin" id="vsBarBm"></i><i class="pb_fill coupang" id="vsBarCp"></i></div>
+            <div class="pb_stack vs_bar"><i class="pb_fill baemin" id="vsBarBm"></i><i class="pb_fill coupang" id="vsBarCp"></i><i class="pb_fill daehaeng" id="vsBarDae" hidden></i></div>
             <p class="vs_hl" id="vsHl"></p>
             <table class="vs_tbl" id="vsTbl">
-              <thead><tr><th>날짜</th><th>배민</th><th>쿠팡</th><th>차이</th></tr></thead><tbody id="vsBody"></tbody></table>
+              <thead><tr><th>날짜</th><th>배민</th><th>쿠팡</th><th class="vs_dh">대행</th><th>차이</th></tr></thead><tbody id="vsBody"></tbody></table>
+            <p class="vs_note" id="vsDhNote" hidden>일반대행 기록은 아직 없어요 · 기록하면 3개 플랫폼 비교로 바뀌어요</p>
           </section>
 
           <section class="card ancard" aria-labelledby="wdTitle" id="weekdayPatternCard">
@@ -3209,45 +3225,61 @@
     note.appendChild(pb);
     note.appendChild(document.createTextNode(' (총수입 ' + withWon(rev[peakWd]) + ' · 순수익 ' + withWon(net[peakWd]) + ')'));
   }
-  /* ⚖️ 배민 vs 쿠팡 순수 평단가 비교 (기타·미션·일반대행 제외: baemin/baeminCount·coupang/coupangCount만 사용) */
+  /* ⚖️ 배민 vs 쿠팡 (+ 일반대행) 순수 평단가 비교: 기타·미션 제외, baemin·coupang·daehaeng의 금액/건수만 사용 */
   function renderVsAvg() {
-    var g = summaryRange(), L = datesInRange(g.start, g.end), bm = 0, bn = 0, cp = 0, cn = 0, R = [], i, r, a, b, c, d;
+    var g = summaryRange(), L = datesInRange(g.start, g.end), P = [0, 0, 0], N = [0, 0, 0], R = [], i, j, r, w, n, v, tmp;
     for (i = 0; i < L.length; i++) {
       r = records[L[i]];
       if (!r) continue;
-      a = r.baemin || 0; b = r.baeminCount || 0; c = r.coupang || 0; d = r.coupangCount || 0;
-      bm += a; bn += b; cp += c; cn += d;
-      if (b > 0 || d > 0) R.push([L[i], a, b, c, d]);
+      w = [r.baemin || 0, r.baeminCount || 0, r.coupang || 0, r.coupangCount || 0, r.daehaeng || 0, r.daehaengCount || 0];
+      for (j = 0; j < 3; j++) { P[j] += w[2 * j]; N[j] += w[2 * j + 1]; }
+      if (w[1] > 0 || w[3] > 0 || w[5] > 0) R.push([L[i], w]);
     }
     R.reverse();
+    var A = [0, 0, 0], C = [0, 0, 0], has3 = N[2] > 0;
+    var ids = ['Bm', 'Cp', 'Dae'], NM = ['배민', '쿠팡', '일반대행'], SN = ['배민', '쿠팡', '대행'], CL = ['bm', 'cp', 'dh'];
+    for (j = 0; j < 3; j++) if (N[j] > 0) { A[j] = P[j] / N[j]; C[j] = Math.round(A[j]); }
+    $('vsCard').className = 'card ancard vscard' + (has3 ? ' vs3' : '');
+    $('vsDae').hidden = !has3;
+    $('vsBarDae').hidden = !has3;
+    $('vsDhNote').hidden = has3;
     $('vsRange').textContent = g.label;
-    var bA = bn > 0 ? bm / bn : 0, cA = cn > 0 ? cp / cn : 0, t = bA + cA;
-    var bR = bn > 0 ? Math.round(bA) : null, cR = cn > 0 ? Math.round(cA) : null;
-    $('vsBmVal').textContent = bR != null ? withWon(bR) : '–';
-    $('vsCpVal').textContent = cR != null ? withWon(cR) : '–';
-    $('vsBmMeta').textContent = fmtInt(bn) + '건 · ' + withWon(bm);
-    $('vsCpMeta').textContent = fmtInt(cn) + '건 · ' + withWon(cp);
-    var bb = $('vsBarBm').style, cb = $('vsBarCp').style;
-    bb.width = t ? (bA / t * 100).toFixed(1) + '%' : '0%';
-    cb.width = t ? (cA / t * 100).toFixed(1) + '%' : '0%';
-    var hl = $('vsHl');
+    var t = 0;
+    for (j = 0; j < 3; j++) if (N[j] > 0) t += A[j];
+    for (j = 0; j < 3; j++) {
+      $('vs' + ids[j] + 'Val').textContent = N[j] > 0 ? withWon(C[j]) : '–';
+      $('vs' + ids[j] + 'Meta').textContent = fmtInt(N[j]) + '건 · ' + withWon(P[j]);
+      $('vsBar' + ids[j]).style.width = N[j] > 0 && t ? (A[j] / t * 100).toFixed(1) + '%' : '0%';
+    }
+    var act = [], hl = $('vsHl');
+    for (j = 0; j < 3; j++) if (N[j] > 0) act.push(j);
+    act.sort(function (x, y) { return C[y] - C[x]; });
     hl.className = 'vs_hl';
-    if (bR == null && cR == null) hl.textContent = '이 기간에는 기록이 없어요';
-    else if (bR == null || cR == null) hl.textContent = '한쪽만 기록 있어요';
-    else if (bR === cR) hl.textContent = '두 플랫폼 단가가 같아요';
+    if (!act.length) hl.textContent = '이 기간에는 기록이 없어요';
+    else if (act.length < 2) hl.textContent = '한쪽만 기록 있어요';
+    else if (C[act[0]] === C[act[act.length - 1]]) hl.textContent = (act.length === 3 ? '세' : '두') + ' 플랫폼 단가가 같아요';
     else {
-      var w = cR > bR, diff = Math.abs(cR - bR), lo = Math.min(bR, cR), pc = lo > 0 ? ' (+' + (Math.round(diff / lo * 1000) / 10) + '%)' : '';
-      hl.textContent = (w ? '쿠팡' : '배민') + '이 콜당 +' + fmtInt(diff) + '원 높아요' + pc;
-      hl.classList.add(w ? 'cp' : 'bm');
+      n = act[1];
+      tmp = C[act[0]] - C[n];
+      hl.textContent = NM[act[0]] + '이 콜당 +' + fmtInt(tmp) + '원 높아요' + (C[n] > 0 ? ' (+' + (Math.round(tmp / C[n] * 1000) / 10) + '%)' : '');
+      hl.classList.add(CL[act[0]]);
     }
     var tb = '';
     for (i = 0; i < R.length; i++) {
       r = R[i];
-      a = r[2] > 0 ? Math.round(r[1] / r[2]) : null;
-      c = r[4] > 0 ? Math.round(r[3] / r[4]) : null;
+      w = r[1];
+      v = [null, null, null];
+      act = [];
+      for (j = 0; j < 3; j++) {
+        n = w[2 * j + 1];
+        if (n > 0) { v[j] = Math.round(w[2 * j] / n); act.push(j); }
+      }
+      act.sort(function (x, y) { return v[y] - v[x]; });
       var df = '–';
-      if (a != null && c != null) df = c === a ? '0' : (c > a ? '쿠팡 +' : '배민 +') + fmtInt(Math.abs(c - a));
-      tb += '<tr><td>' + shortMd(r[0]) + '</td><td>' + (a != null ? withWon(a) + ' <small>(' + r[2] + '건)</small>' : '–') + '</td><td>' + (c != null ? withWon(c) + ' <small>(' + r[4] + '건)</small>' : '–') + '</td><td class="vs_df">' + df + '</td></tr>';
+      if (act.length > 1) df = v[act[0]] === v[act[1]] ? '0' : SN[act[0]] + ' +' + fmtInt(v[act[0]] - v[act[1]]);
+      tb += '<tr><td>' + shortMd(r[0]) + '</td>';
+      for (j = 0; j < 3; j++) tb += '<td' + (j === 2 ? ' class="vs_dh"' : '') + '>' + (v[j] != null ? withWon(v[j]) + ' <small>(' + w[2 * j + 1] + '건)</small>' : '–') + '</td>';
+      tb += '<td class="vs_df">' + df + '</td></tr>';
     }
     $('vsBody').innerHTML = tb;
     $('vsTbl').hidden = !R.length;
