@@ -715,7 +715,6 @@
   .misplat_hint { margin: 4px 0 0; font-size: 11.5px; line-height: 1.45; font-weight: 600; color: #8a5a00; }
   .sumsub { margin: -5px 0 8px; font-size: 12px; font-weight: 800; color: var(--brand-deep); }
   .sumnote { margin: 9px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--quiet); }
-  #periodSeg .segbtn { padding: 0 9px; }
   .sumhint { margin: -2px 0 0; font-size: 11px; line-height: 1.45; color: var(--quiet); }
   /* 🖼️ 정산 요약 카드 이미지 저장 */
   .sumcardbtn{width:100%;min-height:48px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;border:1px solid #bfd9fb;background:linear-gradient(135deg,#f2f8ff 0%,#e4f1ff 100%);color:#17458f;font-size:14.5px;font-weight:800;letter-spacing:-0.01em;box-shadow:0 2px 8px rgba(29,111,232,0.08)}
@@ -756,8 +755,6 @@
   .an_empty { padding: 6px 0 4px; font-size: 13px; font-weight: 600; line-height: 1.5; color: var(--quiet); }
   /* ⚖️ 배민 vs 쿠팡 순수 평균단가 비교 (기타·미션 제외) */
   .vs_sub { margin: 0 0 8px; font-size: 11.5px; font-weight: 600; color: var(--quiet); }
-  #vsSeg { margin: 0 0 8px; }
-  #vsSeg .segbtn { flex: 1; padding: 0 6px; }
   .vs_box { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .vs_side { min-width: 0; padding: 9px 4px 8px; border-radius: 14px; border: 1px solid var(--border); background: var(--fill); text-align: center; }
   .vs_name { font-size: 12.5px; font-weight: 800; color: var(--quiet); }
@@ -1014,6 +1011,9 @@
   .hb.on.blue { background: linear-gradient(165deg, #F7FAFF 0%, #E1EEFF 100%); border-color: #BED9FB; box-shadow: 0 2px 8px rgba(29, 111, 232, 0.12); }
   .hb.on.blue .hb_medal { background: linear-gradient(150deg, #EAF3FF 0%, #A9CCFF 100%); border: 1px solid #6FA8F5; filter: none; opacity: 1; }
   .hb.on.blue .hb_name { color: #174EA6; font-weight: 800; }
+  .hb_sub { max-width: 100%; font-size: 9.5px; font-weight: 700; line-height: 1.2; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hb.on.gold .hb_sub { color: var(--gold-ink); }
+  .hb.on.blue .hb_sub { color: #174EA6; }
 
   /* coach card (달력·통계·목표) */
   .coachcard { padding-bottom: 12px; }
@@ -1839,11 +1839,12 @@
           <section class="card" aria-labelledby="sumTitle">
             <div class="cardhead">
               <h2 id="sumTitle">누적 요약</h2>
-              <div class="seg small" id="periodSeg" role="group" aria-label="요약 기간">
-                <button type="button" class="segbtn" data-period="week" data-woffset="0" aria-pressed="true">이번 주</button>
-                <button type="button" class="segbtn" data-period="week" data-woffset="-1" aria-pressed="false">지난주</button>
-                <button type="button" class="segbtn" data-period="month" aria-pressed="false">이번 달</button>
-              </div>
+            </div>
+            <div class="seg small pseg" id="periodSeg" role="group" aria-label="요약 기간">
+              <button type="button" class="segbtn" data-p="week" data-o="0" aria-pressed="true">이번 주</button>
+              <button type="button" class="segbtn" data-p="week" data-o="-1" aria-pressed="false">지난주</button>
+              <button type="button" class="segbtn" data-p="month" data-o="0" aria-pressed="false">이번 달</button>
+              <button type="button" class="segbtn" data-p="month" data-o="-1" aria-pressed="false">지난달</button>
             </div>
             <div class="sumfilters">
               <div class="sumseg" id="weekModeSeg" role="group" aria-label="주간 기준" aria-describedby="weekHint">
@@ -1858,6 +1859,7 @@
               </div>
             </div>
             <p class="periodcap" id="sumRange">이번 주 · 12월 21일(월) ~ 27일(일)</p>
+            <p class="an_empty" id="sumEmpty" hidden>이 기간에는 아직 기록이 없어요.</p>
             <p class="sumsub" id="sumSub" hidden></p>
             <p class="sumnet">
               <span class="sumlabel" id="sumLabel">순수익</span>
@@ -1915,11 +1917,14 @@
 
           <section class="card ancard vscard" aria-labelledby="vsTitle" id="vsCard">
             <div class="cardhead"><h2 id="vsTitle">⚖️ 배민 vs 쿠팡 평균단가 비교</h2></div>
-            <p class="vs_sub">기타·미션 제외 · 순수 배달료 기준</p>
-            <div class="seg small" id="vsSeg" role="group" aria-label="비교 기간">
-              <button type="button" class="segbtn" data-period="week" aria-pressed="false">이번 주</button><button type="button" class="segbtn" data-period="week" data-woffset="-1" aria-pressed="false">지난주</button><button type="button" class="segbtn" data-period="month" aria-pressed="false">이번 달</button>
+            <div class="seg small pseg" id="vsSeg" role="group" aria-label="비교 기간">
+              <button type="button" class="segbtn" data-p="week" data-o="0" aria-pressed="true">이번 주</button>
+              <button type="button" class="segbtn" data-p="week" data-o="-1" aria-pressed="false">지난주</button>
+              <button type="button" class="segbtn" data-p="month" data-o="0" aria-pressed="false">이번 달</button>
+              <button type="button" class="segbtn" data-p="month" data-o="-1" aria-pressed="false">지난달</button>
             </div>
             <p class="periodcap" id="vsRange"></p>
+            <p class="vs_sub">기타·미션 제외 · 순수 배달료 기준</p>
             <div class="vs_box">
               <div class="vs_side"><span class="vs_name"><i class="dot baemin"></i>배민</span><b class="vs_val" id="vsBmVal">–</b><span class="vs_meta" id="vsBmMeta"></span></div>
               <div class="vs_side cp"><span class="vs_name"><i class="dot coupang"></i>쿠팡</span><b class="vs_val" id="vsCpVal">–</b><span class="vs_meta" id="vsCpMeta"></span></div>
@@ -2199,8 +2204,8 @@
   var period = 'week';
   var summaryWeekMode = 'mon';
   var summaryPlatform = 'all';
-  var summaryWeekOffset = 0;
-  var pbPeriod = 'week', pbOffset = 0, wdPeriod = 'week', wdOffset = 0;
+  var summaryWeekOffset = 0, summaryMonthOffset = 0;
+  var pbPeriod = 'week', pbOffset = 0, wdPeriod = 'week', wdOffset = 0, vsPeriod = 'week', vsOffset = 0;
   var currentMode = 'platform';
   var currentMissionPlatform = '';
   var records = {};
@@ -3318,7 +3323,8 @@
   }
   /* ⚖️ 배민 vs 쿠팡 (+ 일반대행) 순수 평균단가 비교: 기타·미션 제외, baemin·coupang·daehaeng의 금액/건수만 사용 */
   function renderVsAvg() {
-    var g = summaryRange(), L = datesInRange(g.start, g.end), P = [0, 0, 0], N = [0, 0, 0], R = [], i, j, r, w, n, v, tmp;
+    var g = periodRange(vsPeriod, vsOffset), L = datesInRange(g.start, g.end), P = [0, 0, 0], N = [0, 0, 0], R = [], i, j, r, w, n, v, tmp;
+    setSegPressed('vsSeg', vsPeriod, vsOffset);
     for (i = 0; i < L.length; i++) {
       r = records[L[i]];
       if (!r) continue;
@@ -3394,7 +3400,7 @@
       if (a) { a.avg = a.count > 0 ? a.amount / a.count : null; rows.push(a); }
     }
     rows.sort(function (x, y) { return (x.avg == null) - (y.avg == null) || y.avg - x.avg; });
-    $('wtPeriod').textContent = period === 'month' ? '이번 달' : (summaryWeekOffset === -1 ? '지난주' : '이번 주');
+    $('wtPeriod').textContent = period === 'month' ? (summaryMonthOffset === -1 ? '지난달' : '이번 달') : (summaryWeekOffset === -1 ? '지난주' : '이번 주');
     $('wtRange').textContent = g.label;
     var el = $('wtList'), hl = $('wtHl');
     hl.hidden = true; hl.textContent = '';
@@ -3446,8 +3452,8 @@
   function summaryRange() {
     var isWeek = period === 'week';
     if (!isWeek) {
-      var mm = monthStartEnd();
-      return { start: mm.start, end: mm.end, label: '이번 달 · ' + mm.y + '년 ' + mm.m + '월', coupang: false };
+      var mr = periodRange('month', summaryMonthOffset);
+      return { start: mr.start, end: mr.end, label: mr.label, coupang: false };
     }
     var last = summaryWeekOffset === -1;
     var base = last ? addDays(todayStr, -7) : todayStr;
@@ -3476,12 +3482,8 @@
     var rng = summaryRange();
     var list = datesInRange(rng.start, rng.end);
     var t = sumDates(list);
-    var segBtns = document.querySelectorAll('#periodSeg .segbtn,#vsSeg .segbtn');
-    for (var i = 0; i < segBtns.length; i++) {
-      var boff = segBtns[i].getAttribute('data-woffset') === '-1' ? -1 : 0;
-      var on = segBtns[i].getAttribute('data-period') === period && (period === 'month' || boff === summaryWeekOffset);
-      segBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
-    }
+    $('sumEmpty').hidden = t.days > 0;
+    setSegPressed('periodSeg', period, period === 'week' ? summaryWeekOffset : summaryMonthOffset);
     $('weekModeSeg').hidden = period !== 'week';
     $('weekHint').hidden = period !== 'week';
     var wmBtns = document.querySelectorAll('#weekModeSeg .sumchip');
@@ -4076,7 +4078,7 @@
 
   /* ---------- honor hall · badges · personal records ---------- */
   var KEY_HONOR_ACK = STORAGE_NS + 'honor_ack';
-  var STREAK_TIERS = [3, 7, 14, 30, 50];
+  var STREAK_TIERS = [3, 7];
   var PLATFORMS = [
     { key: 'baemin', cnt: 'baeminCount', label: '배민' },
     { key: 'coupang', cnt: 'coupangCount', label: '쿠팡' },
@@ -4087,9 +4089,9 @@
     { id: 'first', icon: '🛵', name: '첫 운행', tone: 'blue', desc: '운행 기록 1일', test: function (s) { return s.runDays >= 1; } },
     { id: 's3', icon: '🔥', name: '3일 연속', tone: 'gold', desc: '3일 연속 운행', test: function (s) { return s.longest >= 3; } },
     { id: 's7', icon: '🔥', name: '7일 연속', tone: 'gold', desc: '7일 연속 운행', test: function (s) { return s.longest >= 7; } },
-    { id: 's14', icon: '🔥', name: '14일 연속', tone: 'gold', desc: '14일 연속 운행', test: function (s) { return s.longest >= 14; } },
-    { id: 's30', icon: '🔥', name: '30일 연속', tone: 'gold', desc: '30일 연속 운행', test: function (s) { return s.longest >= 30; } },
-    { id: 's50', icon: '🔥', name: '50일 연속', tone: 'gold', desc: '50일 연속 운행', test: function (s) { return s.longest >= 50; } },
+    { id: 'g1', icon: '🎯', name: '목표 달성 1일', tone: 'blue', goalN: 1, desc: '하루 매출 목표 달성 누적 1일', test: function (s) { return goals.dailySales > 0 && s.goalDays >= 1; } },
+    { id: 'g7', icon: '🎯', name: '목표 달성 7일', tone: 'gold', goalN: 7, desc: '하루 매출 목표 달성 누적 7일', test: function (s) { return goals.dailySales > 0 && s.goalDays >= 7; } },
+    { id: 'g30', icon: '🎯', name: '목표 달성 30일', tone: 'gold', goalN: 30, desc: '하루 매출 목표 달성 누적 30일', test: function (s) { return goals.dailySales > 0 && s.goalDays >= 30; } },
     { id: 'd10', icon: '🏆', name: '일 10만 원', tone: 'blue', desc: '하루 세전 매출 10만 원 이상', test: function (s) { return s.bestDay >= 100000; } },
     { id: 'd20', icon: '🏆', name: '일 20만 원', tone: 'blue', desc: '하루 세전 매출 20만 원 이상', test: function (s) { return s.bestDay >= 200000; } },
     { id: 'd30', icon: '🏆', name: '일 30만 원', tone: 'blue', desc: '하루 세전 매출 30만 원 이상', test: function (s) { return s.bestDay >= 300000; } },
@@ -4140,7 +4142,7 @@
   }
 
   function computeHonor(skipDate) {
-    var out = { bestDay: 0, bestDayDate: '', bestCall: 0, bestCallDate: '', longest: 0, current: 0, runDays: 0, hasRecord: false, totalDel: 0 };
+    var out = { bestDay: 0, bestDayDate: '', bestCall: 0, bestCallDate: '', longest: 0, current: 0, runDays: 0, hasRecord: false, totalDel: 0, goalDays: 0, goalDates: [] };
     var runSet = {};
     var keys = Object.keys(records);
     for (var i = 0; i < keys.length; i++) {
@@ -4154,6 +4156,7 @@
       runSet[ds] = true;
       out.runDays++;
       var rev = revenueOf(r), call = callBase(r);
+      if (goals.dailySales > 0 && rev >= goals.dailySales) out.goalDates.push(ds);
       if (rev > out.bestDay) { out.bestDay = rev; out.bestDayDate = ds; }
       if (call.count > 0) {
         var per = Math.round(call.amount / call.count);
@@ -4162,6 +4165,8 @@
     }
     out.longest = longestRunStreak(runSet);
     out.current = currentRunStreak(runSet);
+    out.goalDates.sort();
+    out.goalDays = out.goalDates.length;
     return out;
   }
 
@@ -4206,7 +4211,13 @@
       var tile = document.createElement('div');
       tile.className = 'hb' + (on ? ' on ' + b.tone : '');
       tile.setAttribute('role', 'listitem');
-      tile.setAttribute('aria-label', b.name + ' 배지 · ' + (on ? '획득' : '미달성') + ' (' + b.desc + ')');
+      var sub = '';
+      if (b.goalN) {
+        if (!(goals.dailySales > 0)) sub = '목표 미설정';
+        else if (on) sub = hallDateText(s.goalDates[b.goalN - 1]);
+        else sub = fmtInt(s.goalDays) + ' / ' + b.goalN + '일';
+      }
+      tile.setAttribute('aria-label', b.name + ' 배지 · ' + (on ? '획득' : '미달성') + ' (' + b.desc + (sub ? ' · ' + sub : '') + ')');
       var medal = document.createElement('span');
       medal.className = 'hb_medal';
       medal.setAttribute('aria-hidden', 'true');
@@ -4216,6 +4227,12 @@
       name.textContent = b.name;
       tile.appendChild(medal);
       tile.appendChild(name);
+      if (sub) {
+        var subEl = document.createElement('span');
+        subEl.className = 'hb_sub';
+        subEl.textContent = sub;
+        tile.appendChild(subEl);
+      }
       frag.appendChild(tile);
     }
     wrap.appendChild(frag);
@@ -4970,29 +4987,22 @@
   for (var mi = 0; mi < modeBtns.length; mi++) {
     modeBtns[mi].addEventListener('click', function () { setMode(this.getAttribute('data-mode')); });
   }
-  var periodBtns = document.querySelectorAll('#periodSeg .segbtn,#vsSeg .segbtn');
-  for (var pi = 0; pi < periodBtns.length; pi++) {
-    periodBtns[pi].addEventListener('click', function () {
-      period = this.getAttribute('data-period') === 'month' ? 'month' : 'week';
-      if (period === 'week') {
-        summaryWeekOffset = this.getAttribute('data-woffset') === '-1' ? -1 : 0;
-        storeSet(KEY_SUM_OFFSET, String(summaryWeekOffset));
-      }
-      renderSummary();
-    });
-  }
   function bindPeriodSeg(id) {
     var bs = document.querySelectorAll('#' + id + ' .segbtn');
     for (var i = 0; i < bs.length; i++) {
       bs[i].addEventListener('click', function () {
         var k = this.getAttribute('data-p') === 'month' ? 'month' : 'week', o = this.getAttribute('data-o') === '-1' ? -1 : 0;
-        if (id === 'pbSeg') { pbPeriod = k; pbOffset = o; } else { wdPeriod = k; wdOffset = o; }
-        renderAnalysis();
+        if (id === 'pbSeg') { pbPeriod = k; pbOffset = o; renderAnalysis(); }
+        else if (id === 'wdSeg') { wdPeriod = k; wdOffset = o; renderAnalysis(); }
+        else if (id === 'vsSeg') { vsPeriod = k; vsOffset = o; renderVsAvg(); }
+        else { period = k; if (k === 'week') { summaryWeekOffset = o; storeSet(KEY_SUM_OFFSET, String(o)); } else { summaryMonthOffset = o; } renderSummary(); }
       });
     }
   }
   bindPeriodSeg('pbSeg');
   bindPeriodSeg('wdSeg');
+  bindPeriodSeg('vsSeg');
+  bindPeriodSeg('periodSeg');
   var wmBtns = document.querySelectorAll('#weekModeSeg .sumchip');
   for (var wi = 0; wi < wmBtns.length; wi++) {
     wmBtns[wi].addEventListener('click', function () {
