@@ -730,8 +730,9 @@
   /* revenue analysis – platform share & weekday pattern */
   .ancard { padding-bottom: 14px; }
   .an_period { flex: none; padding: 3px 9px; border-radius: 999px; background: var(--fill); font-size: 12px; font-weight: 800; color: var(--brand-deep); white-space: nowrap; }
-  .pseg { margin: 2px 0 6px; }
-  .pseg .segbtn { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: 13px; }
+  .seg.pseg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; margin: 2px 0 6px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .seg.pseg .segbtn { flex: none; width: 100%; min-width: 0; min-height: 44px; padding: 0 2px; border: 1px solid var(--border); border-radius: 12px; background: var(--fill); color: var(--quiet); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; box-shadow: none; }
+  .seg.pseg .segbtn[aria-pressed="true"] { background: var(--brand-grad); color: #fff; border-color: transparent; box-shadow: var(--key-shadow); }
   .pb_stack { display: flex; width: 100%; height: 14px; border-radius: 999px; overflow: hidden; background: var(--track); margin: 2px 0 14px; }
   .pb_seg { min-width: 0; height: 100%; display: block; }
   .pb_seg.baemin, .pb_fill.baemin { background: #17A8A0; }
