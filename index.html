@@ -882,7 +882,7 @@
   .gtsetup .glyph { width: 18px; height: 18px; color: var(--brand); flex: none; }
   .gtsetup .gt_arrow { margin-left: auto; color: var(--quiet); }
 
-  /* remaining goal summary (top of 달력·통계·목표, right above the calendar) */
+  /* remaining goal summary (top of 수입 리포트, right above the calendar) */
   .rgs_head { margin-bottom: 6px; }
   .rgs_edit { flex: none; min-height: 44px; padding: 0 2px 0 10px; font-size: 13.5px; font-weight: 800; color: var(--brand-deep); white-space: nowrap; }
   .rgs_grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -936,7 +936,7 @@
   }
   .rgs_empty .rgs_arrow { width: 18px; height: 18px; color: var(--brand); flex: none; }
 
-  /* honor hall · badges (달력·통계·목표) */
+  /* honor hall · badges (수입 리포트) */
   .hallcard { padding-bottom: 15px; }
   .hall_count {
     flex: none;
@@ -1016,7 +1016,7 @@
   .hb.on.gold .hb_sub { color: var(--gold-ink); }
   .hb.on.blue .hb_sub { color: #174EA6; }
 
-  /* coach card (달력·통계·목표) */
+  /* coach card (수입 리포트) */
   .coachcard { padding-bottom: 12px; }
   .coach_list { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-direction: column; }
   .coach_item { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 10px 0; }
@@ -1343,7 +1343,7 @@
     <div class="wrap">
       <div class="seg tabs" role="tablist" aria-label="화면 선택">
         <button type="button" role="tab" class="segbtn" id="tabRecord" aria-selected="true" aria-controls="panelRecord">오늘 기록</button>
-        <button type="button" role="tab" class="segbtn" id="tabStats" aria-selected="false" aria-controls="panelStats">달력·통계·목표</button>
+        <button type="button" role="tab" class="segbtn" id="tabStats" aria-selected="false" aria-controls="panelStats">수입 리포트</button>
       </div>
     </div>
   </div>
@@ -1754,7 +1754,7 @@
       <p class="autosavehint">입력한 내용은 자동으로 저장돼요.</p>
     </section>
 
-    <!-- 달력·통계·목표 -->
+    <!-- 수입 리포트 -->
     <section id="panelStats" class="panel" role="tabpanel" aria-labelledby="tabStats" hidden>
       <div class="stats-grid">
         <div class="col">
