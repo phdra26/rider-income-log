@@ -18,6 +18,7 @@
 
 - **오늘 기록**: 날짜별 배민·쿠팡·일반대행·기타·미션달성 매출과 건수(`−`/`+` 스테퍼), 원천징수 3.3%·산재보험·고용보험 자동 계산, 공제 적용/미적용, 지출(유류비·식비·정비), 주행거리·운행시간·메모, 하루 순수익·콜당 단가·시간당 수익 표시
 - **수입 리포트**: 남은 목표, 내 운행 분석 코치, 명예의 전당(최고 일 매출·**최고 평균단가 + 달성 날짜**·연속 운행·배지 12종), 월간 달력, 주간/월간 누적 요약, 플랫폼별 수익 비중, 요일별 수익 패턴, 오늘/이번 달 목표(매출·건수)
+- **매달 나가는 돈(월 고정비, 웹판 전용)**: `수입 리포트`의 `누적 요약` 카드 안 `매달 나가는 돈 설정` 버튼에서 달마다 3항목(유상운송보험·리스/할부·통신·기타)을 넣고 월 합계를 봅니다. 유상운송보험은 `월 금액`/`연 보험료` 전환(연 보험료 ÷12 자동 계산)을 지원합니다. `이번 달`·`지난달` + 플랫폼 `전체` 보기에서만 세 항목이 모두 0원이 아니면 `매달 나가는 돈 빼고 실제 남은 돈` 한 줄이 보이고(이번 달은 음수일 때 `본전까지 OOO원`, 지난달은 마이너스 금액 그대로 + `콜당 실제 남은 돈`), 주간 보기·단일 플랫폼 보기·0원일 때는 숨깁니다. 달별 저장 키는 `phdra_log_monthly_fixed`이며 이번 달 값을 고쳐도 지난달 값은 바뀌지 않습니다. 처음 입력할 때만 `지난달(M월)에도 적용할까요?`를 물어 선택한 대로만 지난달에 채웁니다.
 - **데이터 백업 · 복원**(웹판 추가): `수입 리포트` 탭 최하단 카드에서 백업 JSON 저장 / 불러오기. 기록이 있으면 마지막 백업 후 7일 이상(또는 백업 이력 없음)일 때 상단에 주간 백업 권장 알림이 뜹니다. 방문 통계는 GA4 `page_view`만 집계하며 수입·운행 기록은 외부로 전송하지 않습니다.
 - **안전 안내 배너**: 저장 실패(용량 초과·시크릿 모드 차단) 시 상단에 경고, 자정을 넘겨 날짜가 바뀌면 `오늘로 이동 / 계속 보기` 배너가 표시됩니다. 두 배너는 스크롤을 내려도 탭 바 바로 아래에 고정(`sticky`)되며 동시에 떠도 겹치지 않게 쌓입니다. 오늘 날짜로 이동하면 날짜 바뀜 배너는 자동으로 닫힙니다.
 - **오프라인 사용(Service Worker, 웹판 전용)**: 한 번 열어 두면 인터넷이 끊겨도 화면이 열리고 기록을 계속 남길 수 있습니다. 페이지는 `인터넷 먼저(cache: 'no-cache', 3초 제한) → 안 되면 저장본`으로 열고, 정상 응답(200)일 때만 저장본을 바꿉니다. 오프라인이면 상단에 `인터넷 없이 사용 중 · 기록은 이 폰에 저장돼요`가 뜨고 연결되면 사라집니다. 새 버전이 준비되면 `새 버전이 있어요 [새로고침]` 배너가 뜨며, **입력 중에 자동으로 새로고침하지 않고** `[새로고침]`을 눌렀을 때만 새 버전으로 바뀝니다. 구글 통계(`googletagmanager`·`google-analytics`)와 `GET`이 아닌 요청은 가로채지 않습니다.
@@ -34,6 +35,8 @@
    - 백업 기록: `phdra_log_last_backup_at` (마지막 백업 시각), `phdra_log_backup_alert_hide` (백업 알림 오늘 숨기기 날짜)
    - 카카오톡 안내 배너: `phdra_log_kakao_alert_hide` (안내 배너 오늘 숨기기 날짜)
    - 축하 카드 확인 기록: `phdra_log_honor_ack`
+   - 매달 나가는 돈: `phdra_log_monthly_fixed` (`{ "YYYY-MM": { insurance, insuranceYear, lease, telecom } }`, 금액은 원·`insurance`는 월 기준·`insuranceYear`는 연 보험료 원본), `phdra_log_monthly_fixed_ack` (첫 입력 `지난달에도 적용할까요?` 질문에 답한 표시)
+   - 누적 요약 필터: `phdra_log_summary_week_mode`, `phdra_log_summary_platform`, `phdra_log_summary_week_offset`
 2. **외부 웹폰트** — [Pretendard](https://github.com/orioncactus/pretendard)(jsDelivr)와 JetBrains Mono(Google Fonts)를 `<link>`로 불러오고, 차단·오프라인이면 `system-ui` 등 시스템 폰트로 자연스럽게 폴백합니다.
 3. **PWA / 홈 화면 추가 메타** — `manifest.json`, `apple-touch-icon`, `theme-color`, `description`·`og:title`·`og:description` 추가. 브라우저 메뉴의 "홈 화면에 추가"로 앱처럼 열 수 있습니다(HTTPS 필요).
 4. **백업 · 복원 UI** — 브라우저 기본 `confirm()`/`alert()` 대신 페이지 내 확인 시트를 사용합니다.
@@ -68,10 +71,15 @@
     "monthlySales": 5000000,
     "autoWithholdingDefault": true,
     "autoIndustrialDefault": true,
-    "autoEmploymentDefault": true
+    "autoEmploymentDefault": true,
+    "monthlyFixed": {
+      "2026-12": { "insurance": 100000, "insuranceYear": 1200000, "lease": 300000, "telecom": 50000 }
+    }
   }
 }
 ```
+
+- `settings.monthlyFixed`는 매달 나가는 돈(`phdra_log_monthly_fixed`) 전체입니다. 이 항목이 없는 예전 백업도 오류 없이 복원되며(병합은 기존 값을 그대로 둠, 덮어쓰기는 기록·설정을 백업 내용으로만 교체), `monthlyFixed`가 있는 새 백업은 덮어쓰기·병합 모두에서 달별 금액과 연 보험료 설정까지 그대로 되돌립니다.
 
 - 복원 시 `schema`가 `phdra-rider-income-log-v1`인지, `entries`의 날짜가 실제 `YYYY-MM-DD`인지 검증합니다. 손상된 JSON·다른 형식·빈 데이터는 카드 안에 친절한 오류 메시지로 안내합니다.
 - **기존 데이터와 병합**: 같은 날짜 기록과 백업에 들어 있는 설정만 바꾸고, 백업에 없는 기존 날짜는 그대로 둡니다.
@@ -128,7 +136,7 @@ cd phdra26.github.io && git add rider-log && git commit -m "Add rider income log
 
 ### 업데이트할 때 (Service Worker)
 
-- `sw.js`는 캐시 이름 `phdra-income-log-v1`(화면·아이콘), `phdra-income-log-font-v1`(웹폰트)만 씁니다. 새 버전을 낼 때 `sw.js`의 `SW_BUILD`와 `APP_CACHE` 버전을 올리면, 사용자 화면에 `새 버전이 있어요 [새로고침]` 배너가 뜨고 `[새로고침]`을 누를 때만 교체됩니다.
+- `sw.js`는 캐시 이름 `phdra-income-log-v2`(화면·아이콘), `phdra-income-log-font-v1`(웹폰트)만 씁니다. 새 버전을 낼 때 `sw.js`의 `SW_BUILD`와 `APP_CACHE` 버전을 올리면, 사용자 화면에 `새 버전이 있어요 [새로고침]` 배너가 뜨고 `[새로고침]`을 누를 때만 교체되며, 활성화할 때 이전 `phdra-income-log-v1` 캐시는 지워집니다.
 - 옛 캐시 정리는 `phdra-income-log-`로 시작하는 캐시만 지웁니다. 같은 도메인(`phdra26.github.io`)의 협회 홈페이지 캐시는 건드리지 않습니다.
 - `sw.js` 등록 범위는 `./`(`/rider-income-log/`)라서 협회 홈페이지에는 영향이 없습니다.
 
