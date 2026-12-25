@@ -720,7 +720,8 @@
   .sumcardbtn{width:100%;min-height:48px;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;border:1px solid #bfd9fb;background:linear-gradient(135deg,#f2f8ff 0%,#e4f1ff 100%);color:#17458f;font-size:14.5px;font-weight:800;letter-spacing:-0.01em;box-shadow:0 2px 8px rgba(29,111,232,0.08)}
   .sumcardbtn:active{background:#e1edfc}
   /* 💸 매달 나가는 돈 (월 고정비) 결과 줄·설정 패널 */
-  .mfix_res { margin: 0 0 10px; padding: 12px 12px 10px; border-radius: 14px; border: 1px solid #c9defb; background: linear-gradient(135deg, #f5faff 0%, #eaf3ff 100%); }
+  .mfix_res { margin: 0 0 10px; padding: 12px 12px 10px; border-radius: 14px; border: 1px solid #c9defb; background: linear-gradient(135deg, #f5faff 0%, #eaf3ff 100%); scroll-margin-top: 84px; }
+  #mfixOpen, #mfixPrompt { scroll-margin-top: 84px; }
   .mfix_row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
   .mfix_lab { min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.35; color: #2b4a78; }
   .mfix_val { flex: none; font-family: "JetBrains Mono", Pretendard, sans-serif; font-size: 20px; font-weight: 900; letter-spacing: -0.02em; color: var(--brand-deep); white-space: nowrap; }
@@ -3850,6 +3851,36 @@
     if (mfixToastTimer) { clearTimeout(mfixToastTimer); mfixToastTimer = null; }
     if (el) { el.hidden = true; el.textContent = ''; }
   }
+  /* 상단 고정 탭바(.tabstick)와 sticky 안내 배너(#stickyBanners)가 차지하는 높이 */
+  function mfixStickyOffset() {
+    var tab = document.querySelector('.tabstick');
+    var tabH = (tab && tab.offsetHeight) || 0;
+    var bottom = tabH;
+    var bn = $('stickyBanners');
+    if (bn && bn.offsetHeight > 0) {
+      var bnTop = 72;
+      try { var tv = parseFloat(getComputedStyle(bn).top); if (!isNaN(tv)) bnTop = tv; } catch (e) {}
+      bottom = Math.max(bottom, Math.max(tabH, bnTop) + bn.offsetHeight);
+    }
+    return bottom;
+  }
+  /* el이 고정 탭바·sticky 배너에 가리지 않고 맨 위에 오도록 스크롤 */
+  function mfixScrollToEl(el) {
+    if (!el) return;
+    el.style.scrollMarginTop = Math.round(mfixStickyOffset() + 12) + 'px';
+    var reduce = false;
+    try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    try { el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }
+    catch (e) { try { el.scrollIntoView(true); } catch (e2) {} }
+  }
+  /* 저장·질문 응답 뒤: 결과 줄이 보이면 그 줄이 상단 탭바/sticky 배너 아래에 오도록 자동 스크롤.
+     0원 저장처럼 결과 줄이 숨겨진 경우엔 설정 버튼(#mfixOpen) 쪽으로 스크롤한다. */
+  function mfixScrollAfterSave() {
+    var box = $('mfixResult');
+    if (box && !box.hidden && box.offsetHeight > 0) { mfixScrollToEl(box); return; }
+    var open = $('mfixOpen');
+    if (open && open.offsetHeight > 0) mfixScrollToEl(open);
+  }
   /* 저장 후 보기 전환: 이번 달이면 이번 달 보기(+전체 플랫폼), 지난달이면 지난달 보기 — 결과 줄이 바로 보이게 */
   function mfixApplyView(ym) {
     period = 'month';
@@ -3893,12 +3924,14 @@
       $('mfixSaved').hidden = false;
       $('mfixSaved').textContent = '이번 달 값은 저장했어요.';
       $('mfixPrompt').hidden = false;
-      try { $('mfixPrompt').scrollIntoView({ block: 'nearest' }); } catch (e) {}
       mfixShowToast('저장했어요');
+      /* 질문에 답하기 전에는 질문 상자부터 보여 주고, 답한 뒤 결과 줄로 스크롤한다 */
+      mfixScrollToEl($('mfixPrompt'));
       return;
     }
     mfixClosePanel();
     mfixShowToast('저장했어요');
+    mfixScrollAfterSave();
   }
   function mfixAnswerPrompt(yes) {
     var todayYM = fixedMonthOf(todayStr), prevYM = fixedPrevYm();
@@ -3919,6 +3952,7 @@
     mfixClosePanel();
     renderSummary();
     mfixShowToast('저장했어요');
+    mfixScrollAfterSave();
   }
   function renderSummary() {
     var rng = summaryRange();
