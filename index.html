@@ -746,6 +746,8 @@
   .mfix_inrow { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .mfix_inrow .field { flex: 1 1 auto; min-width: 0; }
   .mfix_inrow .input { width: 100%; min-width: 0; }
+  .mfix_in { background: #FFFFFF; border: 1px solid #CBD5E1; box-shadow: inset 0 1px 2px rgba(15, 35, 66, 0.04); }
+  .mfix_in:focus { border-color: var(--brand); }
   .mfix_conv { margin: 0; font-size: 12px; font-weight: 700; line-height: 1.45; color: var(--brand-deep); text-align: right; word-break: keep-all; }
   .mfix_total { margin: 0; padding: 9px 10px; border-radius: 10px; background: #e6f0ff; font-size: 13.5px; font-weight: 800; color: #17458f; text-align: center; }
   .mfix_actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -754,6 +756,7 @@
   .mfix_q { margin: 0; font-size: 13.5px; font-weight: 800; line-height: 1.45; color: var(--navy); }
   .mfix_qsub { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--quiet); word-break: keep-all; }
   .mfix_saved { margin: 0; font-size: 12px; font-weight: 700; line-height: 1.45; color: #0F6B3D; }
+  .mfix_toast { margin: 10px 0 0; padding: 9px 10px; border-radius: 10px; border: 1px solid #b7e2c9; background: #e8f8ee; font-size: 12.5px; font-weight: 800; line-height: 1.4; color: #0F6B3D; text-align: center; }
   .cardmodal{max-width:460px}
   .cardpreview{margin:10px 0 0;display:flex;justify-content:center;background:var(--fill);border:1px solid var(--border);border-radius:14px;padding:8px}
   .cardpreview img{display:block;max-width:100%;max-height:52vh;width:auto;height:auto;border-radius:10px;box-shadow:0 6px 18px rgba(15,35,66,0.14)}
@@ -1967,6 +1970,7 @@
                 <p class="mfix_detail" id="mfixDetail"></p>
               </div>
               <button type="button" class="sumcardbtn mfix_open" id="mfixOpen" aria-expanded="false" aria-controls="mfixPanel">매달 나가는 돈 설정</button>
+              <p class="mfix_toast" id="mfixToast" role="status" aria-live="polite" hidden></p>
               <div class="mfix_panel" id="mfixPanel" hidden>
                 <div class="mfix_head">
                   <h3 class="mfix_title" id="mfixTitle">매달 나가는 돈</h3>
@@ -3688,6 +3692,8 @@
   function fixedMonthNum(ym) { return parseInt(ym.slice(5, 7), 10); }
   function normFixedEntry(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    /* 알려진 항목이 하나도 없는 빈 객체는 잘못된 값으로 본다. */
+    if (!(('insMode' in raw) || ('insInput' in raw) || ('insurance' in raw) || ('insuranceYear' in raw) || ('lease' in raw) || ('telecom' in raw))) return null;
     var mode = 'month', input = 0;
     if (raw.insMode === 'month' || raw.insMode === 'year' || raw.insInput != null) {
       mode = raw.insMode === 'year' ? 'year' : 'month';
@@ -3699,10 +3705,22 @@
       else input = toInt(raw.insurance, 0);
     }
     var monthly = mode === 'year' ? Math.round(input / 12) : input;
-    var e = { insMode: mode, insInput: input, insurance: monthly, lease: toInt(raw.lease, 0), telecom: toInt(raw.telecom, 0) };
-    if (!(e.insurance > 0 || e.lease > 0 || e.telecom > 0)) return null;
-    return e;
+    /* 세 항목이 모두 0원인 레코드도 '그 달부터 없음'을 기억하는 명시적 0원으로 그대로 보존한다. */
+    return { insMode: mode, insInput: input, insurance: monthly, lease: toInt(raw.lease, 0), telecom: toInt(raw.telecom, 0) };
   }
+  /* ym 달에 실제로 적용되는 매달 나가는 돈:
+     그 달 자체 레코드가 있으면 그것(명시적 0원 포함), 없으면 ym보다 앞선 달(k < ym) 중 가장 최근 달의 값을 이월한다.
+     뒤의 달(k > ym) 값은 절대 쓰지 않는다. */
+  function effectiveMonthlyFixedIn(map, ym) {
+    if (Object.prototype.hasOwnProperty.call(map, ym) && map[ym]) return map[ym];
+    var best = null;
+    for (var k in map) {
+      if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
+      if (k < ym && map[k] && (best === null || k > best)) best = k;
+    }
+    return best === null ? null : map[best];
+  }
+  function effectiveMonthlyFixed(ym) { return effectiveMonthlyFixedIn(monthlyFixed, ym); }
   var FIXED_YM_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
   function parseMonthlyFixed(raw) {
     var out = {}, obj = raw;
@@ -3729,7 +3747,7 @@
     var isMonth = period === 'month';
     var off = (!isMonth || summaryMonthOffset !== -1) ? 0 : -1;
     var ym = off === -1 ? fixedPrevYm() : fixedMonthOf(todayStr);
-    var entry = monthlyFixed[ym] || null;
+    var entry = effectiveMonthlyFixed(ym);
     var total = fixedTotalOf(entry);
     var box = $('mfixResult');
     var show = isMonth && !single && total > 0;
@@ -3784,7 +3802,7 @@
     return { insMode: mode, insInput: raw, insurance: monthly, lease: toInt($('mfLease').value, 0), telecom: toInt($('mfTelecom').value, 0) };
   }
   function mfixFillInputs(ym) {
-    var e = monthlyFixed[ym] || null;
+    var e = effectiveMonthlyFixed(ym);
     var mode = (e && e.insMode === 'year') ? 'year' : 'month';
     $('mfInsurance').value = e && e.insInput > 0 ? fmtInt(e.insInput) : '';
     $('mfLease').value = e && e.lease > 0 ? fmtInt(e.lease) : '';
@@ -3792,6 +3810,7 @@
     mfixSetInsMode(mode);
   }
   function mfixOpenPanel() {
+    mfixHideToast();
     mfixEditYM = fixedEditYM();
     var y = mfixEditYM.slice(0, 4), m = fixedMonthNum(mfixEditYM);
     $('mfixTitle').textContent = y + '년 ' + m + '월 매달 나가는 돈';
@@ -3817,12 +3836,48 @@
     for (var k in src) if (Object.prototype.hasOwnProperty.call(src, k)) out[k] = src[k];
     return out;
   }
+  var mfixToastTimer = null;
+  function mfixShowToast(text) {
+    var el = $('mfixToast');
+    if (!el) return;
+    if (mfixToastTimer) clearTimeout(mfixToastTimer);
+    el.textContent = text || '저장했어요';
+    el.hidden = false;
+    mfixToastTimer = setTimeout(function () { el.hidden = true; mfixToastTimer = null; }, 2800);
+  }
+  function mfixHideToast() {
+    var el = $('mfixToast');
+    if (mfixToastTimer) { clearTimeout(mfixToastTimer); mfixToastTimer = null; }
+    if (el) { el.hidden = true; el.textContent = ''; }
+  }
+  /* 저장 후 보기 전환: 이번 달이면 이번 달 보기(+전체 플랫폼), 지난달이면 지난달 보기 — 결과 줄이 바로 보이게 */
+  function mfixApplyView(ym) {
+    period = 'month';
+    if (ym === fixedMonthOf(todayStr)) {
+      summaryMonthOffset = 0;
+    } else {
+      summaryMonthOffset = -1;
+    }
+    if (summaryPlatform !== 'all') {
+      summaryPlatform = 'all';
+      storeSet(KEY_SUM_PF, 'all');
+    }
+  }
   function mfixSave() {
     var ym = mfixEditYM || fixedEditYM();
     var v = mfixFormValues();
     var total = fixedTotalOf(v);
+    var todayYM = fixedMonthOf(todayStr), prevYM = fixedPrevYm();
     var map = mfixCopyMap(monthlyFixed);
-    if (total > 0) map[ym] = v; else delete map[ym];
+    /* 지난달을 고치기 전에 이번 달이 이월 값을 쓰고 있었다면(이번 달 자체 레코드 없음), 이번 달에 쓰던 값을 먼저 스냅샷으로 고정한다 */
+    if (ym !== todayYM && !Object.prototype.hasOwnProperty.call(map, todayYM)) {
+      var carried = effectiveMonthlyFixedIn(map, todayYM);
+      if (carried) {
+        map[todayYM] = { insMode: carried.insMode === 'year' ? 'year' : 'month', insInput: carried.insInput || 0, insurance: carried.insurance || 0, lease: carried.lease || 0, telecom: carried.telecom || 0 };
+      }
+    }
+    /* 세 항목이 모두 0원이어도 키를 지우지 않고 명시적 0원 레코드로 저장한다('그 달부터 없음') */
+    map[ym] = { insMode: v.insMode === 'year' ? 'year' : 'month', insInput: v.insInput || 0, insurance: v.insurance || 0, lease: v.lease || 0, telecom: v.telecom || 0 };
     $('mfixPrompt').hidden = true;
     if (!storeSet(KEY_MONTHLY_FIXED, JSON.stringify(map))) {
       $('mfixSaved').hidden = false;
@@ -3830,18 +3885,20 @@
       return;
     }
     monthlyFixed = map;
+    mfixApplyView(ym);
     renderSummary();
-    var todayYM = fixedMonthOf(todayStr), prevYM = fixedPrevYm();
-    /* 처음 입력할 때만: 지난달 키가 없고 아직 답한 적 없으면 지난달에도 적용할지 묻는다 */
-    if (ym === todayYM && total > 0 && !monthlyFixed[prevYM] && !monthlyFixedAck) {
+    /* 처음 입력할 때만: 지난달에도 자체 값 없고 앞선 달 값도 없는 완전 첫 입력이면 지난달에도 적용할지 묻는다 */
+    if (ym === todayYM && total > 0 && effectiveMonthlyFixedIn(monthlyFixed, prevYM) === null && !monthlyFixedAck) {
       $('mfixPromptQ').textContent = '지난달(' + fixedMonthNum(prevYM) + '월)에도 적용할까요?';
       $('mfixSaved').hidden = false;
       $('mfixSaved').textContent = '이번 달 값은 저장했어요.';
       $('mfixPrompt').hidden = false;
       try { $('mfixPrompt').scrollIntoView({ block: 'nearest' }); } catch (e) {}
+      mfixShowToast('저장했어요');
       return;
     }
     mfixClosePanel();
+    mfixShowToast('저장했어요');
   }
   function mfixAnswerPrompt(yes) {
     var todayYM = fixedMonthOf(todayStr), prevYM = fixedPrevYm();
@@ -3861,6 +3918,7 @@
     if (storeSet(KEY_MONTHLY_FIXED_ACK, '1')) monthlyFixedAck = true;
     mfixClosePanel();
     renderSummary();
+    mfixShowToast('저장했어요');
   }
   function renderSummary() {
     var rng = summaryRange();
