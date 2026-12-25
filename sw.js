@@ -8,7 +8,7 @@
  */
 'use strict';
 
-const SW_BUILD = '2026-12-25.1';
+const SW_BUILD = '2026-12-25.2';
 const CACHE_PREFIX = 'phdra-income-log-';
 const APP_CACHE = 'phdra-income-log-v1';
 const FONT_CACHE = 'phdra-income-log-font-v1';
@@ -41,10 +41,20 @@ function isInScope(pathname) {
   return pathname.indexOf(scopePath()) === 0;
 }
 
+/* 앱 화면(./ 또는 ./index.html) 요청만 앱 셸로 본다.
+ * req.mode === 'navigate' 를 조건에 넣지 않는다: 주소창으로 sw.js·README.md·icon-512.png 등을
+ * 직접 열어도 앱 화면 캐시(./index.html)를 덮어쓰지 않게 하기 위해서다.
+ * ?v=1 같은 쿼리스트링은 url.pathname 에 포함되지 않으므로 그대로 앱 화면으로 처리된다. */
 function isAppShellRequest(req, url) {
-  if (req.mode === 'navigate') return true;
   const sp = scopePath();
   return url.pathname === sp || url.pathname === sp + 'index.html';
+}
+
+function isHtmlResponse(res) {
+  try {
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    return ct.indexOf('text/html') !== -1;
+  } catch (e) { return false; }
 }
 
 /* ---------- install: 핵심 파일 미리 저장 ---------- */
@@ -117,8 +127,9 @@ async function handlePage(req) {
   const cache = await caches.open(APP_CACHE);
   const network = fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }))
     .then(function (res) {
-      /* 정상 응답(200)일 때만 저장본을 바꾼다. 404·500 등은 캐시하지 않는다. */
-      if (res && res.ok && res.status === 200) {
+      /* 정상 응답(200)이면서 Content-Type 이 text/html 일 때만 저장본을 바꾼다.
+       * 404·500 등 오류 응답과, text/plain·application/javascript 같은 비-HTML 200 응답은 캐시하지 않는다. */
+      if (res && res.ok && res.status === 200 && isHtmlResponse(res)) {
         try {
           cache.put('./index.html', res.clone()).catch(function () {});
           cache.put('./', res.clone()).catch(function () {});
@@ -151,6 +162,12 @@ async function handlePage(req) {
     const saved = await matchSavedPage(req);
     if (saved) return saved;
     return offlineFallbackPage();
+  }
+  /* 정상 응답(200)이 아니면(404·500 등) 저장본이 있을 때 저장본을 먼저 보여 준다.
+   * 저장본이 없을 때만 원래 오류 응답을 그대로 돌려준다. */
+  if (!result || !result.ok || result.status !== 200) {
+    const saved = await matchSavedPage(req);
+    if (saved) return saved;
   }
   return result;
 }
@@ -212,6 +229,8 @@ self.addEventListener('fetch', function (event) {
   if (url.origin === self.location.origin) {
     /* scope 밖(협회 홈페이지 등)은 건드리지 않는다 */
     if (!isInScope(url.pathname)) return;
+    /* sw.js 자체는 가로채지 않는다: 브라우저가 항상 서버의 최신 버전을 확인하도록 바로 통과시킨다 */
+    if (url.pathname === scopePath() + 'sw.js') return;
     if (isAppShellRequest(req, url)) {
       event.respondWith(handlePage(req));
       return;
