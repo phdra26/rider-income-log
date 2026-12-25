@@ -1273,7 +1273,8 @@
   .nbanner .nb_btn { flex: 1 1 120px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: var(--brand-grad); color: #fff; font-size: 13.5px; font-weight: 800; white-space: nowrap; box-shadow: var(--key-shadow); }
   .nbanner .nb_btn.ghost { flex: 0 1 auto; background: #fff; color: var(--navy); border: 1px solid var(--border); box-shadow: none; }
   .nbanner.warn .nb_btn { background: #fff; color: #a11f1f; border: 1px solid #f3cfcf; box-shadow: none; }
-  #saveWarn { position: sticky; top: 72px; z-index: 19; box-shadow: 0 4px 14px rgba(198,40,40,0.12); }
+  .stickybn { position: sticky; top: 72px; z-index: 19; display: flex; flex-direction: column; }
+  #saveWarn { box-shadow: 0 4px 14px rgba(198,40,40,0.12); }
 
   /* 💸 정산 예정일 (입금 캘린더) */
   .pay_rule { margin: -2px 0 10px; font-size: 12.5px; font-weight: 600; color: var(--quiet); }
@@ -1360,13 +1361,21 @@
   </div>
 
   <main class="wrap wide">
-    <!-- 상단 안내 배너: 저장 실패 경고 · 날짜 바뀜 · 주간 백업 권장 -->
-    <div class="nbanner warn" id="saveWarn" role="alert" hidden>⚠️ 저장에 실패했어요. 브라우저 저장 공간이나 시크릿 모드를 확인해 주세요</div>
-    <div class="nbanner" id="dayBanner" role="status" hidden>
-      <p id="dayBannerText"></p>
+    <!-- 상단 안내 배너: 카카오톡 인앱 안내 · 저장 실패 경고 · 날짜 바뀜 · 주간 백업 권장 -->
+    <div class="nbanner" id="kakaoWarn" role="status" hidden>
+      <p>카카오톡 안에서 열렸어요. 카톡과 크롬·사파리는 기록이 따로 저장돼요. 우측 하단 ⋮ → 다른 브라우저로 열기 후 홈 화면에 추가해 주세요.</p>
       <div class="nb_acts">
-        <button type="button" class="nb_btn" id="dayGoBtn">오늘로 이동</button>
-        <button type="button" class="nb_btn ghost" id="dayStayBtn">계속 보기</button>
+        <button type="button" class="nb_btn ghost" id="kakaoHideBtn">닫기(오늘 숨기기)</button>
+      </div>
+    </div>
+    <div class="stickybn" id="stickyBanners">
+      <div class="nbanner warn" id="saveWarn" role="alert" hidden>⚠️ 저장에 실패했어요. 브라우저 저장 공간이나 시크릿 모드를 확인해 주세요</div>
+      <div class="nbanner" id="dayBanner" role="status" hidden>
+        <p id="dayBannerText"></p>
+        <div class="nb_acts">
+          <button type="button" class="nb_btn" id="dayGoBtn">오늘로 이동</button>
+          <button type="button" class="nb_btn ghost" id="dayStayBtn">계속 보기</button>
+        </div>
       </div>
     </div>
     <div class="nbanner amber" id="backupWarn" role="status" hidden>
@@ -1398,7 +1407,7 @@
         <p class="hero-net"><span id="heroNet">0</span><span class="unit">원</span></p>
         <div class="hero-call">
           <div class="hero-call-l">
-            <span class="hero-call-label">1콜당 평균단가<span class="excl-note" id="heroPerCallNote" hidden> (기타 제외)</span></span>
+            <span class="hero-call-label">1콜당 평균단가<span class="excl-note" id="heroPerCallNote" hidden> (기타·미션 제외)</span></span>
             <span class="hero-call-val"><span id="heroPerCall">–</span><span class="unit" id="heroPerCallUnit" hidden>원</span></span>
           </div>
           <span class="hero-call-sub" id="heroCallSub">총 0건</span>
@@ -2220,6 +2229,7 @@
   var KEY_AUTO_EMPLOYMENT_DEFAULT = STORAGE_NS + 'auto_employment_default';
   var KEY_LAST_BACKUP = STORAGE_NS + 'last_backup_at';
   var KEY_BACKUP_SNOOZE = STORAGE_NS + 'backup_alert_hide';
+  var KEY_KAKAO_HIDE = STORAGE_NS + 'kakao_alert_hide';
   var KEY_SUM_WEEK = STORAGE_NS + 'summary_week_mode';
   var KEY_SUM_PF = STORAGE_NS + 'summary_platform';
   var KEY_SUM_OFFSET = STORAGE_NS + 'summary_week_offset';
@@ -2354,7 +2364,7 @@
   function callBase(r) {
     if (!r) return { amount: 0, count: 0 };
     if (r.mode === 'simple') return { amount: r.total || 0, count: r.deliveries || 0 };
-    return { amount: revenueOf(r) - (r.other || 0), count: deliveriesOf(r) - (r.otherCount || 0) };
+    return { amount: revenueOf(r) - (r.other || 0) - (r.mission || 0), count: deliveriesOf(r) - (r.otherCount || 0) };
   }
   function hasOther(r) { return !!r && r.mode !== 'simple' && ((r.other || 0) > 0 || (r.otherCount || 0) > 0); }
   function expenseOf(r) { return r ? (r.fuel || 0) + (r.food || 0) + (r.repair || 0) : 0; }
@@ -2830,7 +2840,7 @@
     $('heroNet').textContent = fmtAmount(net);
     $('heroPerCall').textContent = call.count > 0 ? fmtAmount(call.amount / call.count) : '–';
     $('heroPerCallUnit').hidden = !(call.count > 0);
-    $('heroPerCallNote').hidden = !hasOther(rec);
+    $('heroPerCallNote').hidden = !(hasOther(rec) || (rec && rec.mode !== 'simple' && (rec.mission || 0) > 0));
     $('heroCallSub').textContent = '총 ' + fmtInt(del) + '건';
     $('heroRev').textContent = withWon(rev);
     $('heroDed').textContent = withWon(ded);
@@ -3051,6 +3061,7 @@
 
   function goDate(ds) {
     if (!DATE_RE.test(ds)) return;
+    if (ds === todayStr) hideDayBanner();
     selectedDate = ds;
     var d = parseYmd(ds);
     viewY = d.getFullYear();
@@ -3445,7 +3456,6 @@
       r = records[L[i]];
       if (!r || !r.tags || !r.tags.length) continue;
       cb = callBase(r);
-      if (r.mode !== 'simple') cb.amount -= r.mission || 0; /* callBase는 미션을 포함하므로 기타·미션 제외 순수 배달료로 보정 */
       for (j = 0; j < r.tags.length; j++) {
         tk = r.tags[j];
         a = agg[tk] || (agg[tk] = { key: tk, days: 0, amount: 0, count: 0 });
@@ -4627,7 +4637,7 @@
           icon: up ? '📈' : '🎯',
           tone: up ? 'gold' : 'blue',
           main: '평균보다 콜당 단가가 ' + (up ? '+' + withWon(diffRate) + ' 높아요' : withWon(-diffRate) + ' 낮아요'),
-          sub: '오늘 콜당 ' + withWon(todayRate) + ' vs ' + pd + base.length + '일 평균 ' + withWon(avgRate) + '(기타 제외) · 오늘 일 매출도 평균보다 ' + (diffDay >= 0 ? '+' : '−') + withWon(Math.abs(diffDay))
+          sub: '오늘 콜당 ' + withWon(todayRate) + ' vs ' + pd + base.length + '일 평균 ' + withWon(avgRate) + '(기타·미션 제외) · 오늘 일 매출도 평균보다 ' + (diffDay >= 0 ? '+' : '−') + withWon(Math.abs(diffDay))
         };
       }
       var dDay = Math.round(todayRev - avgRev);
@@ -4641,7 +4651,7 @@
     if (avgRate > 0) {
       return {
         icon: '📊', tone: 'blue',
-        main: pm + withWon(avgRev) + ' · 콜당 ' + withWon(avgRate) + '(기타 제외)',
+        main: pm + withWon(avgRev) + ' · 콜당 ' + withWon(avgRate) + '(기타·미션 제외)',
         sub: subP
       };
     }
@@ -4715,7 +4725,7 @@
       var rem = goals.dailySales - rev;
       if (rem > 0) {
         var need = Math.ceil(rem / (call.amount / call.count));
-        return '지금 단가(' + withWon(call.amount / call.count) + (hasOther(todayRec) ? ', 기타 제외' : '') + ')로 ' + fmtInt(need) + '건 더 뛰면 오늘 목표 달성!';
+        return '지금 단가(' + withWon(call.amount / call.count) + ((hasOther(todayRec) || (todayRec.mode !== 'simple' && (todayRec.mission || 0) > 0)) ? ', 기타·미션 제외' : '') + ')로 ' + fmtInt(need) + '건 더 뛰면 오늘 목표 달성!';
       }
     }
     var mm = monthStartEnd();
@@ -4836,6 +4846,14 @@
   /* 주간 백업 권장 알림: 기록이 1일 이상 있고 백업이 없거나 마지막 백업 후 7일 이상 지났으면 상단에 표시.
      '닫기(오늘 숨기기)'는 오늘 날짜로 저장해 그날만 숨긴다. */
   var BACKUP_ALERT_MS = 7 * 24 * 60 * 60 * 1000;
+  /* 카카오톡 인앱 브라우저 안내: 카톡과 크롬·사파리는 저장소가 분리돼 기록이 따로 저장된다 */
+  var IS_KAKAO_INAPP = /KAKAOTALK/i.test(navigator.userAgent || '');
+  function updateKakaoBanner() {
+    var box = $('kakaoWarn');
+    if (!box) return;
+    box.hidden = !(IS_KAKAO_INAPP && storeGet(KEY_KAKAO_HIDE) !== todayStr);
+  }
+
   function updateBackupAlert() {
     var box = $('backupWarn');
     if (!box) return;
@@ -4996,33 +5014,21 @@
     hideRestoreModal();
   }
 
-  function applyRestore(mode) {
-    var job = pendingRestore;
-    pendingRestore = null;
-    hideRestoreModal();
-    if (!job) return;
-    if (mode === 'overwrite') {
-      var drop = [];
-      try {
-        for (var i = 0; i < localStorage.length; i++) {
-          var k = localStorage.key(i);
-          if (k && k.indexOf(STORAGE_NS) === 0) drop.push(k);
-        }
-      } catch (e) {}
-      for (var j = 0; j < drop.length; j++) storeDel(drop[j]);
-    }
-    var dates = Object.keys(job.entries);
-    for (var d = 0; d < dates.length; d++) {
-      storeSet(LOG_PREFIX + dates[d], JSON.stringify(job.entries[dates[d]]));
-    }
-    for (var s = 0; s < BACKUP_SETTINGS.length; s++) {
-      var def = BACKUP_SETTINGS[s];
-      if (def.kind === 'int') {
-        if (job.settings[def.prop] > 0) storeSet(def.key, String(job.settings[def.prop]));
-      } else if (job.settings[def.prop] === true) {
-        storeSet(def.key, '1');
+  /* localStorage 원본 접근(경고 배너 토글 없음): 복원 스냅샷·원복 전용 */
+  function rawNsKeys() {
+    var arr = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(STORAGE_NS) === 0) arr.push(k);
       }
-    }
+      return arr;
+    } catch (e) { return null; }
+  }
+  function rawStorageSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function rawStorageRemove(k) { try { localStorage.removeItem(k); return true; } catch (e) { return false; } }
+
+  function refreshAfterRestore() {
     loadAll();
     goDate(selectedDate);
     $('deleteBtn').hidden = !records[selectedDate];
@@ -5031,6 +5037,70 @@
     renderRecordTip();
     renderCoachCard();
     if (activeTab === 'stats') renderStats();
+    updateKakaoBanner();
+  }
+
+  function applyRestore(mode) {
+    var job = pendingRestore;
+    pendingRestore = null;
+    hideRestoreModal();
+    if (!job) return;
+    /* 복원 전 STORAGE_NS 전체 스냅샷(덮어쓰기·병합 모두). 하나라도 실패하면 이 상태로 원복한다. */
+    var preKeys = rawNsKeys();
+    if (!preKeys) {
+      setBackupStatus('err', '저장 공간에 접근하지 못해 백업 복원을 시작하지 않았어요. 기존 기록은 그대로 유지했어요.');
+      return;
+    }
+    var snapshot = {};
+    for (var pi = 0; pi < preKeys.length; pi++) snapshot[preKeys[pi]] = storeGet(preKeys[pi]);
+
+    var failed = false;
+    try {
+      if (mode === 'overwrite') {
+        for (var j = 0; j < preKeys.length; j++) {
+          if (!storeDel(preKeys[j])) { failed = true; break; }
+        }
+      }
+      if (!failed) {
+        var dates = Object.keys(job.entries);
+        for (var d = 0; d < dates.length; d++) {
+          if (!storeSet(LOG_PREFIX + dates[d], JSON.stringify(job.entries[dates[d]]))) { failed = true; break; }
+        }
+      }
+      if (!failed) {
+        for (var s = 0; s < BACKUP_SETTINGS.length; s++) {
+          var def = BACKUP_SETTINGS[s];
+          var val = null;
+          if (def.kind === 'int') { if (job.settings[def.prop] > 0) val = String(job.settings[def.prop]); }
+          else if (job.settings[def.prop] === true) val = '1';
+          if (val !== null && !storeSet(def.key, val)) { failed = true; break; }
+        }
+      }
+    } catch (e) { failed = true; }
+
+    if (failed) {
+      /* 실패: 복원 중 새로 생긴 키는 지우고, 기존에 있던 키는 스냅샷 값 그대로 되돌린다 */
+      var rbFail = 0;
+      var curKeys = rawNsKeys();
+      if (!curKeys) { rbFail++; curKeys = []; }
+      for (var ci = 0; ci < curKeys.length; ci++) {
+        if (!Object.prototype.hasOwnProperty.call(snapshot, curKeys[ci])) {
+          if (!rawStorageRemove(curKeys[ci])) rbFail++;
+        }
+      }
+      for (var sk in snapshot) {
+        if (!Object.prototype.hasOwnProperty.call(snapshot, sk)) continue;
+        if (storeGet(sk) !== snapshot[sk] && !rawStorageSet(sk, snapshot[sk])) rbFail++;
+      }
+      refreshAfterRestore();
+      if (rbFail === 0) { $('saveWarn').hidden = true; clearSavedInd(); }
+      var failMsg = '저장 공간 부족 등으로 백업 복원에 실패했어요. 기존 기록은 그대로 유지했어요.';
+      if (rbFail > 0) failMsg += ' 다만 일부 항목(' + rbFail + '개)은 이전 상태로 되돌리지 못했어요. 페이지를 새로고침해 확인해 주세요.';
+      setBackupStatus('err', failMsg);
+      return;
+    }
+
+    refreshAfterRestore();
     evaluateCelebration();
     var modeText = mode === 'overwrite' ? '전체 덮어쓰기' : '기존 데이터와 병합';
     setBackupStatus('ok', '백업에서 기록 ' + job.dateCount + '일 치·설정 ' + job.settingCount + '개를 불러왔어요 (' + modeText + ').');
@@ -5080,6 +5150,10 @@
   $('restoreBackdrop').addEventListener('click', closeRestoreModal);
   $('restoreMerge').addEventListener('click', function () { applyRestore('merge'); });
   $('restoreOverwrite').addEventListener('click', function () { applyRestore('overwrite'); });
+  $('kakaoHideBtn').addEventListener('click', function () {
+    storeSet(KEY_KAKAO_HIDE, todayStr);
+    updateKakaoBanner();
+  });
 
   /* ---------- events ---------- */
   $('tabRecord').addEventListener('click', function () { switchTab('record'); });
@@ -5233,6 +5307,7 @@
       $('dayBanner').hidden = false;
     }
     updateBackupAlert();
+    updateKakaoBanner();
   }
   $('dayGoBtn').addEventListener('click', function () {
     hideDayBanner();
@@ -5247,6 +5322,7 @@
   syncGoalInputs();
   renderGoalCard();
   updateBackupAlert();
+  updateKakaoBanner();
   /* 오늘 기록을 이미 저장해 두었는데 축하 카드를 보지 못했다면(닫기 전) 다시 열었을 때 보여준다. 닫은 기록은 honor_ack로 걸러진다. */
   evaluateCelebration();
 })();
