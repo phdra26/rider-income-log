@@ -736,6 +736,8 @@
   .mfix_title { margin: 0; font-size: 15px; font-weight: 800; color: var(--navy); }
   .mfix_when { margin: 0; font-size: 12px; font-weight: 700; line-height: 1.45; color: #8a5a00; word-break: keep-all; }
   .mfix_warn { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fff7e6; border: 1px solid #f0d498; font-size: 12px; font-weight: 700; line-height: 1.45; color: #8a5a00; word-break: keep-all; }
+  .mfix_warn p { margin: 0; }
+  .mfix_warn p + p { margin-top: 4px; padding-top: 4px; border-top: 1px dashed #e6c477; }
   .mfix_field { display: grid; gap: 6px; min-width: 0; }
   .mfix_fl { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
   .mfix_fl .rlabel { flex: 1 1 auto; font-size: 13.5px; }
@@ -1970,18 +1972,21 @@
                   <h3 class="mfix_title" id="mfixTitle">매달 나가는 돈</h3>
                   <p class="mfix_when" id="mfixWhen" hidden></p>
                 </div>
-                <p class="mfix_warn">지출의 정비·기타에 이미 적은 보험료·리스비는 여기에 또 넣지 마세요</p>
+                <div class="mfix_warn">
+                  <p class="mfix_warn_p" id="mfixWarnDup">지출의 정비·기타에 이미 적은 보험료·리스비는 여기에 또 넣지 마세요</p>
+                  <p class="mfix_warn_p" id="mfixWarnHourly">시간제 보험처럼 탄 만큼 내는 보험은 여기에 넣지 말고, 그날 지출의 정비·기타에 적어 주세요.</p>
+                </div>
                 <div class="mfix_field">
                   <div class="mfix_fl">
                     <label class="rlabel" for="mfInsurance">유상운송보험</label>
-                    <div class="sumseg mfix_mode" id="mfInsMode" role="group" aria-label="유상운송보험 입력 방식">
-                      <button type="button" class="sumchip" data-mode="month" aria-pressed="true">월 금액</button>
-                      <button type="button" class="sumchip" data-mode="year" aria-pressed="false">연 보험료</button>
+                    <div class="sumseg mfix_mode" id="mfInsMode" role="group" aria-label="유상운송보험 내는 방식">
+                      <button type="button" class="sumchip" data-mode="month" aria-pressed="true">매달 냄</button>
+                      <button type="button" class="sumchip" data-mode="year" aria-pressed="false">1년 치 한 번에</button>
                     </div>
                   </div>
                   <div class="mfix_inrow">
                     <div class="field">
-                      <input id="mfInsurance" class="input mfix_in" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="유상운송보험 월 금액 (원)" />
+                      <input id="mfInsurance" class="input mfix_in" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="유상운송보험 매달 내는 금액 (원)" />
                       <span class="usuffix" id="mfInsuranceUnit">원 / 월</span>
                     </div>
                   </div>
@@ -3672,7 +3677,8 @@
     return t;
   }
   /* ---------- 💸 매달 나가는 돈 (월 고정비: 유상운송보험·리스/할부·통신·기타) ---------- */
-  /* 저장 키: phdra_log_monthly_fixed = { "YYYY-MM": { insurance: 월 보험료, insuranceYear: 연 보험료 원본(월 입력이면 0), lease: 월, telecom: 월 } } */
+  /* 저장 키: phdra_log_monthly_fixed = { "YYYY-MM": { insMode: 'month'|'year', insInput: 입력 원본 금액, insurance: 한 달 기준 보험료(연이면 Math.round(insInput/12)), lease: 월, telecom: 월 } }
+     (예전 형식 insuranceYear만 있는 값은 연 입력으로 읽어 호환) */
   function fixedMonthOf(ds) { return String(ds).slice(0, 7); }
   function fixedPrevYm() {
     var y = parseInt(todayStr.slice(0, 4), 10), m = parseInt(todayStr.slice(5, 7), 10) - 1;
@@ -3682,8 +3688,18 @@
   function fixedMonthNum(ym) { return parseInt(ym.slice(5, 7), 10); }
   function normFixedEntry(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
-    var e = { insurance: toInt(raw.insurance, 0), insuranceYear: toInt(raw.insuranceYear, 0), lease: toInt(raw.lease, 0), telecom: toInt(raw.telecom, 0) };
-    if (e.insuranceYear > 0 && e.insurance <= 0) e.insurance = Math.round(e.insuranceYear / 12);
+    var mode = 'month', input = 0;
+    if (raw.insMode === 'month' || raw.insMode === 'year' || raw.insInput != null) {
+      mode = raw.insMode === 'year' ? 'year' : 'month';
+      input = toInt(raw.insInput, 0);
+    } else {
+      /* 예전 형식: insuranceYear(연 보험료 원본) 또는 insurance(월 금액)만 있음 */
+      var oldYear = toInt(raw.insuranceYear, 0);
+      if (oldYear > 0) { mode = 'year'; input = oldYear; }
+      else input = toInt(raw.insurance, 0);
+    }
+    var monthly = mode === 'year' ? Math.round(input / 12) : input;
+    var e = { insMode: mode, insInput: input, insurance: monthly, lease: toInt(raw.lease, 0), telecom: toInt(raw.telecom, 0) };
     if (!(e.insurance > 0 || e.lease > 0 || e.telecom > 0)) return null;
     return e;
   }
@@ -3750,31 +3766,30 @@
     var conv = $('mfInsuranceConv');
     if (mfixInsMode === 'year') {
       conv.hidden = false;
-      conv.textContent = v.insuranceYear > 0 ? '연 ' + fmtInt(v.insuranceYear) + '원 → 월 ' + fmtInt(v.insurance) + '원으로 자동 계산돼요' : '연 보험료를 넣으면 ÷12로 월 금액을 계산해요';
+      conv.textContent = '한 달 약 ' + fmtInt(v.insurance) + '원';
     } else { conv.hidden = true; conv.textContent = ''; }
   }
   function mfixSetInsMode(mode) {
     mfixInsMode = mode === 'year' ? 'year' : 'month';
     var bs = document.querySelectorAll('#mfInsMode .sumchip');
     for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-mode') === mfixInsMode ? 'true' : 'false');
-    $('mfInsuranceUnit').textContent = mfixInsMode === 'year' ? '원 / 연' : '원 / 월';
-    $('mfInsurance').setAttribute('aria-label', mfixInsMode === 'year' ? '유상운송보험 연 보험료 (원)' : '유상운송보험 월 금액 (원)');
+    $('mfInsuranceUnit').textContent = mfixInsMode === 'year' ? '원 / 1년' : '원 / 월';
+    $('mfInsurance').setAttribute('aria-label', mfixInsMode === 'year' ? '유상운송보험 1년 치 보험료 (원)' : '유상운송보험 매달 내는 금액 (원)');
     mfixUpdateLive();
   }
   function mfixFormValues() {
     var raw = toInt($('mfInsurance').value, 0);
-    var insYear = 0, insMonth = 0;
-    if (mfixInsMode === 'year') { insYear = raw; insMonth = raw > 0 ? Math.round(raw / 12) : 0; }
-    else insMonth = raw;
-    return { insurance: insMonth, insuranceYear: insYear, lease: toInt($('mfLease').value, 0), telecom: toInt($('mfTelecom').value, 0) };
+    var mode = mfixInsMode === 'year' ? 'year' : 'month';
+    var monthly = mode === 'year' ? Math.round(raw / 12) : raw;
+    return { insMode: mode, insInput: raw, insurance: monthly, lease: toInt($('mfLease').value, 0), telecom: toInt($('mfTelecom').value, 0) };
   }
   function mfixFillInputs(ym) {
     var e = monthlyFixed[ym] || null;
-    var yearMode = !!(e && e.insuranceYear > 0);
-    $('mfInsurance').value = e ? (yearMode ? fmtInt(e.insuranceYear) : (e.insurance > 0 ? fmtInt(e.insurance) : '')) : '';
+    var mode = (e && e.insMode === 'year') ? 'year' : 'month';
+    $('mfInsurance').value = e && e.insInput > 0 ? fmtInt(e.insInput) : '';
     $('mfLease').value = e && e.lease > 0 ? fmtInt(e.lease) : '';
     $('mfTelecom').value = e && e.telecom > 0 ? fmtInt(e.telecom) : '';
-    mfixSetInsMode(yearMode ? 'year' : 'month');
+    mfixSetInsMode(mode);
   }
   function mfixOpenPanel() {
     mfixEditYM = fixedEditYM();
@@ -3834,7 +3849,7 @@
       var e = monthlyFixed[todayYM];
       if (e) {
         var map = mfixCopyMap(monthlyFixed);
-        map[prevYM] = { insurance: e.insurance, insuranceYear: e.insuranceYear, lease: e.lease, telecom: e.telecom };
+        map[prevYM] = { insMode: e.insMode === 'year' ? 'year' : 'month', insInput: e.insInput, insurance: e.insurance, lease: e.lease, telecom: e.telecom };
         if (!storeSet(KEY_MONTHLY_FIXED, JSON.stringify(map))) {
           $('mfixSaved').hidden = false;
           $('mfixSaved').textContent = '지난달에 적용하지 못했어요. 저장 공간을 확인해 주세요.';
@@ -5200,7 +5215,7 @@
       for (var mk in monthlyFixed) {
         if (!Object.prototype.hasOwnProperty.call(monthlyFixed, mk)) continue;
         var me = monthlyFixed[mk];
-        mf[mk] = { insurance: me.insurance || 0, insuranceYear: me.insuranceYear || 0, lease: me.lease || 0, telecom: me.telecom || 0 };
+        mf[mk] = { insMode: me.insMode === 'year' ? 'year' : 'month', insInput: me.insInput || 0, insurance: me.insurance || 0, lease: me.lease || 0, telecom: me.telecom || 0 };
       }
       settings.monthlyFixed = mf;
     }
@@ -5550,8 +5565,7 @@
     mfInsBtns[mfi].addEventListener('click', function () {
       var mode = this.getAttribute('data-mode') === 'year' ? 'year' : 'month';
       if (mode === mfixInsMode) return;
-      var cur = toInt($('mfInsurance').value, 0);
-      if (cur > 0) $('mfInsurance').value = fmtInt(mode === 'year' ? cur * 12 : Math.round(cur / 12));
+      /* 방식을 바꿔도 넣은 숫자는 그대로 두고 한 달 금액만 다시 계산한다 */
       mfixSetInsMode(mode);
     });
   }
