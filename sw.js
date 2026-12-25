@@ -192,8 +192,8 @@ async function handleFont(req) {
   try {
     return await network;
   } catch (e) {
-    /* 폰트를 못 받으면 조용히 실패 → 브라우저가 시스템 폰트로 폴백 */
-    return Response.error();
+    /* 폰트를 못 받으면 조용히 빈 응답으로 넘겨 시스템 폰트로 폴백시킨다(콘솔 오류 없음) */
+    return new Response(null, { status: 204 });
   }
 }
 
