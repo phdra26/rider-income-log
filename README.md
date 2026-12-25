@@ -17,7 +17,8 @@
 
 - **오늘 기록**: 날짜별 배민·쿠팡·일반대행·기타·미션달성 매출과 건수(`−`/`+` 스테퍼), 원천징수 3.3%·산재보험·고용보험 자동 계산, 공제 적용/미적용, 지출(유류비·식비·정비), 주행거리·운행시간·메모, 하루 순수익·콜당 단가·시간당 수익 표시
 - **수입 리포트**: 남은 목표, 내 운행 분석 코치, 명예의 전당(최고 일 매출·**최고 평균단가 + 달성 날짜**·연속 운행·배지 12종), 월간 달력, 주간/월간 누적 요약, 플랫폼별 수익 비중, 요일별 수익 패턴, 오늘/이번 달 목표(매출·건수)
-- **데이터 백업 · 복원**(웹판 추가): `수입 리포트` 탭 최하단 카드에서 백업 JSON 저장 / 불러오기
+- **데이터 백업 · 복원**(웹판 추가): `수입 리포트` 탭 최하단 카드에서 백업 JSON 저장 / 불러오기. 기록이 있으면 마지막 백업 후 7일 이상(또는 백업 이력 없음)일 때 상단에 주간 백업 권장 알림이 뜹니다. 방문 통계는 GA4 `page_view`만 집계하며 수입·운행 기록은 외부로 전송하지 않습니다.
+- **안전 안내 배너**: 저장 실패(용량 초과·시크릿 모드 차단) 시 상단에 경고, 자정을 넘겨 날짜가 바뀌면 `오늘로 이동 / 계속 보기` 배너가 표시됩니다.
 - 흰색·연한 하늘색 고정 톤(`color-scheme: light`, `theme-color #F5F9FF`), 협회 홈페이지(`https://phdra26.github.io/`) 푸터 바로가기 유지
 
 ### 피클 미니앱 원본과 다른 점 (웹 배포용 조정)
@@ -26,6 +27,8 @@
    - 날짜별 기록: `phdra_log_log_YYYY-MM-DD`
    - 목표: `phdra_log_goal_daily`, `phdra_log_goal_monthly`, `phdra_log_goal_daily_sales`, `phdra_log_goal_daily_count`, `phdra_log_goal_monthly_sales`, `phdra_log_goal_monthly_count`
    - 자동 원천징수 기본값: `phdra_log_auto_withholding_default`
+   - 산재·고용보험 자동 기본값: `phdra_log_auto_industrial_default`, `phdra_log_auto_employment_default`
+   - 백업 기록: `phdra_log_last_backup_at` (마지막 백업 시각), `phdra_log_backup_alert_hide` (백업 알림 오늘 숨기기 날짜)
    - 축하 카드 확인 기록: `phdra_log_honor_ack`
 2. **외부 웹폰트** — [Pretendard](https://github.com/orioncactus/pretendard)(jsDelivr)와 JetBrains Mono(Google Fonts)를 `<link>`로 불러오고, 차단·오프라인이면 `system-ui` 등 시스템 폰트로 자연스럽게 폴백합니다.
 3. **PWA / 홈 화면 추가 메타** — `manifest.json`, `apple-touch-icon`, `theme-color`, `description`·`og:title`·`og:description` 추가. 브라우저 메뉴의 "홈 화면에 추가"로 앱처럼 열 수 있습니다(HTTPS 필요).
@@ -59,7 +62,9 @@
     "dailySales": 200000,
     "dailyCount": 50,
     "monthlySales": 5000000,
-    "autoWithholdingDefault": true
+    "autoWithholdingDefault": true,
+    "autoIndustrialDefault": true,
+    "autoEmploymentDefault": true
   }
 }
 ```

@@ -1260,9 +1260,20 @@
   .btn.primary { background: var(--brand-grad); color: var(--on-key); box-shadow: var(--key-shadow); }
   .restore-actions { display: grid; gap: 8px; }
   .restore-note { font-size: 12.5px; line-height: 1.5; color: var(--quiet); margin: -8px 0 16px; white-space: pre-line; }
+  .backup-ga { margin: 10px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--quiet); }
   @media (max-width: 359px) {
     .backup-actions { grid-template-columns: 1fr; }
   }
+
+  /* 상단 안내 배너 (저장 실패 · 날짜 바뀜 · 주간 백업 권장) */
+  .nbanner { display: flex; flex-direction: column; gap: 9px; margin: 0 0 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid #bfd9fb; background: linear-gradient(135deg,#f2f8ff 0%,#e4f1ff 100%); font-size: 13.5px; font-weight: 800; line-height: 1.45; color: #17458f; }
+  .nbanner.amber { border-color: var(--gold-line); background: linear-gradient(135deg,#fff9e8 0%,#ffefc2 100%); color: #7a5410; }
+  .nbanner.warn { border-color: #f3cfcf; background: #fdf0f0; color: #a11f1f; }
+  .nbanner .nb_acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nbanner .nb_btn { flex: 1 1 120px; min-height: 44px; padding: 0 12px; border-radius: 10px; background: var(--brand-grad); color: #fff; font-size: 13.5px; font-weight: 800; white-space: nowrap; box-shadow: var(--key-shadow); }
+  .nbanner .nb_btn.ghost { flex: 0 1 auto; background: #fff; color: var(--navy); border: 1px solid var(--border); box-shadow: none; }
+  .nbanner.warn .nb_btn { background: #fff; color: #a11f1f; border: 1px solid #f3cfcf; box-shadow: none; }
+  #saveWarn { position: sticky; top: 72px; z-index: 19; box-shadow: 0 4px 14px rgba(198,40,40,0.12); }
 
   /* 💸 정산 예정일 (입금 캘린더) */
   .pay_rule { margin: -2px 0 10px; font-size: 12.5px; font-weight: 600; color: var(--quiet); }
@@ -1349,6 +1360,22 @@
   </div>
 
   <main class="wrap wide">
+    <!-- 상단 안내 배너: 저장 실패 경고 · 날짜 바뀜 · 주간 백업 권장 -->
+    <div class="nbanner warn" id="saveWarn" role="alert" hidden>⚠️ 저장에 실패했어요. 브라우저 저장 공간이나 시크릿 모드를 확인해 주세요</div>
+    <div class="nbanner" id="dayBanner" role="status" hidden>
+      <p id="dayBannerText"></p>
+      <div class="nb_acts">
+        <button type="button" class="nb_btn" id="dayGoBtn">오늘로 이동</button>
+        <button type="button" class="nb_btn ghost" id="dayStayBtn">계속 보기</button>
+      </div>
+    </div>
+    <div class="nbanner amber" id="backupWarn" role="status" hidden>
+      <p>이 기기 브라우저에만 저장돼요. 주 1회 백업을 권장해요</p>
+      <div class="nb_acts">
+        <button type="button" class="nb_btn" id="backupNowBtn">백업 파일 저장</button>
+        <button type="button" class="nb_btn ghost" id="backupHideBtn">닫기(오늘 숨기기)</button>
+      </div>
+    </div>
     <!-- 오늘 기록 -->
     <section id="panelRecord" class="panel" role="tabpanel" aria-labelledby="tabRecord">
       <div class="datenav">
@@ -1868,7 +1895,7 @@
               <span class="sumnum" id="sumNet">0원</span>
             </p>
             <div class="percall">
-              <span class="percall-label">1콜당 평균단가<span class="excl-note" id="sumPerCallNote"> (기타 제외)</span></span>
+              <span class="percall-label">1콜당 평균단가<span class="excl-note" id="sumPerCallNote"> (기타·미션 제외)</span></span>
               <span class="percall-val" id="sumPerCall">–</span>
             </div>
             <dl class="sumstats">
@@ -2067,6 +2094,7 @@
         </div>
         <input type="file" id="backupFile" accept=".json,application/json" hidden />
         <p id="backupStatus" class="backup-status" role="status" aria-live="polite" hidden></p>
+        <p class="backup-ga">방문 통계(GA4)만 수집하며, 수입·운행 기록은 외부로 전송되지 않아요.</p>
       </section>
     </section>
   </main>
@@ -2188,13 +2216,28 @@
   var KEY_GOAL_MONTHLY_SALES = STORAGE_NS + 'goal_monthly_sales';
   var KEY_GOAL_MONTHLY_COUNT = STORAGE_NS + 'goal_monthly_count';
   var KEY_AUTO_WITHHOLD_DEFAULT = STORAGE_NS + 'auto_withholding_default';
+  var KEY_AUTO_INDUSTRIAL_DEFAULT = STORAGE_NS + 'auto_industrial_default';
+  var KEY_AUTO_EMPLOYMENT_DEFAULT = STORAGE_NS + 'auto_employment_default';
+  var KEY_LAST_BACKUP = STORAGE_NS + 'last_backup_at';
+  var KEY_BACKUP_SNOOZE = STORAGE_NS + 'backup_alert_hide';
   var KEY_SUM_WEEK = STORAGE_NS + 'summary_week_mode';
   var KEY_SUM_PF = STORAGE_NS + 'summary_platform';
   var KEY_SUM_OFFSET = STORAGE_NS + 'summary_week_offset';
 
   function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function storeDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  /* 저장 실패(QuotaExceededError·시크릿 모드 차단 등)를 삼키지 않는다: 성공 true / 실패 false + 상단 경고 */
+  function clearSavedInd() {
+    var el = $('saveState');
+    if (el) { el.textContent = ''; el.classList.remove('show'); }
+  }
+  function storeSet(k, v) {
+    try { localStorage.setItem(k, v); $('saveWarn').hidden = true; return true; }
+    catch (e) { $('saveWarn').hidden = false; clearSavedInd(); return false; }
+  }
+  function storeDel(k) {
+    try { localStorage.removeItem(k); $('saveWarn').hidden = true; return true; }
+    catch (e) { $('saveWarn').hidden = false; clearSavedInd(); return false; }
+  }
 
   /* ---------- state ---------- */
   var now = new Date();
@@ -2216,6 +2259,10 @@
   var currentAutoIndustrial = false;
   var currentAutoEmployment = false;
   var autoWithholdingDefault = false;
+  var autoIndustrialDefault = false;
+  var autoEmploymentDefault = false;
+  var lastBackupAt = '';
+  var backupSnoozeDate = '';
   var currentDeductionEnabled = true;
   var pendingDelete = null;
 
@@ -2493,6 +2540,10 @@
     goals.monthlySales = parseInt(String(storeGet(KEY_GOAL_MONTHLY_SALES) || '').replace(/\D/g, ''), 10) || 0;
     goals.monthlyCount = parseInt(String(storeGet(KEY_GOAL_MONTHLY_COUNT) || '').replace(/\D/g, ''), 10) || 0;
     autoWithholdingDefault = storeGet(KEY_AUTO_WITHHOLD_DEFAULT) === '1';
+    autoIndustrialDefault = storeGet(KEY_AUTO_INDUSTRIAL_DEFAULT) === '1';
+    autoEmploymentDefault = storeGet(KEY_AUTO_EMPLOYMENT_DEFAULT) === '1';
+    lastBackupAt = storeGet(KEY_LAST_BACKUP) || '';
+    backupSnoozeDate = storeGet(KEY_BACKUP_SNOOZE) || '';
     summaryWeekMode = storeGet(KEY_SUM_WEEK) === 'coupang' ? 'coupang' : 'mon';
     var sumPfStored = storeGet(KEY_SUM_PF);
     summaryPlatform = (sumPfStored === 'coupang' || sumPfStored === 'baemin') ? sumPfStored : 'all';
@@ -2611,8 +2662,8 @@
     var r = rec || emptyRecord();
     currentMode = r.mode === 'simple' ? 'simple' : 'platform';
     currentAutoWithholding = rec ? !!r.autoWithholding : autoWithholdingDefault;
-    currentAutoIndustrial = rec ? !!r.autoIndustrial : false;
-    currentAutoEmployment = rec ? !!r.autoEmployment : false;
+    currentAutoIndustrial = rec ? !!r.autoIndustrial : autoIndustrialDefault;
+    currentAutoEmployment = rec ? !!r.autoEmployment : autoEmploymentDefault;
     currentDeductionEnabled = rec ? r.deductionEnabled !== false : true;
     currentMissionPlatform = (r.missionPlatform === 'baemin' || r.missionPlatform === 'coupang') ? r.missionPlatform : '';
     currentTags = r.tags ? r.tags.slice() : [];
@@ -2730,9 +2781,13 @@
     if (isInd) {
       if (next === currentAutoIndustrial) return;
       currentAutoIndustrial = next;
+      autoIndustrialDefault = next;
+      storeSet(KEY_AUTO_INDUSTRIAL_DEFAULT, next ? '1' : '0');
     } else {
       if (next === currentAutoEmployment) return;
       currentAutoEmployment = next;
+      autoEmploymentDefault = next;
+      storeSet(KEY_AUTO_EMPLOYMENT_DEFAULT, next ? '1' : '0');
     }
     var rec = readForm();
     if (next) {
@@ -2826,16 +2881,16 @@
     var key = LOG_PREFIX + selectedDate;
     if (isRecordEmpty(rec)) {
       var existed = storeGet(key) !== null || !!records[selectedDate];
-      storeDel(key);
+      if (!storeDel(key)) return;
       delete records[selectedDate];
       $('deleteBtn').hidden = true;
       if (existed) flashSaved('기록 비움');
     } else {
       records[selectedDate] = rec;
-      storeSet(key, JSON.stringify(rec));
       $('deleteBtn').hidden = false;
-      flashSaved('저장됨');
+      if (storeSet(key, JSON.stringify(rec))) flashSaved('저장됨');
     }
+    updateBackupAlert();
   }
 
   function onRecordInput() {
@@ -3096,7 +3151,7 @@
     return out;
   }
   function sumDates(list) {
-    var t = { rev: 0, ded: 0, exp: 0, net: 0, deliveries: 0, other: 0, otherCount: 0, km: 0, days: 0 };
+    var t = { rev: 0, ded: 0, exp: 0, net: 0, deliveries: 0, other: 0, otherCount: 0, mission: 0, km: 0, days: 0 };
     for (var i = 0; i < list.length; i++) {
       var r = records[list[i]];
       if (!r) continue;
@@ -3106,7 +3161,7 @@
       t.exp += expenseOf(r);
       t.net += netOf(r);
       t.deliveries += deliveriesOf(r);
-      if (r.mode !== 'simple') { t.other += r.other || 0; t.otherCount += r.otherCount || 0; }
+      if (r.mode !== 'simple') { t.other += r.other || 0; t.otherCount += r.otherCount || 0; t.mission += r.mission || 0; }
       t.km += r.km || 0;
     }
     t.km = Math.round(t.km * 10) / 10;
@@ -3467,16 +3522,17 @@
     return { start: ws, end: we, label: (last ? '지난주' : '이번 주') + ' · ' + weekRangeCaption(ws, we), coupang: false, base: base };
   }
   function platformSummary(list, pf) {
-    var t = { rev: 0, ded: 0, net: 0, deliveries: 0 };
+    var t = { rev: 0, ded: 0, net: 0, deliveries: 0, callAmt: 0 };
     for (var i = 0; i < list.length; i++) {
       var r = records[list[i]];
       if (!r || r.mode === 'simple') continue;
-      var pr = pf === 'coupang' ? (r.coupang || 0) : (r.baemin || 0);
+      var pure = pf === 'coupang' ? (r.coupang || 0) : (r.baemin || 0);
+      var pr = pure;
       if (r.missionPlatform === pf) pr += r.mission || 0;
       var pc = pf === 'coupang' ? (r.coupangCount || 0) : (r.baeminCount || 0);
       var sp = payoutSplit(r);
       var netPart = pf === 'coupang' ? sp.coupang : sp.baemin;
-      t.rev += pr; t.deliveries += pc; t.net += netPart; t.ded += pr - netPart;
+      t.rev += pr; t.deliveries += pc; t.net += netPart; t.ded += pr - netPart; t.callAmt += pure;
     }
     return t;
   }
@@ -3499,7 +3555,6 @@
     if (rng.coupang) { subEl.hidden = false; subEl.textContent = '쿠팡 정산 주간 · 정산 예정 ' + payDateText(coupangPayDate(rng.base)); }
     else { subEl.hidden = true; subEl.textContent = ''; }
     var netEl = $('sumNet');
-    $('sumPerCallNote').hidden = single;
     if (single) {
       var p = platformSummary(list, summaryPlatform);
       netEl.textContent = withWon(p.net);
@@ -3509,7 +3564,7 @@
       $('sumDed').textContent = withWon(p.ded);
       $('sumAfterTax').textContent = withWon(p.rev - p.ded);
       $('sumExp').textContent = '–';
-      $('sumPerCall').textContent = p.deliveries > 0 ? withWon(p.rev / p.deliveries) : '–';
+      $('sumPerCall').textContent = p.deliveries > 0 ? withWon(p.callAmt / p.deliveries) : '–';
       $('sumDel').textContent = fmtInt(p.deliveries) + '건';
       $('sumKm').textContent = '–';
       $('sumNote').hidden = false;
@@ -3521,7 +3576,7 @@
       $('sumDed').textContent = withWon(t.ded);
       $('sumAfterTax').textContent = withWon(t.rev - t.ded);
       $('sumExp').textContent = withWon(t.exp);
-      var callAmt = t.rev - t.other, callCnt = t.deliveries - t.otherCount;
+      var callAmt = t.rev - t.other - t.mission, callCnt = t.deliveries - t.otherCount;
       $('sumPerCall').textContent = callCnt > 0 ? withWon(callAmt / callCnt) : '–';
       $('sumDel').textContent = fmtInt(t.deliveries) + '건';
       $('sumKm').textContent = fmtKm(t.km) + 'km';
@@ -3600,7 +3655,7 @@
       label: txt('sumLabel'),
       net: txt('sumNet'),
       percall: txt('sumPerCall'),
-      perLabel: single ? '1콜당 평균단가 ' : '1콜당 평균단가(기타 제외) ',
+      perLabel: '1콜당 평균단가(기타·미션 제외) ',
       stats: [
         ['총수입(세전)', txt('sumRev')],
         ['공제', txt('sumDed')],
@@ -4496,6 +4551,13 @@
     }
     var best = active[0], second = active[1];
     var gap = Math.round(best.rate - second.rate);
+    if (gap === 0) {
+      return {
+        icon: '⚡', tone: 'gold',
+        main: (recent ? '최근 ' : '') + best.label + '·' + second.label + ' 콜당 평균단가가 같아요 (콜당 ' + withWon(best.rate) + ')',
+        sub: (recent ? '최근 30일 ' : '전체 기록 ') + fmtInt(best.count) + '건(' + best.label + ')·' + fmtInt(second.count) + '건(' + second.label + ') 기준 · 기타 제외 · 두 플랫폼 단가가 동일해요'
+      };
+    }
     return {
       icon: '⚡', tone: 'gold',
       main: (recent ? '최근 가장 ' : '지금까지 가장 ') + '단가가 높았던 플랫폼은 ' + best.label + ' (콜당 ' + withWon(best.rate) + ')',
@@ -4733,7 +4795,10 @@
     pendingDelete = null;
     hideSheet();
     if (!ds) return;
-    storeDel(LOG_PREFIX + ds);
+    if (!storeDel(LOG_PREFIX + ds)) {
+      if (ds === selectedDate) { fillForm(records[ds] || null); $('deleteBtn').hidden = !records[ds]; }
+      return;
+    }
     delete records[ds];
     congratsItems = [];
     if (ds === selectedDate) {
@@ -4743,6 +4808,7 @@
     } else {
       renderCongrats();
     }
+    updateBackupAlert();
   }
 
   /* ---------- backup & restore (standalone web package) ---------- */
@@ -4755,9 +4821,30 @@
     { key: KEY_GOAL_DAILY_COUNT, prop: 'dailyCount', kind: 'int' },
     { key: KEY_GOAL_MONTHLY_SALES, prop: 'monthlySales', kind: 'int' },
     { key: KEY_GOAL_MONTHLY_COUNT, prop: 'monthlyCount', kind: 'int' },
-    { key: KEY_AUTO_WITHHOLD_DEFAULT, prop: 'autoWithholdingDefault', kind: 'bool' }
+    { key: KEY_AUTO_WITHHOLD_DEFAULT, prop: 'autoWithholdingDefault', kind: 'bool' },
+    { key: KEY_AUTO_INDUSTRIAL_DEFAULT, prop: 'autoIndustrialDefault', kind: 'bool' },
+    { key: KEY_AUTO_EMPLOYMENT_DEFAULT, prop: 'autoEmploymentDefault', kind: 'bool' }
   ];
   var pendingRestore = null;
+
+  function boolDefaultOf(prop) {
+    if (prop === 'autoWithholdingDefault') return autoWithholdingDefault;
+    if (prop === 'autoIndustrialDefault') return autoIndustrialDefault;
+    return autoEmploymentDefault;
+  }
+
+  /* 주간 백업 권장 알림: 기록이 1일 이상 있고 백업이 없거나 마지막 백업 후 7일 이상 지났으면 상단에 표시.
+     '닫기(오늘 숨기기)'는 오늘 날짜로 저장해 그날만 숨긴다. */
+  var BACKUP_ALERT_MS = 7 * 24 * 60 * 60 * 1000;
+  function updateBackupAlert() {
+    var box = $('backupWarn');
+    if (!box) return;
+    var hasRecords = Object.keys(records).length >= 1;
+    var ts = lastBackupAt ? Date.parse(lastBackupAt) : NaN;
+    var overdue = !(ts > 0) || (Date.now() - ts >= BACKUP_ALERT_MS);
+    var snoozed = backupSnoozeDate === todayStr;
+    box.hidden = !(hasRecords && overdue && !snoozed);
+  }
 
   function setBackupStatus(kind, text) {
     var el = $('backupStatus');
@@ -4784,7 +4871,7 @@
     for (var j = 0; j < BACKUP_SETTINGS.length; j++) {
       var d = BACKUP_SETTINGS[j];
       if (d.kind === 'int') { if (goals[d.prop] > 0) settings[d.prop] = goals[d.prop]; }
-      else if (autoWithholdingDefault) settings[d.prop] = true;
+      else if (boolDefaultOf(d.prop)) settings[d.prop] = true;
     }
     return { schema: BACKUP_SCHEMA, exported_at: new Date().toISOString(), entries: entries, settings: settings };
   }
@@ -4810,8 +4897,13 @@
     setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
     var n = Object.keys(data.entries).length;
     var m = countBackupSettings(data.settings);
+    lastBackupAt = new Date().toISOString();
+    storeSet(KEY_LAST_BACKUP, lastBackupAt);
+    backupSnoozeDate = '';
+    storeDel(KEY_BACKUP_SNOOZE);
     setBackupStatus('ok', '백업 파일을 저장했어요 · 기록 ' + n + '일 치 · 설정 ' + m + '개 (' + name + ')');
     flashSaved('백업 저장됨');
+    updateBackupAlert();
   }
 
   function isRealYmd(s) {
@@ -4942,6 +5034,7 @@
     evaluateCelebration();
     var modeText = mode === 'overwrite' ? '전체 덮어쓰기' : '기존 데이터와 병합';
     setBackupStatus('ok', '백업에서 기록 ' + job.dateCount + '일 치·설정 ' + job.settingCount + '개를 불러왔어요 (' + modeText + ').');
+    updateBackupAlert();
   }
 
   function handleBackupFile(file) {
@@ -4967,6 +5060,12 @@
   }
 
   $('backupSave').addEventListener('click', saveBackupFile);
+  $('backupNowBtn').addEventListener('click', saveBackupFile);
+  $('backupHideBtn').addEventListener('click', function () {
+    backupSnoozeDate = todayStr;
+    storeSet(KEY_BACKUP_SNOOZE, todayStr);
+    updateBackupAlert();
+  });
   $('backupLoad').addEventListener('click', function () {
     var input = $('backupFile');
     input.value = '';
@@ -5111,24 +5210,43 @@
 
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') return;
+    checkDayRollover();
+  });
+  window.addEventListener('pageshow', function () { checkDayRollover(); });
+  window.addEventListener('focus', function () { checkDayRollover(); });
+  function mdText(ds) { return parseInt(ds.slice(5, 7), 10) + '/' + parseInt(ds.slice(8, 10), 10); }
+  function hideDayBanner() { $('dayBanner').hidden = true; }
+  /* 자정을 넘겨 todayStr가 바뀌면, 선택 날짜가 이전 날이었을 때 조용히 두지 않고 상단에 이동 배너를 띄운다 */
+  function checkDayRollover() {
     var n = new Date();
     var t = ymdOf(n);
-    if (t !== todayStr) {
-      now = n;
-      todayStr = t;
-      renderDateNav();
-      renderIncomeStrip();
-      if (activeTab === 'stats') renderStats();
-      else renderGoalCard();
-      evaluateCelebration();
+    if (t === todayStr) return;
+    now = n;
+    todayStr = t;
+    renderDateNav();
+    renderIncomeStrip();
+    if (activeTab === 'stats') renderStats();
+    else renderGoalCard();
+    evaluateCelebration();
+    if (selectedDate !== todayStr) {
+      $('dayBannerText').textContent = '날짜가 바뀌었어요. 오늘(' + mdText(todayStr) + ')로 이동할까요?';
+      $('dayBanner').hidden = false;
     }
+    updateBackupAlert();
+  }
+  $('dayGoBtn').addEventListener('click', function () {
+    hideDayBanner();
+    goDate(todayStr);
+    if (activeTab === 'stats') renderStats();
   });
+  $('dayStayBtn').addEventListener('click', hideDayBanner);
 
   /* ---------- init (read only, no writes) ---------- */
   loadAll();
   goDate(todayStr);
   syncGoalInputs();
   renderGoalCard();
+  updateBackupAlert();
   /* 오늘 기록을 이미 저장해 두었는데 축하 카드를 보지 못했다면(닫기 전) 다시 열었을 때 보여준다. 닫은 기록은 honor_ack로 걸러진다. */
   evaluateCelebration();
 })();
