@@ -1276,6 +1276,13 @@
   .stickybn { position: sticky; top: 72px; z-index: 19; display: flex; flex-direction: column; }
   #saveWarn { box-shadow: 0 4px 14px rgba(198,40,40,0.12); }
 
+  /* 오프라인 · 새 버전 안내 (Service Worker) */
+  .nbanner.net { padding: 9px 12px; border-color: #d5deec; background: #eef3fa; color: #3a4a63; font-size: 12.5px; font-weight: 700; }
+  .nbanner.net p { margin: 0; }
+  .nbanner.row { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+  .nbanner.row p { flex: 1 1 auto; min-width: 0; margin: 0; }
+  .nbanner.row .nb_btn { flex: 0 0 auto; min-height: 38px; padding: 0 14px; }
+
   /* 💸 정산 예정일 (입금 캘린더) */
   .pay_rule { margin: -2px 0 10px; font-size: 12.5px; font-weight: 600; color: var(--quiet); }
   .pay_sum { display: flex; flex-direction: column; gap: 2px; padding: 14px 15px 13px; margin-bottom: 12px; border-radius: 14px; border: 1px solid var(--gold-line); background: linear-gradient(135deg,#f2f8ff 0%,#e2f0ff 52%,#fff6df 100%); box-shadow: 0 4px 14px rgba(29,111,232,0.08); }
@@ -1369,6 +1376,11 @@
       </div>
     </div>
     <div class="stickybn" id="stickyBanners">
+      <div class="nbanner net" id="offlineBanner" role="status" aria-live="polite" hidden><p>인터넷 없이 사용 중 · 기록은 이 폰에 저장돼요</p></div>
+      <div class="nbanner amber row" id="updateBanner" role="status" hidden>
+        <p>새 버전이 있어요</p>
+        <button type="button" class="nb_btn" id="swReloadBtn">새로고침</button>
+      </div>
       <div class="nbanner warn" id="saveWarn" role="alert" hidden>⚠️ 저장에 실패했어요. 브라우저 저장 공간이나 시크릿 모드를 확인해 주세요</div>
       <div class="nbanner" id="dayBanner" role="status" hidden>
         <p id="dayBannerText"></p>
@@ -5325,6 +5337,70 @@
   updateKakaoBanner();
   /* 오늘 기록을 이미 저장해 두었는데 축하 카드를 보지 못했다면(닫기 전) 다시 열었을 때 보여준다. 닫은 기록은 honor_ack로 걸러진다. */
   evaluateCelebration();
+})();
+</script>
+<script>
+/* ---------- 오프라인(Service Worker) 등록 · 상태 배너 ---------- */
+(function () {
+  var offlineEl = document.getElementById('offlineBanner');
+  var updateEl = document.getElementById('updateBanner');
+  var reloadBtn = document.getElementById('swReloadBtn');
+
+  function syncOffline() {
+    if (!offlineEl) return;
+    offlineEl.hidden = navigator.onLine !== false;
+  }
+  window.addEventListener('offline', syncOffline);
+  window.addEventListener('online', syncOffline);
+  syncOffline();
+
+  if (!('serviceWorker' in navigator)) return;
+  var pendingReload = false;
+  var waitingWorker = null;
+
+  function showUpdate(worker) {
+    waitingWorker = worker;
+    if (!updateEl) return;
+    updateEl.hidden = false;
+    if (reloadBtn) reloadBtn.disabled = false;
+  }
+  function hideUpdate() { if (updateEl) updateEl.hidden = true; }
+
+  if (reloadBtn) {
+    reloadBtn.addEventListener('click', function () {
+      var w = waitingWorker;
+      if (w) {
+        pendingReload = true;
+        reloadBtn.disabled = true;
+        reloadBtn.textContent = '새로고침 중…';
+        try { w.postMessage({ type: 'SKIP_WAITING' }); }
+        catch (e) { pendingReload = false; location.reload(); }
+      } else {
+        location.reload();
+      }
+    });
+  }
+
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!pendingReload) return; /* [새로고침]을 누른 경우에만 1회 리로드 */
+    pendingReload = false;
+    location.reload();
+  });
+
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdate(reg.waiting);
+      function track(worker) {
+        if (!worker) return;
+        worker.addEventListener('statechange', function () {
+          if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdate(worker);
+          if (worker.state === 'activated') hideUpdate();
+        });
+      }
+      if (reg.installing) track(reg.installing);
+      reg.addEventListener('updatefound', function () { track(reg.installing); });
+    }).catch(function () { /* 등록 실패해도 앱은 그대로 동작 */ });
+  });
 })();
 </script>
 </body>
