@@ -8,7 +8,7 @@
  */
 'use strict';
 
-const SW_BUILD = '2026-12-25.5';
+const SW_BUILD = '2026-12-26.1';
 const CACHE_PREFIX = 'phdra-income-log-';
 const APP_CACHE = 'phdra-income-log-v4';
 const FONT_CACHE = 'phdra-income-log-font-v1';

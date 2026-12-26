@@ -117,7 +117,8 @@
   .wrap { width: 100%; max-width: 632px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
   .wrap.wide { max-width: 992px; }
   .head { padding-top: 16px; }
-  .headin { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
+  .headin { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 12px; min-height: 32px; }
+  .headtitle { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
   .headin h1 {
     flex: 1;
     min-width: 0;
@@ -138,8 +139,20 @@
     margin-right: 8px;
     vertical-align: -2px;
   }
+  .headtitle h1 { flex: none; }
+  .headsub {
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--faint);
+    text-decoration: underline;
+    text-decoration-color: rgba(111, 124, 147, .45);
+    text-underline-offset: 2px;
+  }
+  .headsub:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 3px; }
   .savestate {
     flex: none;
+    margin-left: auto;
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -758,6 +771,15 @@
   .mfix_qsub { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--quiet); word-break: keep-all; }
   .mfix_saved { margin: 0; font-size: 12px; font-weight: 700; line-height: 1.45; color: #0F6B3D; }
   .mfix_toast { margin: 10px 0 0; padding: 9px 10px; border-radius: 10px; border: 1px solid #b7e2c9; background: #e8f8ee; font-size: 12.5px; font-weight: 800; line-height: 1.4; color: #0F6B3D; text-align: center; }
+  /* 🤝 협회 안내 한 줄 (매달 나가는 돈 결과 줄 바로 아래 · 닫으면 기억) */
+  .mfix_promo { display: flex; flex-direction: column; gap: 7px; margin: 0 0 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--fill); }
+  .mfix_promo_txt { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.5; color: var(--quiet); word-break: keep-all; }
+  .mfix_promo_acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .mfix_promo_go { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #bfd9fb; background: #FFFFFF; color: var(--brand-deep); font-size: 12.5px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+  .mfix_promo_go:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .mfix_promo_close { min-height: 40px; padding: 0 10px; border-radius: 10px; color: var(--quiet); font-size: 12.5px; font-weight: 700; white-space: nowrap; transition: none; }
+  .mfix_promo_close:active { transform: none; }
+  .mfix_promo_close:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
   .cardmodal{max-width:460px}
   .cardpreview{margin:10px 0 0;display:flex;justify-content:center;background:var(--fill);border:1px solid var(--border);border-radius:14px;padding:8px}
   .cardpreview img{display:block;max-width:100%;max-height:52vh;width:auto;height:auto;border-radius:10px;box-shadow:0 6px 18px rgba(15,35,66,0.14)}
@@ -1392,7 +1414,10 @@
   </svg>
   <header class="head">
     <div class="wrap headin">
-      <h1>오늘 운행·수입 일지</h1>
+      <div class="headtitle">
+        <h1>오늘 운행·수입 일지</h1>
+        <a class="headsub" href="https://phdra26.github.io/?utm_source=income_log&amp;utm_content=top" target="_blank" rel="noopener">배달라이더협회가 만든 무료 일지</a>
+      </div>
       <span id="saveState" class="savestate" aria-live="polite"></span>
     </div>
   </header>
@@ -1970,6 +1995,13 @@
                 </div>
                 <p class="mfix_detail" id="mfixDetail"></p>
               </div>
+              <div class="mfix_promo" id="mfixPromo" hidden>
+                <p class="mfix_promo_txt">다쳐서 쉬어도 이 돈은 나갑니다. 협회 회원에게는 사고 위로금과 입원수당이 있습니다. (지급 조건 있음)</p>
+                <div class="mfix_promo_acts">
+                  <a class="mfix_promo_go" href="https://phdra26.github.io/?utm_source=income_log&amp;utm_content=fixed" target="_blank" rel="noopener">알아보기</a>
+                  <button type="button" class="mfix_promo_close" id="mfixPromoClose">닫기</button>
+                </div>
+              </div>
               <button type="button" class="sumcardbtn mfix_open" id="mfixOpen" aria-expanded="false" aria-controls="mfixPanel">매달 나가는 돈 설정</button>
               <p class="mfix_toast" id="mfixToast" role="status" aria-live="polite" hidden></p>
               <div class="mfix_panel" id="mfixPanel" hidden>
@@ -2238,14 +2270,14 @@
 
   <!-- 모든 탭 공통 최하단: 배달라이더협회 공식 홈페이지 바로가기 -->
   <footer class="wrap wide sitefoot" aria-label="배달라이더협회 공식 홈페이지">
-    <a class="homefoot" href="https://phdra26.github.io/" target="_blank" rel="noopener">
+    <a class="homefoot" href="https://phdra26.github.io/?utm_source=income_log&amp;utm_content=footer" target="_blank" rel="noopener">
       <svg class="homefoot-ico" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
         <path d="M3.4 12h17.2M12 3c2.7 2.5 4 5.6 4 9s-1.3 6.5-4 9c-2.7-2.5-4-5.6-4-9s1.3-6.5 4-9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
       </svg>
       <span class="homefoot-text">
-        <span class="homefoot-title">배달라이더협회 홈페이지 바로가기</span>
-        <span class="homefoot-sub">회원 혜택·가입 안내 · phdra26.github.io</span>
+        <span class="homefoot-title">혼자 타지 말고 같이 갑시다</span>
+        <span class="homefoot-sub">배달라이더협회 회원 혜택·가입 안내</span>
       </span>
       <svg class="homefoot-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
     </a>
@@ -2363,6 +2395,7 @@
   var KEY_SUM_OFFSET = STORAGE_NS + 'summary_week_offset';
   var KEY_MONTHLY_FIXED = STORAGE_NS + 'monthly_fixed';
   var KEY_MONTHLY_FIXED_ACK = STORAGE_NS + 'monthly_fixed_ack';
+  var KEY_MFIX_PROMO_HIDE = STORAGE_NS + 'mfix_promo_hide';
 
   function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   /* 저장 실패(QuotaExceededError·시크릿 모드 차단 등)를 삼키지 않는다: 성공 true / 실패 false + 상단 경고 */
@@ -2392,6 +2425,7 @@
   var summaryWeekOffset = 0, summaryMonthOffset = 0;
   var monthlyFixed = {};
   var monthlyFixedAck = false;
+  var mfixPromoHidden = false;
   var mfixEditYM = '', mfixInsMode = 'month';
   var pbPeriod = 'week', pbOffset = 0, wdPeriod = 'week', wdOffset = 0, vsPeriod = 'week', vsOffset = 0;
   var currentMode = 'platform';
@@ -2693,6 +2727,7 @@
     summaryWeekOffset = storeGet(KEY_SUM_OFFSET) === '-1' ? -1 : 0;
     monthlyFixed = parseMonthlyFixed(storeGet(KEY_MONTHLY_FIXED));
     monthlyFixedAck = storeGet(KEY_MONTHLY_FIXED_ACK) === '1';
+    mfixPromoHidden = storeGet(KEY_MFIX_PROMO_HIDE) === '1';
   }
 
   /* ---------- form fields ---------- */
@@ -3753,6 +3788,8 @@
     var box = $('mfixResult');
     var show = isMonth && !single && total > 0;
     box.hidden = !show;
+    var promo = $('mfixPromo');
+    if (promo) promo.hidden = !show || mfixPromoHidden;
     if (!show) return;
     var remain = t.net - total;
     var valEl = $('mfixRemain');
@@ -5652,6 +5689,11 @@
   $('mfixSave').addEventListener('click', mfixSave);
   $('mfixPromptYes').addEventListener('click', function () { mfixAnswerPrompt(true); });
   $('mfixPromptNo').addEventListener('click', function () { mfixAnswerPrompt(false); });
+  $('mfixPromoClose').addEventListener('click', function () {
+    mfixPromoHidden = true;
+    storeSet(KEY_MFIX_PROMO_HIDE, '1');
+    $('mfixPromo').hidden = true;
+  });
   var mfInsBtns = document.querySelectorAll('#mfInsMode .sumchip');
   for (var mfi = 0; mfi < mfInsBtns.length; mfi++) {
     mfInsBtns[mfi].addEventListener('click', function () {
