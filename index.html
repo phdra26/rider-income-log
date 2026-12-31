@@ -1445,7 +1445,7 @@
         <p>새 버전이 있어요</p>
         <button type="button" class="nb_btn" id="swReloadBtn">새로고침</button>
       </div>
-      <div class="nbanner warn" id="saveWarn" role="alert" hidden>⚠️ 저장에 실패했어요. 브라우저 저장 공간이나 시크릿 모드를 확인해 주세요</div>
+      <div class="nbanner warn" id="saveWarn" role="alert" hidden>⚠️ 저장에 실패했어요. 저장 공간·시크릿 모드를 확인해 주세요</div>
       <div class="nbanner" id="dayBanner" role="status" hidden>
         <p id="dayBannerText"></p>
         <div class="nb_acts">
@@ -1477,6 +1477,9 @@
         </button>
         <button type="button" id="todayBtn" class="todaybtn" hidden>오늘</button>
       </div>
+
+      <!-- 첫 화면 안심 문구: 로그인 없음 · 모든 기록은 내 기기에만 저장 · 서버 전송 없음(웹은 익명 방문·버튼 횟수만 집계) -->
+      <p class="autonote" id="trustLine">🔒 로그인 없이 쓰는 앱 · 기록은 내 휴대폰(이 브라우저)에만 저장 · 서버로 보내지 않아요 · 익명 방문·버튼 횟수만 집계</p>
 
       <section class="hero" aria-label="선택한 날짜 순수익 요약">
         <p class="hero-label"><span id="heroDateLabel">12월 21일 (월)</span> 순수익</p>
@@ -1627,7 +1630,7 @@
                   <input id="fBaeminCount" class="input cnt stepval" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="배민 건수" />
                   <button type="button" class="stepbtn" data-step="baeminCount" data-delta="1" aria-label="배민 건수 1 늘리기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path></svg></button>
                 </div>
-                <span class="usuffix" aria-hidden="true">건</span>
+                <span class="usuffix">건</span>
               </div>
             </div>
           </div>
@@ -1650,7 +1653,7 @@
                   <input id="fCoupangCount" class="input cnt stepval" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="쿠팡 건수" />
                   <button type="button" class="stepbtn" data-step="coupangCount" data-delta="1" aria-label="쿠팡 건수 1 늘리기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path></svg></button>
                 </div>
-                <span class="usuffix" aria-hidden="true">건</span>
+                <span class="usuffix">건</span>
               </div>
             </div>
           </div>
@@ -1673,7 +1676,7 @@
                   <input id="fDaehaengCount" class="input cnt stepval" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="일반대행 건수" />
                   <button type="button" class="stepbtn" data-step="daehaengCount" data-delta="1" aria-label="일반대행 건수 1 늘리기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path></svg></button>
                 </div>
-                <span class="usuffix" aria-hidden="true">건</span>
+                <span class="usuffix">건</span>
               </div>
             </div>
           </div>
@@ -1696,7 +1699,7 @@
                   <input id="fOtherCount" class="input cnt stepval" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="기타 건수" />
                   <button type="button" class="stepbtn" data-step="otherCount" data-delta="1" aria-label="기타 건수 1 늘리기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path></svg></button>
                 </div>
-                <span class="usuffix" aria-hidden="true">건</span>
+                <span class="usuffix">건</span>
               </div>
             </div>
           </div>
@@ -1719,7 +1722,7 @@
                 <button type="button" class="sumchip" data-mpf="coupang" aria-pressed="false">쿠팡</button>
               </div>
             </div>
-            <p class="misplat_hint" id="missionPlatHint" hidden>미지정 미션은 정산 예정일·플랫폼 요약에 합산되지 않아요</p>
+            <p class="misplat_hint" id="missionPlatHint" hidden>미지정 미션은 정산 예정일·플랫폼 요약에서 빠져요</p>
           </div>
         </div>
 
@@ -1739,7 +1742,7 @@
                 <input id="fDeliveries" class="input cnt stepval" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="배달 건수" />
                 <button type="button" class="stepbtn" data-step="deliveries" data-delta="1" aria-label="배달 건수 1 늘리기"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"></path></svg></button>
               </div>
-              <span class="usuffix" aria-hidden="true">건</span>
+              <span class="usuffix">건</span>
             </div>
           </div>
         </div>
@@ -1756,14 +1759,14 @@
             <button type="button" class="segbtn" data-enabled="false" aria-pressed="false">미적용</button>
             <button type="button" class="segbtn" data-enabled="true" aria-pressed="true">적용</button>
           </div>
-          <button type="button" id="autoWithholding" class="switchbtn" role="switch" aria-checked="false" aria-label="원천징수 3.3% 자동 계산">
-            <span class="switchtrack" aria-hidden="true"><span class="switchknob"></span></span><span>3.3% 자동</span>
+          <button type="button" id="autoWithholding" class="switchbtn" role="switch" aria-checked="false" aria-label="원천징수 자동 계산">
+            <span class="switchtrack" aria-hidden="true"><span class="switchknob"></span></span><span id="autoWithholdLabel">3.3% 자동</span>
           </button>
         </div>
         <div id="dedFields">
-          <p class="dedhint">쿠팡·배민 등 정산 시 빠지는 금액을 입력해요. ‘3.3% 자동’이나 산재·고용 ‘자동’을 켜면 총수입 기준으로 계산돼요.</p>
+          <p class="dedhint">쿠팡·배민 등 정산 시 빠지는 금액이에요. ‘자동’을 켜면 적용 세율로 계산돼요.</p>
           <div class="row" id="withholdRow">
-            <label class="rlabel" for="fWithholding">원천징수 <span class="ratechip">3%+0.3%</span></label>
+            <label class="rlabel" for="fWithholding">원천징수 <span class="ratechip" id="withholdRate">3%+0.3%</span></label>
             <div class="field">
               <input id="fWithholding" class="input amt" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="원천징수 (소득세·지방소득세)" />
               <span class="usuffix">원</span>
@@ -1771,7 +1774,7 @@
           </div>
           <p class="autonote" id="autoWithholdNote" hidden></p>
           <div class="row" id="industrialRow">
-            <label class="rlabel" for="fIndustrial">산재보험 <span class="ratechip">0.88%</span></label>
+            <label class="rlabel" for="fIndustrial">산재보험 <span class="ratechip" id="industrialRate">0.88%</span></label>
             <div class="field">
               <input id="fIndustrial" class="input amt" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="산재보험" />
               <span class="usuffix">원</span>
@@ -1796,9 +1799,9 @@
             </button>
           </div>
           <p class="autonote" id="autoEmploymentNote" hidden></p>
-          <p class="dedfine">2026 법정 기준 · 소득세 3%·주민세 0.3%(각 10원 절사) · 산재 0.88%·고용 0.80%(경비 19.8% 제외, 원 미만 절사) · 고용보험 월 최저 하한 10,640원은 플랫폼별 별도 · 실제 정산과 다르면 직접 수정</p>
+          <p class="dedfine">2026년: 소득세 3%·주민세 0.3%·산재 0.88% → 2027년 1월 1일부터: 소득세 2%·주민세 0.2%·산재 0.93% · 고용 0.80% · 경비 19.8% 제외, 각 10원·원 미만 절사 · 원천징수는 입금일, 산재·고용은 운행일이 2027년이면 새 요율 · 월 최저 하한 10,640원은 플랫폼별 별도 · 다르면 직접 수정</p>
         </div>
-        <p class="dedoff" id="dedOffNote" hidden>공제 미적용 상태예요. 입력해 둔 금액은 그대로 보관되고, 순수익에는 공제를 빼지 않아요.</p>
+        <p class="dedoff" id="dedOffNote" hidden>공제 미적용 상태예요. 입력값은 보관되고 순수익에서 공제를 빼지 않아요.</p>
         <p class="cardfoot">공제 합계 <b id="dedTotal">0원</b></p>
       </section>
 
@@ -1837,7 +1840,7 @@
         <div class="row">
           <label class="rlabel" for="fKm"><svg class="glyph" aria-hidden="true"><use href="#glyph-car"></use></svg>주행거리</label>
           <div class="field">
-            <input id="fKm" class="input amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="주행거리 (km)" />
+            <input id="fKm" class="input amt" type="text" inputmode="decimal" autocomplete="off" placeholder="0" />
             <span class="usuffix">km</span>
           </div>
         </div>
@@ -1863,7 +1866,7 @@
       <button type="button" id="deleteBtn" class="deletebtn" hidden>
         <svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg>이 날 기록 삭제
       </button>
-      <p class="autosavehint">입력한 내용은 자동으로 저장돼요.</p>
+      <p class="autosavehint">입력한 내용은 자동 저장돼요.</p>
     </section>
 
     <!-- 수입 리포트 -->
@@ -1878,7 +1881,7 @@
             </div>
             <div class="rgs_grid" id="rgsGrid"></div>
             <button type="button" id="rgsEmpty" class="rgs_empty" hidden>
-              <span>일별·월별 목표를 설정하면 남은 금액과 건수가 여기에 보여요</span>
+              <span>목표를 설정하면 남은 금액·건수가 여기에 보여요</span>
               <svg class="rgs_arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
             </button>
           </section>
@@ -1887,7 +1890,7 @@
               <h2 id="coachTitle">💡 내 운행 분석 코치</h2>
             </div>
             <ul class="coach_list" id="coachList"></ul>
-            <p class="coach_empty" id="coachEmpty" hidden>아직 분석할 기록이 없어요. 오늘 운행·수입을 기록하면 목표 페이스와 단가·요일 패턴을 자동으로 짚어드려요.</p>
+            <p class="coach_empty" id="coachEmpty" hidden>기록을 남기면 목표 페이스와 단가·요일 패턴을 자동으로 짚어드려요.</p>
             <p class="coach_more" id="coachMore" hidden></p>
           </section>
           <section class="card hallcard" id="hallCard" aria-labelledby="hallTitle">
@@ -1929,7 +1932,7 @@
               <span class="sun">일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span class="sat">토</span>
             </div>
             <div id="calGrid" class="cal" role="group" aria-label="월간 달력"></div>
-            <p class="calhint">날짜를 누르면 그 날 기록을 바로 수정할 수 있어요.</p>
+            <p class="calhint">날짜를 누르면 그날 기록을 바로 고칠 수 있어요.</p>
           </section>
         </div>
 
@@ -1938,7 +1941,7 @@
             <div class="cardhead">
               <h2 id="payTitle">💸 정산 예정일</h2>
             </div>
-            <p class="pay_rule">쿠팡 수~화→금 · 배민 3영업일 · 공휴일 순연 · 미션은 소속 플랫폼에 합산</p>
+            <p class="pay_rule">쿠팡 수~화→금 · 배민 3영업일 · 공휴일 순연 · 미션은 소속 플랫폼 합산</p>
             <div class="pay_sum" id="paySum" hidden>
               <span class="pay_sum_l">다가오는 정산 예정 총액</span>
               <strong class="pay_sum_amt" id="paySumAmt">0원</strong>
@@ -1947,8 +1950,8 @@
             </div>
             <div class="pay_list" id="payList"></div>
             <button type="button" class="pay_more" id="payMore" hidden>더 보기</button>
-            <p class="pay_empty" id="payEmpty" hidden>쿠팡·배민 매출을 입력하면 정산 예정일이 자동으로 계산돼요</p>
-            <p class="pay_foot">일반대행 · 기타 · 미지정 미션 · 총액만 입력은 정산 예정일 계산에서 빠져요</p>
+            <p class="pay_empty" id="payEmpty" hidden>쿠팡·배민 매출을 넣으면 정산 예정일이 자동 계산돼요</p>
+            <p class="pay_foot">일반대행·기타·미지정·총액만 입력은 정산 예정일에서 빠져요</p>
           </section>
           <section class="card" aria-labelledby="sumTitle">
             <div class="cardhead">
@@ -1965,7 +1968,7 @@
                 <button type="button" class="sumchip" data-wmode="mon" aria-pressed="true">월요일~일요일</button>
                 <button type="button" class="sumchip" data-wmode="coupang" aria-pressed="false">수요일~화요일</button>
               </div>
-              <p class="sumhint" id="weekHint">수요일~화요일 = 쿠팡이츠 정산 주간</p>
+              <p class="sumhint" id="weekHint">수~화요일 = 쿠팡이츠 정산 주간</p>
               <div class="sumseg" id="platformSeg" role="group" aria-label="플랫폼 보기">
                 <button type="button" class="sumchip" data-pf="all" aria-pressed="true">전체</button>
                 <button type="button" class="sumchip" data-pf="coupang" aria-pressed="false">쿠팡</button>
@@ -1973,7 +1976,7 @@
               </div>
             </div>
             <p class="periodcap" id="sumRange">이번 주 · 12월 21일(월) ~ 27일(일)</p>
-            <p class="an_empty" id="sumEmpty" hidden>이 기간에는 아직 기록이 없어요.</p>
+            <p class="an_empty" id="sumEmpty" hidden>아직 기록이 없어요.</p>
             <p class="sumsub" id="sumSub" hidden></p>
             <p class="sumnet">
               <span class="sumlabel" id="sumLabel">순수익</span>
@@ -2010,8 +2013,8 @@
                   <p class="mfix_when" id="mfixWhen" hidden></p>
                 </div>
                 <div class="mfix_warn">
-                  <p class="mfix_warn_p" id="mfixWarnDup">지출의 정비·기타에 이미 적은 보험료·리스비는 여기에 또 넣지 마세요</p>
-                  <p class="mfix_warn_p" id="mfixWarnHourly">시간제 보험처럼 탄 만큼 내는 보험은 여기에 넣지 말고, 그날 지출의 정비·기타에 적어 주세요.</p>
+                  <p class="mfix_warn_p" id="mfixWarnDup">보험료·리스비는 지출의 정비·기타에만 적어요</p>
+                  <p class="mfix_warn_p" id="mfixWarnHourly">시간제 보험은 그날 지출의 정비·기타에 적어 주세요.</p>
                 </div>
                 <div class="mfix_field">
                   <div class="mfix_fl">
@@ -2110,7 +2113,7 @@
             <p class="periodcap" id="pbPeriod">이번 주 · 12월 21일(월) ~ 27일(일)</p>
             <div class="pb_stack" id="pbStack" role="img" aria-label="플랫폼별 수익 비중 누적 막대"></div>
             <div class="pb_list" id="pbList"></div>
-            <p class="an_empty" id="pbEmpty" hidden>이 기간에는 아직 기록이 없어요.</p>
+            <p class="an_empty" id="pbEmpty" hidden>아직 기록이 없어요.</p>
           </section>
 
           <section class="card ancard vscard" aria-labelledby="vsTitle" id="vsCard">
@@ -2132,7 +2135,7 @@
             <p class="vs_hl" id="vsHl"></p>
             <table class="vs_tbl" id="vsTbl">
               <thead><tr><th>날짜</th><th>배민</th><th>쿠팡</th><th class="vs_dh">대행</th><th>차이</th></tr></thead><tbody id="vsBody"></tbody></table>
-            <p class="vs_note" id="vsDhNote" hidden>일반대행 기록은 아직 없어요 · 기록하면 3개 플랫폼 비교로 바뀌어요</p>
+            <p class="vs_note" id="vsDhNote" hidden>일반대행 기록이 있으면 3개 플랫폼 비교로 바뀌어요</p>
           </section>
 
           <section class="card ancard wtcard" aria-labelledby="wtTitle" id="wtCard">
@@ -2141,7 +2144,7 @@
             <p class="periodcap" id="wtRange"></p>
             <p class="vs_hl" id="wtHl" hidden></p>
             <div class="pb_list" id="wtList"></div>
-            <p class="an_empty" id="wtEmpty" hidden>선택한 기간에 태그 기록이 없어요 · 오늘 기록에서 날씨 태그를 눌러 보세요</p>
+            <p class="an_empty" id="wtEmpty" hidden>이 기간엔 태그 기록이 없어요 · 오늘 기록에서 태그를 눌러 보세요</p>
           </section>
 
           <section class="card ancard" aria-labelledby="wdTitle" id="weekdayPatternCard">
@@ -2185,12 +2188,12 @@
                 </div>
               </div>
               <div class="gprog">
-                <div class="goalcap"><span id="dailySalesCap">목표 금액을 입력하면 달성률을 보여드려요</span><b id="dailySalesPct"></b></div>
+                <div class="goalcap"><span id="dailySalesCap">목표 금액을 넣으면 달성률을 보여드려요</span><b id="dailySalesPct"></b></div>
                 <div class="progress" id="dailySalesProg" role="progressbar" aria-label="오늘 목표 매출 달성률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="dailySalesBar"></i></div>
                 <p class="goalremain" id="dailySalesRemain"></p>
               </div>
               <div class="gprog">
-                <div class="goalcap"><span id="dailyCountCap">목표 건수를 입력하면 달성률을 보여드려요</span><b id="dailyCountPct"></b></div>
+                <div class="goalcap"><span id="dailyCountCap">목표 건수를 넣으면 달성률을 보여드려요</span><b id="dailyCountPct"></b></div>
                 <div class="progress" id="dailyCountProg" role="progressbar" aria-label="오늘 목표 건수 달성률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="dailyCountBar"></i></div>
                 <p class="goalremain" id="dailyCountRemain"></p>
               </div>
@@ -2212,12 +2215,12 @@
                 </div>
               </div>
               <div class="gprog">
-                <div class="goalcap"><span id="monthlySalesCap">목표 금액을 입력하면 달성률을 보여드려요</span><b id="monthlySalesPct"></b></div>
+                <div class="goalcap"><span id="monthlySalesCap">목표 금액을 넣으면 달성률을 보여드려요</span><b id="monthlySalesPct"></b></div>
                 <div class="progress" id="monthlySalesProg" role="progressbar" aria-label="이번 달 목표 매출 달성률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="monthlySalesBar"></i></div>
                 <p class="goalremain" id="monthlySalesRemain"></p>
               </div>
               <div class="gprog">
-                <div class="goalcap"><span id="monthlyCountCap">목표 건수를 입력하면 달성률을 보여드려요</span><b id="monthlyCountPct"></b></div>
+                <div class="goalcap"><span id="monthlyCountCap">목표 건수를 넣으면 달성률을 보여드려요</span><b id="monthlyCountPct"></b></div>
                 <div class="progress" id="monthlyCountProg" role="progressbar" aria-label="이번 달 목표 건수 달성률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="monthlyCountBar"></i></div>
                 <p class="goalremain" id="monthlyCountRemain"></p>
               </div>
@@ -2232,7 +2235,7 @@
                 </div>
               </div>
               <div class="progress" id="dailyProg" role="progressbar" aria-label="일일 목표 달성률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="dailyBar"></i></div>
-              <div class="goalcap"><span id="dailyCap">목표 금액을 입력하면 달성률을 보여드려요</span><b id="dailyPct"></b></div>
+              <div class="goalcap"><span id="dailyCap">목표 금액을 넣으면 달성률을 보여드려요</span><b id="dailyPct"></b></div>
               <div class="goalrow" style="margin-top: 10px;">
                 <label class="rlabel" for="fGoalMonthly"><svg class="glyph" aria-hidden="true"><use href="#glyph-target"></use></svg>월간 목표 순수익</label>
                 <div class="field">
@@ -2241,7 +2244,7 @@
                 </div>
               </div>
               <div class="progress" id="monthlyProg" role="progressbar" aria-label="월간 목표 달성률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="monthlyBar"></i></div>
-              <div class="goalcap"><span id="monthlyCap">목표 금액을 입력하면 달성률을 보여드려요</span><b id="monthlyPct"></b></div>
+              <div class="goalcap"><span id="monthlyCap">목표 금액을 넣으면 달성률을 보여드려요</span><b id="monthlyPct"></b></div>
             </div>
           </section>
         </div>
@@ -2315,7 +2318,7 @@
   <div class="sheet-in cardmodal">
   <h2 id="cardSheetTitle">정산 요약 카드 미리보기</h2>
   <div class="cardpreview"><img id="cardPreviewImg" alt="정산 요약 카드 미리보기"></div>
-  <p class="cardhint">저장이 안 되면 이미지를 길게 눌러 사진함에 저장하세요</p>
+  <p class="cardhint">저장이 안 되면 이미지를 길게 눌러 저장하세요</p>
   <div class="cardacts">
   <button type="button" id="cardClose" class="btn ghost">닫기</button>
   <button type="button" id="cardSave" class="btn primary">이미지 저장 (PNG)</button>
@@ -2535,40 +2538,73 @@
   }
   function hasOther(r) { return !!r && r.mode !== 'simple' && ((r.other || 0) > 0 || (r.otherCount || 0) > 0); }
   function expenseOf(r) { return r ? (r.fuel || 0) + (r.food || 0) + (r.repair || 0) : 0; }
-  /* 2026 법정: 소득세 3%(10원 절사) + 주민세 소득세의 10%(10원 절사) */
-  function calcAutoWithholding(gross) {
+  /* ---------- 법정 공제 요율 (2027-01-01 지급분부터 자동 전환) ----------
+     · 원천징수(소득세법 제129조, 법률 제22151호 2026-12-22 공포): 2027-01-01 이후 지급분은 국세 2% + 지방소득세 0.2%(국세의 10%) = 2.2%,
+       2026-12-31 이전 지급분은 국세 3% + 주민세 0.3% = 3.3% (각 10원 미만 절사)
+     · 산재보험(고용노동부 2026-12-31 고시): 퀵서비스 1.8% + 출퇴근재해 0.06% = 1.86% 중 본인 절반 → 2027년 운행분부터 0.93%, 2026년까지 0.88%
+       (경비율 19.8% 제외 보수 × 0.802, 원 미만 절사)
+     · 고용보험 본인 0.80%는 2027년에도 유지 (경비율 19.8%는 2027-06-30까지 유효)
+     원천징수는 법령상 ‘지급일’ 기준이라 배민·쿠팡(소속 미션 포함)은 앱의 정산 예정일(배민 +3영업일, 쿠팡 주간 금요일·공휴일 순연)로 지급 연도를 판정하고,
+     지급일을 알 수 없는 일반대행·기타·미지정 미션·간단 기록은 운행일(기록 날짜)의 연도로 계산한다. 산재·고용은 운행일 기준. */
+  var TAX_CUTOFF = '2027-01-01';
+  function taxYearAt(ds) { return ds && ds >= TAX_CUTOFF ? 2027 : 2026; }
+  function calcWithholdingAt(gross, year) {
     var g = Math.max(0, Math.round(gross || 0));
-    var taxInc = Math.floor(g * 3 / 1000) * 10;
+    var taxInc = Math.floor(g * (year === 2027 ? 2 : 3) / 1000) * 10;
     var taxLoc = Math.floor(taxInc / 100) * 10;
     return taxInc + taxLoc;
   }
-  /* 2026 법정: 경비 19.8% 제외 보수(× 0.802) × 0.88%, 원 미만 절사 */
-  function calcAutoIndustrial(gross) {
+  /* 원천징수 계산 조각 [금액, 적용 연도, 이름]: 플랫폼 지급 연도가 갈리면 부분별로 적용 */
+  function withholdingParts(gross, ds, r) {
     var g = Math.max(0, Math.round(gross || 0));
-    return Math.floor(g * 802 * 88 / 10000000);
+    if (r && r.mode !== 'simple' && ds) {
+      var pb = payoutBase(r), cp = pb.coupang || 0, bm = pb.baemin || 0;
+      if (cp > 0 || bm > 0) {
+        var out = [], rest = g - cp - bm;
+        if (cp > 0) out.push([cp, taxYearAt(coupangPayDate(ds)), '쿠팡']);
+        if (bm > 0) out.push([bm, taxYearAt(baeminPayDate(ds)), '배민']);
+        if (rest > 0) out.push([rest, taxYearAt(ds), '일반·기타']);
+        return out;
+      }
+    }
+    return [[g, taxYearAt(ds), '']];
   }
-  /* 2026 법정: 경비 19.8% 제외 보수(× 0.802) × 0.80%, 원 미만 절사 */
+  function calcAutoWithholding(gross, ds, r) {
+    var g = Math.max(0, Math.round(gross || 0));
+    var parts = withholdingParts(g, ds, r), y = parts[0][1], same = true;
+    for (var i = 1; i < parts.length; i++) if (parts[i][1] !== y) same = false;
+    if (same) return calcWithholdingAt(g, y);
+    var sum = 0;
+    for (var j = 0; j < parts.length; j++) sum += calcWithholdingAt(parts[j][0], parts[j][1]);
+    return sum;
+  }
+  /* 2026년: 경비 19.8% 제외 보수(× 0.802) × 0.88% / 2027년 운행분부터 × 0.93%, 원 미만 절사 (운행일 기준) */
+  function calcAutoIndustrial(gross, ds) {
+    var g = Math.max(0, Math.round(gross || 0));
+    return Math.floor(g * 802 * (taxYearAt(ds) === 2027 ? 93 : 88) / 10000000);
+  }
+  /* 고용보험 본인 0.80% (2026·2027년 동일): 경비 19.8% 제외 보수(× 0.802) × 0.80%, 원 미만 절사 */
   function calcAutoEmployment(gross) {
     var g = Math.max(0, Math.round(gross || 0));
     return Math.floor(g * 802 * 8 / 1000000);
   }
-  function withholdingOf(r) {
+  function withholdingOf(r, ds) {
     if (!r) return 0;
-    return r.autoWithholding ? calcAutoWithholding(revenueOf(r)) : (r.withholding || 0);
+    return r.autoWithholding ? calcAutoWithholding(revenueOf(r), ds, r) : (r.withholding || 0);
   }
-  function industrialOf(r) {
+  function industrialOf(r, ds) {
     if (!r) return 0;
-    return r.autoIndustrial ? calcAutoIndustrial(revenueOf(r)) : (r.industrial || 0);
+    return r.autoIndustrial ? calcAutoIndustrial(revenueOf(r), ds) : (r.industrial || 0);
   }
   function employmentOf(r) {
     if (!r) return 0;
     return r.autoEmployment ? calcAutoEmployment(revenueOf(r)) : (r.employment || 0);
   }
-  function deductionOf(r) {
+  function deductionOf(r, ds) {
     if (!r || r.deductionEnabled === false) return 0;
-    return withholdingOf(r) + industrialOf(r) + employmentOf(r);
+    return withholdingOf(r, ds) + industrialOf(r, ds) + employmentOf(r);
   }
-  function netOf(r) { return revenueOf(r) - deductionOf(r) - expenseOf(r); }
+  function netOf(r, ds) { return revenueOf(r) - deductionOf(r, ds) - expenseOf(r); }
   function driveMinOf(r) { return r ? (r.hours || 0) * 60 + (r.minutes || 0) : 0; }
   function isRecordEmpty(r) {
     return !(r.baemin || r.baeminCount || r.coupang || r.coupangCount || r.daehaeng || r.daehaengCount ||
@@ -2599,13 +2635,13 @@
     if (mp === 'coupang') cp += ms; else if (mp === 'baemin') bm += ms;
     return { coupang: cp, baemin: bm };
   }
-  function payoutSplit(r) {
+  function payoutSplit(r, ds) {
     if (!r || r.mode === 'simple') return { coupang: 0, baemin: 0 };
     var rev = revenueOf(r);
     if (rev <= 0) return { coupang: 0, baemin: 0 };
     var pb = payoutBase(r), cp = pb.coupang, bm = pb.baemin;
     if (cp <= 0 && bm <= 0) return { coupang: 0, baemin: 0 };
-    var pool = rev - deductionOf(r);
+    var pool = rev - deductionOf(r, ds);
     var cpAmt = cp > 0 ? Math.round(pool * cp / rev) : 0;
     var bmAmt = bm > 0 ? (cp + bm === rev ? pool - cpAmt : Math.round(pool * bm / rev)) : 0;
     return { coupang: cpAmt, baemin: bmAmt };
@@ -2614,7 +2650,7 @@
     if (!r || r.mode === 'simple') return [];
     var rev = revenueOf(r), pb = payoutBase(r), cp = pb.coupang, bm = pb.baemin;
     if (rev <= 0 || (cp <= 0 && bm <= 0)) return [];
-    var sp = payoutSplit(r), out = [];
+    var sp = payoutSplit(r, ds), out = [];
     if (cp > 0) { var wk = coupangWeek(ds); out.push({ date: coupangPayDate(ds), pf: 'coupang', from: wk.s, to: wk.e, amt: sp.coupang }); }
     if (bm > 0) out.push({ date: baeminPayDate(ds), pf: 'baemin', from: ds, to: ds, amt: sp.baemin });
     return out;
@@ -2799,8 +2835,8 @@
     };
     if (rec.mode === 'platform') rec.deliveries = platformCount(rec);
     var gross = revenueOf(rec);
-    if (rec.autoWithholding) rec.withholding = calcAutoWithholding(gross);
-    if (rec.autoIndustrial) rec.industrial = calcAutoIndustrial(gross);
+    if (rec.autoWithholding) rec.withholding = calcAutoWithholding(gross, selectedDate, rec);
+    if (rec.autoIndustrial) rec.industrial = calcAutoIndustrial(gross, selectedDate);
     if (rec.autoEmployment) rec.employment = calcAutoEmployment(gross);
     return rec;
   }
@@ -2865,9 +2901,9 @@
     setIntField(F.food, r.food);
     setIntField(F.repair, r.repair);
     var gross = revenueOf(r);
-    if (currentAutoWithholding) setIntField(F.withholding, calcAutoWithholding(gross));
+    if (currentAutoWithholding) setIntField(F.withholding, calcAutoWithholding(gross, selectedDate, r));
     else setIntField(F.withholding, rec ? r.withholding : 0);
-    if (currentAutoIndustrial) setIntField(F.industrial, calcAutoIndustrial(gross));
+    if (currentAutoIndustrial) setIntField(F.industrial, calcAutoIndustrial(gross, selectedDate));
     else setIntField(F.industrial, rec ? r.industrial : 0);
     if (currentAutoEmployment) setIntField(F.employment, calcAutoEmployment(gross));
     else setIntField(F.employment, rec ? r.employment : 0);
@@ -2906,7 +2942,18 @@
     renderAll(rec);
   }
 
-  function applyAutoUI(gross) {
+  /* 공제 카드의 요율 표기·‘자동’ 스위치 문구를 선택한 날짜(지급 연도 포함)에 맞춘다 */
+  function applyRateUI(r) {
+    var ds = selectedDate, y = taxYearAt(ds);
+    var parts = withholdingParts(revenueOf(r), ds, r), ys = [];
+    for (var i = 0; i < parts.length; i++) if (ys.indexOf(parts[i][1]) < 0) ys.push(parts[i][1]);
+    var multi = ys.length > 1;
+    $('withholdRate').textContent = multi ? '2.2%·3.3%' : (ys[0] === 2027 ? '2%+0.2%' : '3%+0.3%');
+    $('autoWithholdLabel').textContent = multi ? '2.2·3.3% 자동' : (ys[0] === 2027 ? '2.2% 자동' : '3.3% 자동');
+    $('industrialRate').textContent = y === 2027 ? '0.93%' : '0.88%';
+  }
+
+  function applyAutoUI(gross, r) {
     var on = currentAutoWithholding;
     $('autoWithholding').setAttribute('aria-checked', on ? 'true' : 'false');
     $('withholdRow').classList.toggle('auto-on', on);
@@ -2914,9 +2961,21 @@
     note.hidden = !on;
     if (!on) { note.textContent = ''; return; }
     var g = Math.max(0, Math.round(gross || 0));
+    var ds = selectedDate, parts = withholdingParts(g, ds, r), ys = [];
+    for (var i = 0; i < parts.length; i++) if (ys.indexOf(parts[i][1]) < 0) ys.push(parts[i][1]);
+    if (ys.length > 1) {
+      /* 12월 말 기록처럼 배민·쿠팡 입금 연도가 갈리면 부분별로 안내 */
+      var segs = [];
+      for (var j = 0; j < parts.length; j++) segs.push(parts[j][2] + ' ' + fmtInt(parts[j][0]) + '원 ' + (parts[j][1] === 2027 ? '2.2%' : '3.3%'));
+      note.textContent = g > 0
+        ? ('총수입 ' + fmtInt(g) + '원 → 원천징수 ' + withWon(calcAutoWithholding(g, ds, r)) + ' 자동 적용 중 (' + segs.join(' + ') + ' · 입금일 기준, 각 10원 절사) · 금액을 고치면 직접 입력')
+        : '총수입을 입력하면 입금일 기준 세율(2027년 2.2%·그 전 3.3%)로 원천징수를 자동으로 계산해요';
+      return;
+    }
+    var y = ys[0], rateTxt = y === 2027 ? '소득세 2%·주민세 0.2%' : '소득세 3%·주민세 0.3%';
     note.textContent = g > 0
-      ? ('총수입 ' + fmtInt(g) + '원의 소득세 3%·주민세 0.3% → ' + withWon(calcAutoWithholding(g)) + ' 자동 적용 중 (각 10원 절사) · 금액을 고치면 직접 입력')
-      : '총수입을 입력하면 소득세 3%·주민세 0.3%를 자동으로 계산해요 (각 10원 절사)';
+      ? ('총수입 ' + fmtInt(g) + '원의 ' + rateTxt + ' → ' + withWon(calcAutoWithholding(g, ds, r)) + ' 자동 적용 중' + (y !== taxYearAt(ds) ? ' · 2027년 입금분' : '') + ' (각 10원 절사) · 금액을 고치면 직접 입력')
+      : '총수입을 입력하면 ' + rateTxt + '를 자동으로 계산해요 (각 10원 절사)';
   }
 
   function setAutoWithholding(on) {
@@ -2927,7 +2986,7 @@
     storeSet(KEY_AUTO_WITHHOLD_DEFAULT, next ? '1' : '0');
     var rec = readForm();
     if (next) setIntField(F.withholding, rec.withholding);
-    applyAutoUI(revenueOf(rec));
+    applyAutoUI(revenueOf(rec), rec);
     persist(rec);
     renderAll(rec);
   }
@@ -2941,17 +3000,18 @@
     $('employmentRow').classList.toggle('auto-on', empOn);
     var n1 = $('autoIndustrialNote');
     n1.hidden = !indOn;
+    var indRate = taxYearAt(selectedDate) === 2027 ? '0.93%' : '0.88%';
     n1.textContent = indOn
       ? (g > 0
-        ? ('총수입 ' + fmtInt(g) + '원의 보수(경비 19.8% 제외) 0.88% → ' + withWon(calcAutoIndustrial(g)) + ' 자동 적용 중 (원 미만 절사) · 금액을 고치면 직접 입력')
-        : '총수입을 입력하면 산재보험을 자동으로 계산해요 (보수 × 0.88%, 경비 19.8% 제외·원 미만 절사)')
+        ? ('총수입 ' + fmtInt(g) + '원의 보수(경비 19.8% 제외) ' + indRate + ' → ' + withWon(calcAutoIndustrial(g, selectedDate)) + ' 자동 적용 중 (원 미만 절사) · 금액을 고치면 직접 입력')
+        : '총수입을 넣으면 산재보험 자동 계산 (보수 × ' + indRate + ', 경비 19.8% 제외·원 미만 절사)')
       : '';
     var n2 = $('autoEmploymentNote');
     n2.hidden = !empOn;
     n2.textContent = empOn
       ? (g > 0
         ? ('총수입 ' + fmtInt(g) + '원의 보수(경비 19.8% 제외) 0.80% → ' + withWon(calcAutoEmployment(g)) + ' 자동 적용 중 (원 미만 절사) · 금액을 고치면 직접 입력')
-        : '총수입을 입력하면 고용보험을 자동으로 계산해요 (보수 × 0.80%, 경비 19.8% 제외·원 미만 절사)')
+        : '총수입을 넣으면 고용보험 자동 계산 (보수 × 0.80%, 경비 19.8% 제외·원 미만 절사)')
       : '';
   }
 
@@ -3002,7 +3062,7 @@
   }
 
   function renderAll(rec) {
-    var rev = revenueOf(rec), exp = expenseOf(rec), ded = deductionOf(rec), net = netOf(rec);
+    var rev = revenueOf(rec), exp = expenseOf(rec), ded = deductionOf(rec, selectedDate), net = netOf(rec, selectedDate);
     var afterTax = rev - ded;
     var del = deliveriesOf(rec), dmin = driveMinOf(rec);
     var call = callBase(rec);
@@ -3021,7 +3081,8 @@
     $('expTotal').textContent = withWon(exp);
     $('dedTotal').textContent = withWon(ded);
     applyDeductionUI();
-    applyAutoUI(rev);
+    applyRateUI(rec);
+    applyAutoUI(rev, rec);
     applyInsAutoUI(rev);
     $('revCountTotal').textContent = fmtInt(del) + '건';
     $('unitBaemin').textContent = unitPriceText(rec.baemin, rec.baeminCount);
@@ -3057,6 +3118,27 @@
     saveTimer = setTimeout(function () { el.classList.remove('show'); }, 1600);
   }
 
+  /* ---------- 익명 GA4 이벤트 (웹 전용) ----------
+     금액·건수·플랫폼·날짜·메모·태그 등 개인 기록은 절대 보내지 않고 ‘저장·수정·삭제’ 횟수만 집계한다.
+     · rider_log_save   { mode: 'new' | 'edit' }  (입력이 멈추고 1.5초 뒤 한 번)
+     · rider_log_delete (파라미터 없음) */
+  var GA_SAVE_DELAY = 1500;
+  var gaSaveTimer = null, gaSaveMode = '';
+  function gaEvent(name, params) {
+    try { if (typeof window.gtag === 'function') { if (params) window.gtag('event', name, params); else window.gtag('event', name); } } catch (e) {}
+  }
+  function gaFlushSave() {
+    if (gaSaveTimer) { clearTimeout(gaSaveTimer); gaSaveTimer = null; }
+    var mode = gaSaveMode;
+    gaSaveMode = '';
+    if (mode) gaEvent('rider_log_save', { mode: mode });
+  }
+  function gaTrackSave(isNew) {
+    if (isNew) gaSaveMode = 'new'; else if (!gaSaveMode) gaSaveMode = 'edit';
+    if (gaSaveTimer) clearTimeout(gaSaveTimer);
+    gaSaveTimer = setTimeout(gaFlushSave, GA_SAVE_DELAY);
+  }
+
   function persist(rec) {
     var key = LOG_PREFIX + selectedDate;
     if (isRecordEmpty(rec)) {
@@ -3066,9 +3148,10 @@
       $('deleteBtn').hidden = true;
       if (existed) flashSaved('기록 비움');
     } else {
+      var isNew = !records[selectedDate];
       records[selectedDate] = rec;
       $('deleteBtn').hidden = false;
-      if (storeSet(key, JSON.stringify(rec))) flashSaved('저장됨');
+      if (storeSet(key, JSON.stringify(rec))) { flashSaved('저장됨'); gaTrackSave(isNew); }
     }
     updateBackupAlert();
   }
@@ -3232,6 +3315,7 @@
   function goDate(ds) {
     if (!DATE_RE.test(ds)) return;
     if (ds === todayStr) hideDayBanner();
+    if (ds !== selectedDate) gaFlushSave();
     selectedDate = ds;
     var d = parseYmd(ds);
     viewY = d.getFullYear();
@@ -3283,7 +3367,7 @@
       var del = r ? deliveriesOf(r) : 0;
       var tt = r && r.tags ? topTag(r.tags) : '';
       if (r) {
-        aria += ', 순수익 ' + withWon(netOf(r)) + (del > 0 ? ', ' + fmtInt(del) + '건' : '');
+        aria += ', 순수익 ' + withWon(netOf(r, ds)) + (del > 0 ? ', ' + fmtInt(del) + '건' : '');
         if (tt) aria += ', 태그 ' + tagByKey(tt).label;
       }
       btn.setAttribute('aria-label', aria);
@@ -3300,7 +3384,7 @@
       btn.appendChild(dEl);
       if (r) {
         var aEl = document.createElement('span');
-        var net = netOf(r);
+        var net = netOf(r, ds);
         var aTxt = compactNet(net);
         aEl.className = 'a ' + (net < 0 ? 'neg' : net === 0 ? 'zero' : 'pos') + (aTxt.length >= 7 ? ' long' : '');
         aEl.textContent = aTxt;
@@ -3338,9 +3422,9 @@
       if (!r) continue;
       t.days++;
       t.rev += revenueOf(r);
-      t.ded += deductionOf(r);
+      t.ded += deductionOf(r, list[i]);
       t.exp += expenseOf(r);
-      t.net += netOf(r);
+      t.net += netOf(r, list[i]);
       t.deliveries += deliveriesOf(r);
       if (r.mode !== 'simple') { t.other += r.other || 0; t.otherCount += r.otherCount || 0; t.mission += r.mission || 0; }
       t.km += r.km || 0;
@@ -3417,7 +3501,7 @@
       stack.hidden = true;
       listEl.hidden = true;
       emptyEl.hidden = false;
-      emptyEl.textContent = pb.recCount === 0 ? '이 기간에는 아직 기록이 없어요.' : '이 기간에는 입력된 매출이 없어요.';
+      emptyEl.textContent = pb.recCount === 0 ? '아직 기록이 없어요.' : '입력된 매출이 없어요.';
       return;
     }
     stack.hidden = false;
@@ -3484,7 +3568,7 @@
       any = true;
       var wd = parseYmd(list[i]).getDay();
       rev[wd] += revenueOf(r);
-      net[wd] += netOf(r);
+      net[wd] += netOf(r, list[i]);
       days[wd]++;
       has[wd] = true;
     }
@@ -3548,7 +3632,7 @@
     chart.setAttribute('aria-label', '요일별 수익 막대그래프. ' + aria.join('. '));
     if (!any) {
       note.className = 'an_note muted';
-      note.textContent = '이 기간에는 아직 기록이 없어요.';
+      note.textContent = '아직 기록이 없어요.';
       return;
     }
     note.className = 'an_note';
@@ -3710,7 +3794,7 @@
       var pr = pure;
       if (r.missionPlatform === pf) pr += r.mission || 0;
       var pc = pf === 'coupang' ? (r.coupangCount || 0) : (r.baeminCount || 0);
-      var sp = payoutSplit(r);
+      var sp = payoutSplit(r, list[i]);
       var netPart = pf === 'coupang' ? sp.coupang : sp.baemin;
       t.rev += pr; t.deliveries += pc; t.net += netPart; t.ded += pr - netPart; t.callAmt += pure;
     }
@@ -4121,7 +4205,7 @@
         ['총 주행거리', txt('sumKm')]
       ],
       chip: chip,
-      note: single ? '지출·주행거리는 전체 보기 기준에서 합산됩니다' : ''
+      note: single ? '지출·주행거리는 전체 보기에서 합산돼요' : ''
     };
   }
   function renderSummaryCard(d) {
@@ -4352,7 +4436,7 @@
     var prog = $(prefix + 'Prog');
     if (!(goal > 0)) {
       fill.style.transform = 'scaleX(0)';
-      capEl.textContent = '목표 금액을 입력하면 달성률을 보여드려요';
+      capEl.textContent = '목표 금액을 넣으면 달성률을 보여드려요';
       pctEl.textContent = '';
       pctEl.classList.remove('done');
       prog.setAttribute('aria-valuenow', '0');
@@ -4384,7 +4468,7 @@
     if (!(o.goal > 0)) {
       bar.style.transform = 'scaleX(0)';
       bar.classList.remove('done');
-      capEl.textContent = isCount ? '목표 건수를 입력하면 달성률을 보여드려요' : '목표 금액을 입력하면 달성률을 보여드려요';
+      capEl.textContent = isCount ? '목표 건수를 넣으면 달성률을 보여드려요' : '목표 금액을 넣으면 달성률을 보여드려요';
       pctEl.textContent = '';
       pctEl.classList.remove('done');
       remEl.textContent = '';
@@ -4553,7 +4637,7 @@
     var todayRec = records[todayStr];
     var todayRev = revenueOf(todayRec);
     var todayCnt = deliveriesOf(todayRec);
-    var todayNet = netOf(todayRec);
+    var todayNet = netOf(todayRec, todayStr);
     $('goalTodayDate').textContent = dateLabel(todayStr, false);
     $('goalMonthTitle').textContent = mm.y + '년 ' + mm.m + '월';
     setMeter('dailySales', { goal: goals.dailySales, actual: todayRev, isCount: false, capLabel: '오늘 매출', goalWord: '목표 매출' });
@@ -5002,7 +5086,7 @@
       return {
         icon: '⚡', tone: 'blue',
         main: (recent ? '최근 30일 ' : '') + one.label + ' 콜당 평균단가 ' + withWon(one.rate) + ' (' + fmtInt(one.count) + '건)',
-        sub: '기타 제외 · 플랫폼이 2개 이상 기록되면 단가를 나란히 비교해 드려요.'
+        sub: '플랫폼이 2개 이상 기록되면 단가를 나란히 비교해 드려요.'
       };
     }
     var best = active[0], second = active[1];
@@ -5072,7 +5156,7 @@
     var avgRev = sumRev / base.length;
     var avgRate = sumCallDel > 0 ? sumCallRev / sumCallDel : 0;
     var pd = recent ? '최근 30일 운행 ' : '전체 운행 ', pm = pd + '평균 일 매출 ';
-    var subP = pd + base.length + '일 기록 기준 · 오늘 기록을 남기면 평균 대비 페이스를 바로 알려드려요.';
+    var subP = pd + base.length + '일 기록 기준 · 오늘 기록을 남기면 평균 대비 페이스를 알려드려요.';
     if (todayRun && todayRev > 0) {
       if (todayCb.count > 0 && todayCb.amount > 0 && avgRate > 0) {
         var todayRate = todayCb.amount / todayCb.count;
@@ -5152,10 +5236,10 @@
 
     var notes = [];
     if (goals.dailySales <= 0 && goals.monthlySales <= 0 && goals.daily <= 0 && goals.monthly <= 0) {
-      notes.push('목표를 입력하면 목표 페이스 코치가 켜져요');
+      notes.push('목표를 넣으면 목표 페이스 코치가 켜져요');
     }
-    if (!platItem) notes.push('플랫폼 단가 분석은 건수가 있는 기록이 쌓이면 보여드려요');
-    if (!wdItem) notes.push('요일 패턴은 서로 다른 요일 2일 이상 운행하면 보여드려요');
+    if (!platItem) notes.push('건수가 있는 기록이 쌓이면 플랫폼 단가를 보여드려요');
+    if (!wdItem) notes.push('서로 다른 요일 2일 이상 운행하면 요일 패턴을 보여드려요');
     var more = $('coachMore');
     more.hidden = notes.length === 0;
     more.textContent = notes.length ? (notes.join(' · ') + '.') : '';
@@ -5226,7 +5310,7 @@
   function openDeleteSheet() {
     if (!records[selectedDate]) return;
     pendingDelete = selectedDate;
-    $('sheetDesc').textContent = dateLabel(selectedDate, false) + ' 운행 기록이 삭제됩니다. 되돌릴 수 없어요.';
+    $('sheetDesc').textContent = dateLabel(selectedDate, false) + ' 운행 기록이 삭제돼요. 되돌릴 수 없어요.';
     $('sheetBackdrop').hidden = false;
     $('sheet').hidden = false;
     requestAnimationFrame(function () {
@@ -5257,6 +5341,7 @@
     }
     delete records[ds];
     congratsItems = [];
+    gaEvent('rider_log_delete');
     if (ds === selectedDate) {
       fillForm(null);
       $('deleteBtn').hidden = true;
