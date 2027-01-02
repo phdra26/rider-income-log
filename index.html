@@ -780,6 +780,86 @@
   .mfix_promo_close { min-height: 40px; padding: 0 10px; border-radius: 10px; color: var(--quiet); font-size: 12.5px; font-weight: 700; white-space: nowrap; transition: none; }
   .mfix_promo_close:active { transform: none; }
   .mfix_promo_close:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  /* ⚡ 플러스 프로모션 (기본 OFF · 켠 사람만 규칙 입력·주간 진행률 표시) */
+  .ppromo { margin: 0 0 12px; }
+  .pp_off_note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--quiet); word-break: keep-all; }
+  .pp_onbtn { margin-top: 0; border-color: #f0d498; background: linear-gradient(135deg, #fffdf5 0%, #fff3d6 100%); color: #7a5410; }
+  .pp_onbtn:active { background: #ffefc9; }
+  .pp_onbox { padding: 12px; border-radius: 14px; border: 1px solid #f0d498; background: linear-gradient(135deg, #fffdf5 0%, #fff8e3 100%); }
+  .pp_head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; min-width: 0; }
+  .pp_title { margin: 0; min-width: 0; font-size: 14.5px; font-weight: 800; color: var(--navy); }
+  .pp_badge { display: inline-block; margin-left: 4px; padding: 2px 7px; border-radius: 999px; background: var(--brand-grad); color: #fff; font-size: 10.5px; font-weight: 800; vertical-align: 2px; white-space: nowrap; }
+  .pp_offbtn { flex: none; min-height: 36px; padding: 0 11px; border-radius: 10px; border: 1px solid #d9c08a; background: #fff; color: #8a5a00; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .pp_period { margin: 0 0 8px; font-size: 11.5px; font-weight: 700; line-height: 1.45; color: #8a5a00; word-break: keep-all; }
+  .pp_wk { display: grid; gap: 8px; }
+  .pp_wk + .pp_wk { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e6c477; }
+  .pp_wkhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+  .pp_wklab { min-width: 0; font-size: 12px; font-weight: 800; color: #8a5a00; }
+  .pp_wkamt { flex: none; font-family: "JetBrains Mono", Pretendard, sans-serif; font-size: 13px; font-weight: 800; color: var(--brand-deep); white-space: nowrap; }
+  .pp_wkamt.zero { color: var(--quiet); }
+  .pp_item { display: grid; gap: 6px; padding: 10px; border-radius: 12px; border: 1px solid #ecdcb8; background: #FFFFFF; min-width: 0; }
+  .pp_itemhead { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 7px; min-width: 0; }
+  .pp_tgt { flex: none; display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 8px; font-size: 11.5px; font-weight: 800; color: #fff; white-space: nowrap; }
+  .pp_tgt.baemin { background: #0e7c76; }
+  .pp_tgt.coupang { background: #c2570e; }
+  .pp_tgt.both { background: linear-gradient(135deg, #b9821c 0%, #d9a441 100%); }
+  .pp_rulesum { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 700; line-height: 1.4; color: #2b4a78; word-break: keep-all; }
+  .pp_line { margin: 0; font-size: 12.5px; font-weight: 600; line-height: 1.45; color: #2b4a78; word-break: keep-all; }
+  .pp_line b { font-family: "JetBrains Mono", Pretendard, sans-serif; font-weight: 900; color: var(--brand-deep); white-space: nowrap; }
+  .pp_line.muted { color: var(--quiet); }
+  .pp_line.pp_sum { padding-top: 6px; border-top: 1px dashed rgba(29,111,232,0.22); font-weight: 800; }
+  .pp_dim { opacity: 0.42; }
+  .pp_prog { display: grid; gap: 4px; min-width: 0; }
+  .pp_progcap { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; font-size: 12px; font-weight: 800; line-height: 1.4; color: #17458f; }
+  .pp_progcap > span:first-child { min-width: 0; word-break: keep-all; }
+  .pp_progpct { flex: none; font-family: "JetBrains Mono", Pretendard, sans-serif; font-weight: 800; color: var(--brand-deep); }
+  .pp_bar { height: 9px; border-radius: 999px; background: #f3e6c6; overflow: hidden; }
+  .pp_bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #F2C14E 0%, #1D6FE8 100%); }
+  .pp_reqrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+  .pp_reqbtn { flex: none; min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid #c9defb; background: #fff; color: var(--brand-deep); font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  .pp_reqbtn[aria-pressed="true"] { border-color: transparent; background: var(--brand-grad); color: #fff; box-shadow: 0 2px 8px rgba(29,111,232,0.22); }
+  .pp_reqnote { flex: 1 1 110px; min-width: 0; font-size: 11.5px; font-weight: 600; line-height: 1.4; color: var(--quiet); word-break: keep-all; }
+  .pp_unmetline { margin: 0; font-size: 11.5px; font-weight: 800; color: #b45309; }
+  .pp_empty { margin: 0 0 8px; font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--quiet); word-break: keep-all; }
+  .pp_totalbox { margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid #c9defb; background: #fff; }
+  .pp_totalline { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+  .pp_totallab { min-width: 0; font-size: 13px; font-weight: 800; color: #2b4a78; }
+  .pp_totalval { flex: none; font-family: "JetBrains Mono", Pretendard, sans-serif; font-size: 19px; font-weight: 900; letter-spacing: -0.02em; color: var(--brand-deep); white-space: nowrap; }
+  .pp_totalval.zero { color: var(--quiet); }
+  .pp_totalsub { margin: 5px 0 0; font-size: 11px; line-height: 1.45; color: var(--quiet); word-break: keep-all; }
+  .pp_setbtn { margin-top: 10px; }
+  .pp_toast { margin: 10px 0 0; padding: 9px 10px; border-radius: 10px; border: 1px solid #b7e2c9; background: #e8f8ee; font-size: 12.5px; font-weight: 800; line-height: 1.4; color: #0F6B3D; text-align: center; }
+  .pp_panel { display: grid; gap: 10px; margin-top: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--fill); }
+  .pp_ptitle { margin: 0; font-size: 15px; font-weight: 800; color: var(--navy); }
+  .pp_pwhen { margin: 2px 0 0; font-size: 12px; font-weight: 700; line-height: 1.45; color: #8a5a00; word-break: keep-all; }
+  .pp_pnote { margin: 0; font-size: 11.5px; line-height: 1.45; color: var(--quiet); word-break: keep-all; }
+  .pp_tgts { display: grid; gap: 8px; }
+  .pp_tgtbox { display: grid; gap: 8px; padding: 10px; border-radius: 12px; border: 1px solid var(--border); background: #fff; min-width: 0; }
+  .pp_tgbhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+  .pp_switch { flex: none; min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--fill); color: var(--quiet); font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .pp_switch[aria-pressed="true"] { border-color: transparent; background: var(--brand-grad); color: #fff; box-shadow: 0 2px 8px rgba(29,111,232,0.22); }
+  .pp_fields { display: grid; gap: 10px; min-width: 0; }
+  .pp_field { display: grid; gap: 5px; min-width: 0; }
+  .pp_field .rlabel { font-size: 12.5px; font-weight: 700; color: #2b4a78; }
+  .pp_inrow { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; }
+  .pp_pre { flex: none; font-size: 12.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .pp_inrow .field { flex: 1 1 90px; min-width: 0; }
+  .pp_inrow .input { flex: 1 1 auto; width: 100%; min-width: 0; }
+  .pp_in { background: #fff; border: 1px solid #CBD5E1; box-shadow: inset 0 1px 2px rgba(15,35,66,0.04); }
+  .pp_in:focus { border-color: var(--brand); }
+  .pp_reqin { width: 100%; min-width: 0; text-align: left; }
+  .pp_tierrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+  .pp_tierrow .field { flex: 1 1 86px; min-width: 0; }
+  .pp_tierrow .input { width: 100%; min-width: 0; }
+  .pp_mode { flex: 0 1 auto; padding: 2px; min-width: 0; }
+  .pp_mode .sumchip { min-height: 38px; padding: 0 8px; font-size: 11.5px; }
+  .pp_actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .pp_actions .btn { font-size: 14.5px; padding: 0 6px; }
+  .pp_saved { margin: 0; font-size: 12px; font-weight: 700; line-height: 1.45; color: #0F6B3D; }
+  .ppl_avg { margin: -7px 0 12px; font-size: 11.5px; font-weight: 700; line-height: 1.4; color: var(--brand-deep); word-break: keep-all; }
+  .sumpromonote { margin: 9px 0 0; font-size: 11.5px; font-weight: 700; line-height: 1.45; color: var(--brand-deep); word-break: keep-all; }
+  .pay_pf.combined { background: linear-gradient(135deg, #b9821c 0%, #d9a441 100%); }
+  .pay_pfoot { margin-top: 6px; font-size: 11.5px; font-weight: 600; line-height: 1.45; color: #8a5a00; word-break: keep-all; }
   .cardmodal{max-width:460px}
   .cardpreview{margin:10px 0 0;display:flex;justify-content:center;background:var(--fill);border:1px solid var(--border);border-radius:14px;padding:8px}
   .cardpreview img{display:block;max-width:100%;max-height:52vh;width:auto;height:auto;border-radius:10px;box-shadow:0 6px 18px rgba(15,35,66,0.14)}
@@ -1952,6 +2032,7 @@
             <button type="button" class="pay_more" id="payMore" hidden>더 보기</button>
             <p class="pay_empty" id="payEmpty" hidden>쿠팡·배민 매출을 넣으면 정산 예정일이 자동 계산돼요</p>
             <p class="pay_foot">일반대행·기타·미지정·총액만 입력은 정산 예정일에서 빠져요</p>
+            <p class="pay_pfoot" id="payPromoNote" hidden>⚡ 플러스 프로모션은 요건 달성분만 세후 예상 금액으로 더했어요. 합산 프로모션 입금일은 지사 안내를 확인하세요.</p>
           </section>
           <section class="card" aria-labelledby="sumTitle">
             <div class="cardhead">
@@ -1986,6 +2067,7 @@
               <span class="percall-label">1콜당 평균단가<span class="excl-note" id="sumPerCallNote"> (기타·미션 제외)</span></span>
               <span class="percall-val" id="sumPerCall">–</span>
             </div>
+            <p class="ppl_avg" id="sumPerCallPlus" hidden></p>
             <div class="mfix" id="mfixBlock">
               <div class="mfix_res" id="mfixResult" hidden aria-live="polite">
                 <div class="mfix_row">
@@ -2070,6 +2152,44 @@
                 <p class="mfix_saved" id="mfixSaved" role="status" hidden></p>
               </div>
             </div>
+            <!-- ⚡ 플러스 프로모션 (기본 OFF · 켠 사람에게만 규칙 입력과 주간 진행률 카드 표시) -->
+            <div class="ppromo" id="ppBlock">
+              <div id="ppOff">
+                <button type="button" class="sumcardbtn pp_onbtn" id="ppOnBtn">⚡ 플러스 프로모션 켜기</button>
+                <p class="pp_off_note">배민·쿠팡 플러스 지사 프로모션(모든 콜 고정 · 주간 N건부터)을 자동으로 계산해요. 쓰는 분만 켜면 돼요.</p>
+              </div>
+              <div class="pp_onbox" id="ppOn" hidden>
+                <div class="pp_head">
+                  <h3 class="pp_title">⚡ 플러스 프로모션<span class="pp_badge">사용 중</span></h3>
+                  <button type="button" class="pp_offbtn" id="ppOffBtn">끄기</button>
+                </div>
+                <p class="pp_period" id="ppPeriod" hidden></p>
+                <div id="ppCards"></div>
+                <div class="pp_totalbox" id="ppTotalBox" hidden>
+                  <div class="pp_totalline">
+                    <span class="pp_totallab" id="ppTotalLab">이번 주 예상 프로모션</span>
+                    <b class="pp_totalval" id="ppTotalVal">0원</b>
+                  </div>
+                  <p class="pp_totalsub" id="ppTotalSub"></p>
+                </div>
+                <button type="button" class="sumcardbtn pp_setbtn" id="ppOpen" aria-expanded="false" aria-controls="ppPanel">⚡ 플러스 프로모션 규칙 설정</button>
+                <p class="pp_toast" id="ppToast" role="status" aria-live="polite" hidden></p>
+                <div class="pp_panel" id="ppPanel" hidden>
+                  <div>
+                    <h3 class="pp_ptitle" id="ppPanelTitle">플러스 프로모션 규칙</h3>
+                    <p class="pp_pwhen" id="ppPanelWhen" hidden></p>
+                  </div>
+                  <p class="pp_pnote">주간 기준(월~일 / 수~화)은 누적 요약의 주간 기준을 따라요. 이번 주 규칙을 바꿔도 지난주 계산은 그대로이고, 새 주에는 지난주 규칙이 자동으로 이어져요.</p>
+                  <div class="pp_tgts" id="ppTgts"></div>
+                  <p class="pp_pnote">총액만 입력한 날은 플랫폼 건수가 없어 프로모션 계산에서 빠져요.</p>
+                  <div class="pp_actions">
+                    <button type="button" class="btn primary" id="ppSave">저장</button>
+                    <button type="button" class="btn ghost" id="ppCancel">닫기</button>
+                  </div>
+                  <p class="pp_saved" id="ppSaved" role="status" hidden></p>
+                </div>
+              </div>
+            </div>
             <dl class="sumstats">
               <div>
                 <dt><svg class="glyph" aria-hidden="true"><use href="#glyph-receipt"></use></svg>총수입 (세전)</dt>
@@ -2097,6 +2217,7 @@
               </div>
             </dl>
             <p class="sumnote" id="sumNote" hidden>지출·주행거리는 전체 보기에서 합산돼요</p>
+            <p class="sumpromonote" id="sumPromoNote" hidden></p>
             <button type="button" class="sumcardbtn" id="sumCardBtn">🖼️ 요약 카드 이미지 저장</button>
           </section>
 
@@ -2399,6 +2520,7 @@
   var KEY_MONTHLY_FIXED = STORAGE_NS + 'monthly_fixed';
   var KEY_MONTHLY_FIXED_ACK = STORAGE_NS + 'monthly_fixed_ack';
   var KEY_MFIX_PROMO_HIDE = STORAGE_NS + 'mfix_promo_hide';
+  var KEY_PLUS_PROMO = STORAGE_NS + 'plus_promo';
 
   function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   /* 저장 실패(QuotaExceededError·시크릿 모드 차단 등)를 삼키지 않는다: 성공 true / 실패 false + 상단 경고 */
@@ -2430,6 +2552,10 @@
   var monthlyFixedAck = false;
   var mfixPromoHidden = false;
   var mfixEditYM = '', mfixInsMode = 'month';
+  var plusPromo = { on: false, weeks: {} };
+  var ppEditKey = '';
+  var ppPanelMode = { baemin: 'incl', coupang: 'incl', both: 'incl' };
+  var ppToastTimer = null;
   var pbPeriod = 'week', pbOffset = 0, wdPeriod = 'week', wdOffset = 0, vsPeriod = 'week', vsOffset = 0;
   var currentMode = 'platform';
   var currentMissionPlatform = '';
@@ -2665,6 +2791,13 @@
         else { idx[k] = it; out.push(it); }
       }
     }
+    /* ⚡ 플러스 프로모션: 요건 달성된 주간 프로모션을 세후 예상 금액으로 더한다 (플러스 프로모션 꺼져 있으면 []) */
+    var pitems = ppPayoutItems();
+    for (var pi = 0; pi < pitems.length; pi++) {
+      var pit = pitems[pi], pk = pit.date + '|' + pit.pf + '|' + pit.from + '|' + pit.to;
+      if (idx[pk]) idx[pk].amt += pit.amt;
+      else { idx[pk] = pit; out.push(pit); }
+    }
     return out;
   }
   function shortMd(ds) { var d = parseYmd(ds); return (d.getMonth() + 1) + '/' + d.getDate(); }
@@ -2679,6 +2812,8 @@
   var payExpanded = false;
   function renderPayout() {
     var sumEl = $('paySum'), listEl = $('payList'), moreEl = $('payMore'), emptyEl = $('payEmpty');
+    var pnote = $('payPromoNote');
+    if (pnote) pnote.hidden = !plusPromo.on;
     var items = allPayoutItems().filter(function (it) { return it.date >= todayStr; });
     items.sort(function (a, b) {
       if (a.date !== b.date) return a.date < b.date ? -1 : 1;
@@ -2710,8 +2845,11 @@
         (g.items.length > 1 ? '<span class="pay_daytot">합계 <b>' + withWon(g.total) + '</b></span>' : '') + '</div>';
       for (var k = 0; k < g.items.length; k++) {
         var it = g.items[k];
-        html += '<div class="pay_row"><span class="pay_pf ' + it.pf + '">' + (it.pf === 'coupang' ? '쿠팡' : '배민') + '</span><span class="pay_span">' +
-          (it.pf === 'coupang' ? shortMd(it.from) + '~' + shortMd(it.to) : shortMd(it.to)) +
+        var pfCls = it.pf === 'coupang' ? 'coupang' : (it.pf === 'baemin' ? 'baemin' : 'combined');
+        var pfTxt = pfCls === 'coupang' ? '쿠팡' : (pfCls === 'baemin' ? '배민' : '합산');
+        var spanTxt = it.promo ? (shortMd(it.from) + '~' + shortMd(it.to) + ' 프로모션') : (it.pf === 'coupang' ? shortMd(it.from) + '~' + shortMd(it.to) : shortMd(it.to));
+        html += '<div class="pay_row"><span class="pay_pf ' + pfCls + '">' + pfTxt + '</span><span class="pay_span">' +
+          spanTxt +
           '</span><b class="pay_amt">' + withWon(it.amt) + '</b></div>';
       }
       html += '</div>';
@@ -2764,6 +2902,7 @@
     monthlyFixed = parseMonthlyFixed(storeGet(KEY_MONTHLY_FIXED));
     monthlyFixedAck = storeGet(KEY_MONTHLY_FIXED_ACK) === '1';
     mfixPromoHidden = storeGet(KEY_MFIX_PROMO_HIDE) === '1';
+    plusPromo = ppParse(storeGet(KEY_PLUS_PROMO));
   }
 
   /* ---------- form fields ---------- */
@@ -4075,6 +4214,469 @@
     mfixShowToast('저장했어요');
     mfixScrollAfterSave();
   }
+  /* ---------- ⚡ 플러스 프로모션 (주간 프로모션: 모든 콜 고정 / N건부터·이후 구간) ----------
+     - 기본 OFF: plusPromo.on === false 이면 어떤 계산·화면에도 관여하지 않는다.
+     - 주간 키(weekKey = 그 주의 시작 날짜)별 저장 + 이전 주 규칙 자동 이월. 누적 요약의 주간 기준(월~일 / 수~화)을 따른다.
+     - 저장 형식: phdra_log_plus_promo = { on: true, weeks: { "YYYY-MM-DD": { rules: { baemin|coupang|both: {...} }, reqMet: { baemin|coupang|both: true } } } }
+       규칙: { on, fixed(모든 콜 고정 원), tierN(시작 건수), tierMode('incl'|'after'), tierAmt(건당 원), reqNote(지급 요건 메모) }
+     - 지급 요건 메모가 있는 규칙은 그 주의 [요건 달성]을 체크해야만 예상 금액이 총수입·공제·정산에 합산된다. */
+  var PP_TARGETS = ['baemin', 'coupang', 'both'];
+  var PP_TG_LABEL = { baemin: '배민 단독', coupang: '쿠팡 단독', both: '배민+쿠팡 합산' };
+  var PP_TG_SHORT = { baemin: '배민', coupang: '쿠팡', both: '배민+쿠팡' };
+  var PP_TG_EXAMPLE = { baemin: '예: 131', coupang: '예: 150', both: '예: 100' };
+  function ppEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : '&#39;';
+    });
+  }
+  function ppEmptyRule() { return { on: false, fixed: 0, tierN: 0, tierMode: 'incl', tierAmt: 0, reqNote: '' }; }
+  function ppEmptyRules() { return { baemin: ppEmptyRule(), coupang: ppEmptyRule(), both: ppEmptyRule() }; }
+  function ppNormRule(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return ppEmptyRule();
+    return {
+      on: raw.on === true || raw.on === 1 || raw.on === 'true',
+      fixed: toInt(raw.fixed, 0),
+      tierN: toInt(raw.tierN, 0),
+      tierMode: raw.tierMode === 'after' ? 'after' : 'incl',
+      tierAmt: toInt(raw.tierAmt, 0),
+      reqNote: typeof raw.reqNote === 'string' ? raw.reqNote.trim().slice(0, 40) : ''
+    };
+  }
+  function ppCopyRules(rules) {
+    var out = {};
+    PP_TARGETS.forEach(function (t) { out[t] = ppNormRule(rules && rules[t]); });
+    return out;
+  }
+  function ppCopyReqMet(reqMet) {
+    var out = {};
+    PP_TARGETS.forEach(function (t) { if (reqMet && reqMet[t] === true) out[t] = true; });
+    return out;
+  }
+  function ppNormWeekEntry(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    if (!raw.rules || typeof raw.rules !== 'object' || Array.isArray(raw.rules)) return null;
+    return { rules: ppCopyRules(raw.rules), reqMet: ppCopyReqMet(raw.reqMet) };
+  }
+  function ppParse(raw) {
+    var out = { on: false, weeks: {} }, obj = raw;
+    if (typeof raw === 'string') { try { obj = JSON.parse(raw); } catch (e) { return out; } }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+    out.on = obj.on === true || obj.on === 1 || obj.on === 'true';
+    var wk = obj.weeks;
+    if (wk && typeof wk === 'object' && !Array.isArray(wk)) {
+      var ks = Object.keys(wk);
+      for (var i = 0; i < ks.length; i++) {
+        if (!DATE_RE.test(ks[i]) || ymdOf(parseYmd(ks[i])) !== ks[i]) continue;
+        var e = ppNormWeekEntry(wk[ks[i]]);
+        if (e) out.weeks[ks[i]] = e;
+      }
+    }
+    return out;
+  }
+  /* 주간 기준(월~일 / 수~화)에 따른 그 날짜가 속한 주의 키·범위 */
+  function ppWeekRange(ds) {
+    if (summaryWeekMode === 'coupang') {
+      var cw = coupangWeek(ds);
+      /* 주간 기준을 바꿔도 같은 규칙을 쓰도록 저장 키는 주 시작일이 속한 주의 월요일(월~일 기준 시작일)로 통일한다 */
+      return { key: startOfWeek(cw.s), start: cw.s, end: cw.e };
+    }
+    var ws = startOfWeek(ds);
+    return { key: ws, start: ws, end: addDays(ws, 6) };
+  }
+  function ppWeekShort(w) {
+    var a = parseYmd(w.start), b = parseYmd(w.end);
+    return shortMd(w.start) + '(' + WEEK[a.getDay()] + ')~' + shortMd(w.end) + '(' + WEEK[b.getDay()] + ')';
+  }
+  /* 이 주에 실제로 적용되는 규칙: 그 주에 저장된 값이 있으면 그것, 없으면 앞선 주 중 가장 최근 저장본을 이월한다.
+     뒤 주의 값은 쓰지 않는다. 이월된 주의 [요건 달성]은 새 주이므로 모두 미체크(달성 안 됨)로 시작한다. */
+  function ppEffectiveWeek(key) {
+    if (!plusPromo || !plusPromo.weeks) return null;
+    var own = plusPromo.weeks[key];
+    if (own) return { rules: own.rules, reqMet: own.reqMet || {}, explicit: true };
+    var best = null;
+    for (var k in plusPromo.weeks) {
+      if (!Object.prototype.hasOwnProperty.call(plusPromo.weeks, k)) continue;
+      if (k < key && (best === null || k > best)) best = k;
+    }
+    if (best === null) return null;
+    return { rules: plusPromo.weeks[best].rules, reqMet: {}, explicit: false };
+  }
+  function ppWeekCounts(week) {
+    var c = { baemin: 0, coupang: 0, both: 0 };
+    var days = datesInRange(week.start, week.end);
+    for (var i = 0; i < days.length; i++) {
+      var r = records[days[i]];
+      if (!r || r.mode === 'simple') continue;
+      c.baemin += r.baeminCount || 0;
+      c.coupang += r.coupangCount || 0;
+    }
+    c.both = c.baemin + c.coupang;
+    return c;
+  }
+  function ppRuleCalc(rule, count) {
+    var out = { count: count, hasFixed: false, fixedAmt: 0, hasTier: false, tierAmt: 0, applied: 0, achieved: false, remaining: 0, progress: 0, gross: 0 };
+    if (rule.fixed > 0) { out.hasFixed = true; out.fixedAmt = count * rule.fixed; }
+    if (rule.tierN > 0 && rule.tierAmt > 0) {
+      out.hasTier = true;
+      var n = rule.tierN;
+      out.applied = rule.tierMode === 'after' ? Math.max(0, count - n) : Math.max(0, count - (n - 1));
+      out.achieved = out.applied > 0;
+      out.remaining = rule.tierMode === 'after' ? Math.max(0, n + 1 - count) : Math.max(0, n - count);
+      var denom = rule.tierMode === 'after' ? n + 1 : n;
+      out.progress = Math.min(100, Math.max(0, count / denom * 100));
+      out.tierAmt = out.applied * rule.tierAmt;
+    }
+    out.gross = out.fixedAmt + out.tierAmt;
+    return out;
+  }
+  /* 프로모션 지급일 추정: 배민 단독=배민 정산(주 마지막 날 +3영업일), 쿠팡 단독=쿠팡 정산(금요일·순연), 합산=둘 중 늦은 날 */
+  function ppPayDate(week, target) {
+    if (target === 'baemin') return baeminPayDate(week.end);
+    if (target === 'coupang') return coupangPayDate(week.end);
+    var a = baeminPayDate(week.end), b = coupangPayDate(week.end);
+    return a > b ? a : b;
+  }
+  /* 프로모션 수당의 법정 공제(2027년: 원천징수 2.2%·산재 0.93%·고용 0.80% / 2026년 이하: 3.3%·0.88%·0.80%).
+     원천징수는 지급일(정산 예정일) 연도, 산재·고용은 운행일(그 주 마지막 날) 연도 기준. */
+  function ppDedOf(gross, week, target) {
+    if (!(gross > 0)) return 0;
+    var pay = ppPayDate(week, target);
+    return calcWithholdingAt(gross, taxYearAt(pay)) + calcAutoIndustrial(gross, week.end) + calcAutoEmployment(gross);
+  }
+  function ppEvalWeek(week, filterPf) {
+    var eff = ppEffectiveWeek(week.key);
+    if (!eff) return null;
+    var counts = ppWeekCounts(week);
+    var ev = { key: week.key, start: week.start, end: week.end, counts: counts, items: [], gross: 0, ded: 0, unqualified: 0, active: 0, skippedOther: 0 };
+    PP_TARGETS.forEach(function (t) {
+      var rule = eff.rules[t];
+      if (!rule || !rule.on) return;
+      ev.active++;
+      if (filterPf && filterPf !== 'all' && t !== filterPf) { ev.skippedOther++; return; }
+      var calc = ppRuleCalc(rule, counts[t]);
+      var note = (rule.reqNote || '').trim();
+      var reqOk = !note || eff.reqMet[t] === true;
+      var configured = calc.hasFixed || calc.hasTier;
+      var ded = (configured && reqOk) ? ppDedOf(calc.gross, week, t) : 0;
+      if (configured && reqOk) { ev.gross += calc.gross; ev.ded += ded; }
+      else if (configured) { ev.unqualified += calc.gross; }
+      ev.items.push({ target: t, rule: rule, calc: calc, configured: configured, note: note, reqOk: reqOk, ded: ded });
+    });
+    return ev;
+  }
+  /* 기간(주 또는 달)에 걸친 주들을 모아 계산. 달이면 그 달에 하루라도 걸친 주를 모두 합산한다. */
+  function ppWeeksInRange(start, end) {
+    var out = [], seen = {}, cur = start;
+    while (cur <= end) {
+      var w = ppWeekRange(cur);
+      if (!seen[w.key]) { seen[w.key] = 1; out.push(w); }
+      cur = addDays(w.end, 1);
+    }
+    return out;
+  }
+  function ppSummaryCalc(start, end, filterPf) {
+    var weeks = ppWeeksInRange(start, end);
+    var out = { gross: 0, ded: 0, unqualified: 0, weeks: [], skippedOther: 0, active: 0 };
+    for (var i = 0; i < weeks.length; i++) {
+      var ev = ppEvalWeek(weeks[i], filterPf || 'all');
+      if (ev) { out.gross += ev.gross; out.ded += ev.ded; out.unqualified += ev.unqualified; out.skippedOther += ev.skippedOther; out.active += ev.active; }
+      out.weeks.push({ week: weeks[i], ev: ev });
+    }
+    return out;
+  }
+  /* 정산 예정일 카드용: 다가오는 지급일이 남은 주간 프로모션(요건 달성분)을 세후 예상 금액으로 만든다 */
+  function ppPayoutItems() {
+    if (!plusPromo || !plusPromo.on) return [];
+    var keys = Object.keys(plusPromo.weeks || {});
+    if (!keys.length) return [];
+    keys.sort();
+    var earliest = keys[0], cur = ppWeekRange(todayStr), out = [], guard = 0;
+    while (cur.start >= earliest && guard < 80) {
+      var ev = ppEvalWeek(cur, 'all');
+      if (ev) {
+        for (var i = 0; i < ev.items.length; i++) {
+          var it = ev.items[i];
+          if (!it.configured || !it.reqOk || !(it.calc.gross > 0)) continue;
+          var pay = ppPayDate(cur, it.target);
+          if (pay < todayStr) continue;
+          var net = it.calc.gross - it.ded;
+          if (net <= 0) continue;
+          out.push({ date: pay, pf: it.target === 'both' ? 'combined' : it.target, from: cur.start, to: cur.end, amt: net, promo: true });
+        }
+      }
+      cur = ppWeekRange(addDays(cur.start, -1));
+      guard++;
+    }
+    return out;
+  }
+  function ppPeriodName() {
+    if (period === 'week') return summaryWeekOffset === -1 ? '지난주' : '이번 주';
+    return summaryMonthOffset === -1 ? '지난달' : '이번 달';
+  }
+  function ppRuleSummary(rule) {
+    var parts = [];
+    if (rule.fixed > 0) parts.push('모든 콜 +' + fmtInt(rule.fixed) + '원');
+    if (rule.tierN > 0 && rule.tierAmt > 0) parts.push(fmtInt(rule.tierN) + '건 ' + (rule.tierMode === 'after' ? '이후(초과)' : '부터(포함)') + ' 건당 +' + fmtInt(rule.tierAmt) + '원');
+    return parts.length ? parts.join(' · ') : '방식 미설정';
+  }
+  function ppItemHtml(wk, it) {
+    var r = it.rule, c = it.calc, t = it.target;
+    var unmet = !!(it.note && !it.reqOk);
+    var dim = unmet ? ' pp_dim' : '';
+    var h = '<div class="pp_item" data-pp-item="' + wk + '|' + t + '">';
+    h += '<div class="pp_itemhead"><span class="pp_tgt ' + t + '">' + PP_TG_LABEL[t] + '</span><span class="pp_rulesum">' + ppEsc(ppRuleSummary(r)) + '</span></div>';
+    if (!it.configured) {
+      h += '<p class="pp_line muted">규칙을 입력해 주세요 (규칙 설정에서 방식 ①·② 중 하나 이상)</p>';
+    } else {
+      if (c.hasFixed) {
+        h += '<p class="pp_line' + dim + '">모든 콜 ' + fmtInt(c.count) + '건 × ' + fmtInt(r.fixed) + '원 → <b>+' + fmtInt(c.fixedAmt) + '원 예정</b></p>';
+      }
+      if (c.hasTier) {
+        var cap = PP_TG_SHORT[t] + ' ' + fmtInt(c.count) + ' / ' + fmtInt(r.tierN) + '건' + (c.achieved ? '' : ' (' + fmtInt(c.remaining) + '건 남음)');
+        var pct = Math.round(c.progress);
+        h += '<div class="pp_prog"><div class="pp_progcap"><span>' + cap + '</span><span class="pp_progpct">' + pct + '%</span></div>' +
+          '<div class="pp_bar" role="progressbar" aria-label="' + PP_TG_LABEL[t] + ' 주간 건수 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + c.progress.toFixed(1) + '%"></i></div></div>';
+        if (c.achieved) {
+          h += '<p class="pp_line' + dim + '">' + fmtInt(r.tierN) + '건' + (r.tierMode === 'after' ? ' 이후 ' : '부터 ') + fmtInt(c.applied) + '건 적용 → <b>+' + fmtInt(c.tierAmt) + '원 예정</b></p>';
+        } else {
+          h += '<p class="pp_line muted' + dim + '">' + fmtInt(r.tierN) + '건' + (r.tierMode === 'after' ? ' 이후부터' : '부터') + ' 건당 +' + fmtInt(r.tierAmt) + '원 · 아직 0원</p>';
+        }
+      }
+      if (c.hasFixed && c.hasTier && c.gross > 0) {
+        h += '<p class="pp_line pp_sum' + dim + '">합계 <b>+' + fmtInt(c.gross) + '원 예정</b></p>';
+      }
+    }
+    if (it.note) {
+      h += '<div class="pp_reqrow"><button type="button" class="pp_reqbtn" data-pp-week="' + wk + '" data-pp-target="' + t + '" aria-pressed="' + (it.reqOk ? 'true' : 'false') + '">' + (it.reqOk ? '✓ 요건 달성' : '요건 달성') + '</button><span class="pp_reqnote">' + ppEsc(it.note) + '</span></div>';
+      if (unmet) h += '<p class="pp_unmetline">요건 미달 시 0원</p>';
+    }
+    h += '</div>';
+    return h;
+  }
+  function ppRender(rng, promo, promoAll, single) {
+    var off = $('ppOff'), on = $('ppOn');
+    if (!plusPromo.on) { off.hidden = false; on.hidden = true; return; }
+    off.hidden = true; on.hidden = false;
+    var pname = ppPeriodName();
+    var html = '', shown = 0, active = 0, skippedOther = 0;
+    promo.weeks.forEach(function (w) {
+      var ev = w.ev;
+      if (!ev) return;
+      active += ev.active; skippedOther += ev.skippedOther;
+      if (!ev.items.length) return;
+      shown++;
+      html += '<div class="pp_wk">';
+      if (period === 'month') {
+        html += '<div class="pp_wkhead"><span class="pp_wklab">' + ppWeekShort(w.week) + '</span><span class="pp_wkamt' + (ev.gross > 0 ? '' : ' zero') + '">+' + fmtInt(ev.gross) + '원</span></div>';
+      }
+      for (var i = 0; i < ev.items.length; i++) html += ppItemHtml(w.week.key, ev.items[i]);
+      html += '</div>';
+    });
+    var periodEl = $('ppPeriod');
+    if (shown > 0) {
+      periodEl.hidden = false;
+      periodEl.textContent = pname + ' · ' + (period === 'week' ? weekRangeCaption(rng.start, rng.end) : rng.label.replace(/^[^·]*·\s*/, ''));
+      $('ppCards').innerHTML = html;
+      $('ppTotalBox').hidden = false;
+      $('ppTotalLab').textContent = pname + ' 예상 프로모션';
+      var tv = $('ppTotalVal');
+      tv.textContent = (promo.gross > 0 ? '+' : '') + fmtInt(promo.gross) + '원';
+      tv.classList.toggle('zero', !(promo.gross > 0));
+      var subs = ['총수입·공제·정산 예정일 계산에 합산됐어요'];
+      if (promo.unqualified > 0) subs.push('요건 미달 항목(+' + fmtInt(promo.unqualified) + '원)은 빼고 계산했어요');
+      if (single && skippedOther > 0) subs.push('플랫폼 단일 보기에는 ' + (summaryPlatform === 'baemin' ? '배민' : '쿠팡') + ' 단독 프로모션만 반영돼요 (합산 프로모션은 전체 보기)');
+      $('ppTotalSub').textContent = subs.join(' · ');
+    } else {
+      periodEl.hidden = true;
+      $('ppTotalBox').hidden = true;
+      var msg;
+      if (active > 0 && single) msg = '선택한 플랫폼(' + (summaryPlatform === 'baemin' ? '배민만' : '쿠팡만') + ')에 해당하는 프로모션 규칙이 없어요. 배민+쿠팡 합산 프로모션은 플랫폼 전체 보기에서 보여요.';
+      else if (active > 0) msg = '이 기간에 적용된 플러스 프로모션 규칙이 없어요.';
+      else msg = '아직 켜진 프로모션 규칙이 없어요. 아래 ⚡ 플러스 프로모션 규칙 설정에서 규칙을 넣어 보세요.';
+      $('ppCards').innerHTML = '<p class="pp_empty">' + msg + '</p>';
+    }
+    $('ppOpen').setAttribute('aria-expanded', $('ppPanel').hidden ? 'false' : 'true');
+  }
+  function ppBuildPanel() {
+    var h = '';
+    PP_TARGETS.forEach(function (t) {
+      h += '<div class="pp_tgtbox" data-target="' + t + '">' +
+        '<div class="pp_tgbhead"><span class="pp_tgt ' + t + '">' + PP_TG_LABEL[t] + '</span>' +
+        '<button type="button" class="pp_switch" id="ppOn_' + t + '" data-pp-on="' + t + '" aria-pressed="false">꺼짐</button></div>' +
+        '<div class="pp_fields" id="ppFields_' + t + '" hidden>' +
+          '<div class="pp_field"><label class="rlabel" for="ppFixed_' + t + '">방식 ① 모든 콜 고정</label>' +
+            '<div class="pp_inrow"><span class="pp_pre">1건부터 매 콜 +</span><div class="field"><input id="ppFixed_' + t + '" class="input pp_in pp_num" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="' + PP_TG_LABEL[t] + ' 모든 콜 고정 건당 금액 (원)" /><span class="usuffix">원</span></div></div></div>' +
+          '<div class="pp_field"><label class="rlabel" for="ppN_' + t + '">방식 ② 구간 프로모션</label>' +
+            '<div class="pp_tierrow"><div class="field"><input id="ppN_' + t + '" class="input pp_in pp_num" type="text" inputmode="numeric" autocomplete="off" placeholder="' + PP_TG_EXAMPLE[t] + '" aria-label="' + PP_TG_LABEL[t] + ' 시작 건수" /><span class="usuffix">건</span></div>' +
+            '<div class="sumseg pp_mode" data-target="' + t + '" role="group" aria-label="' + PP_TG_LABEL[t] + ' 구간 기준">' +
+            '<button type="button" class="sumchip" data-pp-mode="incl" aria-pressed="true">부터(포함)</button>' +
+            '<button type="button" class="sumchip" data-pp-mode="after" aria-pressed="false">이후(초과)</button></div></div>' +
+            '<div class="pp_inrow"><span class="pp_pre">건당 +</span><div class="field"><input id="ppAmt_' + t + '" class="input pp_in pp_num" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="' + PP_TG_LABEL[t] + ' 구간 건당 금액 (원)" /><span class="usuffix">원</span></div></div></div>' +
+          '<div class="pp_field"><label class="rlabel" for="ppReq_' + t + '">지급 요건 메모 (선택)</label>' +
+            '<input id="ppReq_' + t + '" class="input pp_in pp_reqin" type="text" maxlength="40" autocomplete="off" placeholder="예: 수락률 90% 이상" aria-label="' + PP_TG_LABEL[t] + ' 지급 요건 메모" /></div>' +
+        '</div></div>';
+    });
+    $('ppTgts').innerHTML = h;
+  }
+  function ppPanelSetMode(t, mode) {
+    ppPanelMode[t] = mode === 'after' ? 'after' : 'incl';
+    var box = document.querySelector('.pp_mode[data-target="' + t + '"]');
+    if (!box) return;
+    var bs = box.children;
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-pp-mode') === ppPanelMode[t] ? 'true' : 'false');
+  }
+  function ppPanelFillTarget(t, rule) {
+    var onBtn = $('ppOn_' + t);
+    var on = !!(rule && rule.on);
+    onBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    onBtn.textContent = on ? '켜짐' : '꺼짐';
+    $('ppFields_' + t).hidden = !on;
+    $('ppFixed_' + t).value = rule && rule.fixed > 0 ? fmtInt(rule.fixed) : '';
+    $('ppN_' + t).value = rule && rule.tierN > 0 ? fmtInt(rule.tierN) : '';
+    $('ppAmt_' + t).value = rule && rule.tierAmt > 0 ? fmtInt(rule.tierAmt) : '';
+    $('ppReq_' + t).value = rule && rule.reqNote ? rule.reqNote : '';
+    ppPanelSetMode(t, rule && rule.tierMode === 'after' ? 'after' : 'incl');
+  }
+  function ppEditWeek() {
+    if (period === 'week' && summaryWeekOffset === -1) return ppWeekRange(addDays(todayStr, -7));
+    return ppWeekRange(todayStr);
+  }
+  function ppShowToast(text) {
+    var el = $('ppToast');
+    if (!el) return;
+    if (ppToastTimer) clearTimeout(ppToastTimer);
+    el.textContent = text || '저장했어요';
+    el.hidden = false;
+    ppToastTimer = setTimeout(function () { el.hidden = true; ppToastTimer = null; }, 2800);
+  }
+  function ppHideToast() {
+    if (ppToastTimer) { clearTimeout(ppToastTimer); ppToastTimer = null; }
+    var el = $('ppToast');
+    if (el) { el.hidden = true; el.textContent = ''; }
+  }
+  function ppOpenPanel() {
+    ppHideToast();
+    var wk = ppEditWeek();
+    ppEditKey = wk.key;
+    var cur = ppWeekRange(todayStr);
+    var eff = ppEffectiveWeek(ppEditKey);
+    var rules = eff ? eff.rules : ppEmptyRules();
+    var isPrev = ppEditKey !== cur.key;
+    $('ppPanelTitle').textContent = (isPrev ? '지난주' : '이번 주') + ' 플러스 프로모션 규칙';
+    var when = $('ppPanelWhen');
+    when.hidden = false;
+    when.textContent = isPrev ? ('지난주(' + ppWeekShort(wk) + ')를 고치고 있어요 — 저장하면 지난주 규칙만 바뀌어요.')
+      : ('이번 주(' + ppWeekShort(wk) + ') 규칙이에요. 저장해도 지난주 계산은 그대로예요.');
+    PP_TARGETS.forEach(function (t) { ppPanelFillTarget(t, rules[t]); });
+    $('ppSaved').hidden = true;
+    $('ppSaved').textContent = '';
+    $('ppPanel').hidden = false;
+    $('ppOpen').setAttribute('aria-expanded', 'true');
+    try { $('ppPanel').scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  }
+  function ppClosePanel() {
+    $('ppPanel').hidden = true;
+    $('ppOpen').setAttribute('aria-expanded', 'false');
+  }
+  function ppReadPanel() {
+    var rules = {};
+    PP_TARGETS.forEach(function (t) {
+      rules[t] = ppNormRule({
+        on: $('ppOn_' + t).getAttribute('aria-pressed') === 'true',
+        fixed: toInt($('ppFixed_' + t).value, 0),
+        tierN: toInt($('ppN_' + t).value, 0),
+        tierMode: ppPanelMode[t],
+        tierAmt: toInt($('ppAmt_' + t).value, 0),
+        reqNote: $('ppReq_' + t).value
+      });
+    });
+    return rules;
+  }
+  function ppCopyWeeks(map) {
+    var out = {};
+    for (var k in map) if (Object.prototype.hasOwnProperty.call(map, k)) out[k] = { rules: ppCopyRules(map[k].rules), reqMet: ppCopyReqMet(map[k].reqMet) };
+    return out;
+  }
+  function ppSave() {
+    var key = ppEditKey || ppEditWeek().key;
+    var rules = ppReadPanel();
+    var cur = ppWeekRange(todayStr);
+    var map = ppCopyWeeks(plusPromo.weeks || {});
+    /* 지난주를 고치기 전에 이번 주가 이월 값을 쓰고 있었다면(이번 주 자체 저장 없음) 이번 주 규칙을 먼저 고정한다 */
+    if (key !== cur.key && !Object.prototype.hasOwnProperty.call(map, cur.key)) {
+      var carried = ppEffectiveWeek(cur.key);
+      if (carried) map[cur.key] = { rules: ppCopyRules(carried.rules), reqMet: {} };
+    }
+    var eff = ppEffectiveWeek(key);
+    var reqMet = eff ? ppCopyReqMet(eff.reqMet) : {};
+    PP_TARGETS.forEach(function (t) {
+      var oldNote = (eff && eff.rules[t] && eff.rules[t].reqNote) ? eff.rules[t].reqNote : '';
+      if (oldNote !== rules[t].reqNote) delete reqMet[t];
+    });
+    map[key] = { rules: rules, reqMet: reqMet };
+    var next = { on: true, weeks: map };
+    if (!storeSet(KEY_PLUS_PROMO, JSON.stringify(next))) {
+      $('ppSaved').hidden = false;
+      $('ppSaved').textContent = '저장하지 못했어요. 저장 공간을 확인해 주세요.';
+      return;
+    }
+    plusPromo = next;
+    ppClosePanel();
+    renderSummary();
+    renderPayout();
+    ppShowToast('저장했어요');
+  }
+  function ppToggleReq(weekKey, target) {
+    if (!plusPromo.on || PP_TARGETS.indexOf(target) < 0) return;
+    var eff = ppEffectiveWeek(weekKey);
+    if (!eff) return;
+    var map = ppCopyWeeks(plusPromo.weeks || {});
+    var entry = map[weekKey] || { rules: ppCopyRules(eff.rules), reqMet: {} };
+    if (entry.reqMet[target] === true) delete entry.reqMet[target];
+    else entry.reqMet[target] = true;
+    map[weekKey] = entry;
+    var next = { on: true, weeks: map };
+    if (!storeSet(KEY_PLUS_PROMO, JSON.stringify(next))) return;
+    plusPromo = next;
+    renderSummary();
+    renderPayout();
+  }
+  function ppEnable() {
+    var next = { on: true, weeks: ppCopyWeeks(plusPromo.weeks || {}) };
+    if (!storeSet(KEY_PLUS_PROMO, JSON.stringify(next))) return;
+    plusPromo = next;
+    renderSummary();
+    renderPayout();
+    ppOpenPanel();
+  }
+  function ppDisable() {
+    var next = { on: false, weeks: ppCopyWeeks(plusPromo.weeks || {}) };
+    if (!storeSet(KEY_PLUS_PROMO, JSON.stringify(next))) return;
+    plusPromo = next;
+    ppClosePanel();
+    ppHideToast();
+    renderSummary();
+    renderPayout();
+  }
+  function ppPanelToggleTarget(t) {
+    if (PP_TARGETS.indexOf(t) < 0) return;
+    var btn = $('ppOn_' + t);
+    var on = btn.getAttribute('aria-pressed') !== 'true';
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.textContent = on ? '켜짐' : '꺼짐';
+    $('ppFields_' + t).hidden = !on;
+  }
+  function ppBackupData() {
+    var keys = Object.keys(plusPromo.weeks || {});
+    if (!plusPromo.on && !keys.length) return null;
+    return { on: plusPromo.on === true, weeks: ppCopyWeeks(plusPromo.weeks || {}) };
+  }
+  function ppParseBackup(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var p = ppParse(raw);
+    if (!p.on && !Object.keys(p.weeks).length) return null;
+    return p;
+  }
   function renderSummary() {
     var rng = summaryRange();
     var list = datesInRange(rng.start, rng.end);
@@ -4093,9 +4695,15 @@
     var subEl = $('sumSub');
     if (rng.coupang) { subEl.hidden = false; subEl.textContent = '쿠팡 정산 주간 · 정산 예정 ' + payDateText(coupangPayDate(rng.base)); }
     else { subEl.hidden = true; subEl.textContent = ''; }
+    /* ⚡ 플러스 프로모션: 켜져 있을 때만 요건 달성된 예상 프로모션을 총수입·공제·순수익에 합산한다 */
+    var zeroPromo = { gross: 0, ded: 0, unqualified: 0, weeks: [], skippedOther: 0, active: 0 };
+    var promoAll = plusPromo.on ? ppSummaryCalc(rng.start, rng.end, 'all') : zeroPromo;
+    var promo = single ? (plusPromo.on ? ppSummaryCalc(rng.start, rng.end, summaryPlatform) : zeroPromo) : promoAll;
+    var plusEl = $('sumPerCallPlus');
     var netEl = $('sumNet');
     if (single) {
       var p = platformSummary(list, summaryPlatform);
+      p.rev += promo.gross; p.ded += promo.ded; p.net += promo.gross - promo.ded;
       netEl.textContent = withWon(p.net);
       netEl.classList.toggle('neg', p.net < 0);
       $('sumLabel').textContent = '순수익 · ' + pfName + '만 (지출 제외)';
@@ -4104,10 +4712,13 @@
       $('sumAfterTax').textContent = withWon(p.rev - p.ded);
       $('sumExp').textContent = '–';
       $('sumPerCall').textContent = p.deliveries > 0 ? withWon(p.callAmt / p.deliveries) : '–';
+      if (p.deliveries > 0 && promo.gross > 0) { plusEl.hidden = false; plusEl.textContent = '프로모션 포함 1콜당 평균단가 ' + withWon((p.callAmt + promo.gross) / p.deliveries); }
+      else { plusEl.hidden = true; plusEl.textContent = ''; }
       $('sumDel').textContent = fmtInt(p.deliveries) + '건';
       $('sumKm').textContent = '–';
       $('sumNote').hidden = false;
     } else {
+      t.rev += promo.gross; t.ded += promo.ded; t.net += promo.gross - promo.ded;
       netEl.textContent = withWon(t.net);
       netEl.classList.toggle('neg', t.net < 0);
       $('sumLabel').textContent = '순수익';
@@ -4115,13 +4726,22 @@
       $('sumDed').textContent = withWon(t.ded);
       $('sumAfterTax').textContent = withWon(t.rev - t.ded);
       $('sumExp').textContent = withWon(t.exp);
-      var callAmt = t.rev - t.other - t.mission, callCnt = t.deliveries - t.otherCount;
+      var callAmt = t.rev - t.other - t.mission - promo.gross, callCnt = t.deliveries - t.otherCount;
       $('sumPerCall').textContent = callCnt > 0 ? withWon(callAmt / callCnt) : '–';
+      if (callCnt > 0 && promo.gross > 0) { plusEl.hidden = false; plusEl.textContent = '프로모션 포함 1콜당 평균단가 ' + withWon((callAmt + promo.gross) / callCnt); }
+      else { plusEl.hidden = true; plusEl.textContent = ''; }
       $('sumDel').textContent = fmtInt(t.deliveries) + '건';
       $('sumKm').textContent = fmtKm(t.km) + 'km';
       $('sumNote').hidden = true;
     }
+    var spn = $('sumPromoNote');
+    if (promo.gross > 0) {
+      spn.hidden = false;
+      spn.textContent = '⚡ 플러스 프로모션 +' + fmtInt(promo.gross) + '원(세전)이 총수입·공제·실수입 계산에 포함됐어요';
+    } else { spn.hidden = true; spn.textContent = ''; }
+    $('sumPerCallNote').textContent = promo.gross > 0 ? ' (기타·미션·프로모션 제외)' : ' (기타·미션 제외)';
     renderMonthlyFixed(t, single);
+    ppRender(rng, promo, promoAll, single);
     renderAnalysis();
   }
   /* ---------- 🖼️ 정산 요약 카드 이미지 저장 (Canvas 1080x1350, 외부 라이브러리·이미지 0) ---------- */
@@ -5410,6 +6030,7 @@
       else if (settings[d.prop] === true) n++;
     }
     if (settings.monthlyFixed && typeof settings.monthlyFixed === 'object' && !Array.isArray(settings.monthlyFixed) && Object.keys(settings.monthlyFixed).length) n++;
+    if (settings.plusPromo && (settings.plusPromo.on === true || Object.keys(settings.plusPromo.weeks || {}).length)) n++;
     return n;
   }
 
@@ -5433,6 +6054,9 @@
       }
       settings.monthlyFixed = mf;
     }
+    /* ⚡ 플러스 프로모션: 켜짐 여부와 주별 규칙·요건 달성을 백업에 포함 */
+    var ppd = ppBackupData();
+    if (ppd) settings.plusPromo = ppd;
     return { schema: BACKUP_SCHEMA, exported_at: new Date().toISOString(), entries: entries, settings: settings };
   }
 
@@ -5511,6 +6135,9 @@
     /* 새 백업의 monthlyFixed(달별 매달 나가는 돈). 예전 백업에는 없어도 그대로 통과(하위 호환). */
     var mfParsed = parseMonthlyFixed(rawSet.monthlyFixed);
     if (Object.keys(mfParsed).length) settings.monthlyFixed = mfParsed;
+    /* 새 백업의 plusPromo(플러스 프로모션). 예전 백업에는 없어도 그대로 통과(하위 호환). */
+    var ppParsed = ppParseBackup(rawSet.plusPromo);
+    if (ppParsed) settings.plusPromo = ppParsed;
     var n = Object.keys(entries).length;
     var m = countBackupSettings(settings);
     if (n === 0 && m === 0) {
@@ -5576,6 +6203,8 @@
   function refreshAfterRestore() {
     loadAll();
     mfixClosePanel();
+    ppClosePanel();
+    ppHideToast();
     goDate(selectedDate);
     $('deleteBtn').hidden = !records[selectedDate];
     syncGoalInputs();
@@ -5635,6 +6264,20 @@
           if (!storeSet(KEY_MONTHLY_FIXED, JSON.stringify(outMf))) failed = true;
           else if (!storeSet(KEY_MONTHLY_FIXED_ACK, '1')) failed = true;
         }
+      }
+      /* ⚡ 플러스 프로모션: 덮어쓰기는 백업 내용만, 병합은 기존 주를 두고 백업의 주만 바꾼다. 예전 백업(없음)은 아무 것도 하지 않는다. */
+      if (!failed && job.settings.plusPromo) {
+        var bp = job.settings.plusPromo;
+        var outP = { on: bp.on === true, weeks: {} };
+        if (mode !== 'overwrite') {
+          var curP = ppParse(storeGet(KEY_PLUS_PROMO));
+          var cwk = Object.keys(curP.weeks);
+          for (var pc = 0; pc < cwk.length; pc++) outP.weeks[cwk[pc]] = { rules: ppCopyRules(curP.weeks[cwk[pc]].rules), reqMet: ppCopyReqMet(curP.weeks[cwk[pc]].reqMet) };
+          outP.on = outP.on || curP.on;
+        }
+        var bwk = Object.keys(bp.weeks);
+        for (var pb = 0; pb < bwk.length; pb++) outP.weeks[bwk[pb]] = { rules: ppCopyRules(bp.weeks[bwk[pb]].rules), reqMet: ppCopyReqMet(bp.weeks[bwk[pb]].reqMet) };
+        if (!storeSet(KEY_PLUS_PROMO, JSON.stringify(outP))) failed = true;
       }
     } catch (e) { failed = true; }
 
@@ -5779,6 +6422,32 @@
     storeSet(KEY_MFIX_PROMO_HIDE, '1');
     $('mfixPromo').hidden = true;
   });
+  /* ⚡ 플러스 프로모션 */
+  $('ppOnBtn').addEventListener('click', ppEnable);
+  $('ppOffBtn').addEventListener('click', ppDisable);
+  $('ppOpen').addEventListener('click', function () {
+    if ($('ppPanel').hidden) ppOpenPanel(); else ppClosePanel();
+  });
+  $('ppCancel').addEventListener('click', ppClosePanel);
+  $('ppSave').addEventListener('click', ppSave);
+  $('ppCards').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-pp-week]') : null;
+    if (!btn) return;
+    ppToggleReq(btn.getAttribute('data-pp-week'), btn.getAttribute('data-pp-target'));
+  });
+  $('ppTgts').addEventListener('click', function (e) {
+    var on = e.target.closest ? e.target.closest('button[data-pp-on]') : null;
+    if (on) { ppPanelToggleTarget(on.getAttribute('data-pp-on')); return; }
+    var md = e.target.closest ? e.target.closest('button[data-pp-mode]') : null;
+    if (md) {
+      var box = md.parentNode;
+      if (box && box.getAttribute) ppPanelSetMode(box.getAttribute('data-target'), md.getAttribute('data-pp-mode'));
+    }
+  });
+  $('ppTgts').addEventListener('input', function (e) {
+    var el = e.target;
+    if (el && el.classList && el.classList.contains('pp_num')) formatCommaInput(el, 7);
+  });
   var mfInsBtns = document.querySelectorAll('#mfInsMode .sumchip');
   for (var mfi = 0; mfi < mfInsBtns.length; mfi++) {
     mfInsBtns[mfi].addEventListener('click', function () {
@@ -5906,6 +6575,7 @@
   $('dayStayBtn').addEventListener('click', hideDayBanner);
 
   /* ---------- init (read only, no writes) ---------- */
+  ppBuildPanel();
   loadAll();
   goDate(todayStr);
   syncGoalInputs();
