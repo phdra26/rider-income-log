@@ -4249,12 +4249,12 @@
     mfixShowToast('저장했어요');
     mfixScrollAfterSave();
   }
-  /* ---------- ⚡ 플러스 프로모션 (주간 프로모션: 모든 콜 고정 / N건부터(포함) 구간) ----------
+  /* ---------- ⚡ 플러스 프로모션 (주간 프로모션: 모든 콜 고정 / N건부터 포함 구간) ----------
      - 기본 OFF: plusPromo.on === false 이면 어떤 계산·화면에도 관여하지 않는다.
      - 주간 키(weekKey = 그 주의 시작 날짜)별 저장 + 이전 주 규칙 자동 이월. 누적 요약의 주간 기준(월~일 / 수~화)을 따른다.
      - 저장 형식: phdra_log_plus_promo = { on: true, weeks: { "YYYY-MM-DD": { rules: { baemin|coupang|both: {...} }, reqMet: { baemin|coupang|both: true } } } }
        규칙: { on, fixed(모든 콜 고정 원), tierN(이 건수부터 포함), tierAmt(건당 원), reqNote(지급 요건 메모) }
-     - 구간 기준은 'N건부터(포함)' 하나로 통일했다(적용건수 = 주간건수 - (N - 1)). 예전 '이후(초과)' 저장값은 읽을 때 N+1건부터로 바꿔 이어받는다.
+     - 구간 기준은 N번째 건부터 포함 하나로 통일했다(적용건수 = 주간건수 - (N - 1)). 예전 초과 기준 저장값은 읽을 때 N+1건부터로 바꿔 이어받는다.
      - 지급 요건 메모가 있는 규칙은 그 주의 [요건 달성]을 체크해야만 예상 금액이 총수입·공제·정산에 합산된다. */
   var PP_TARGETS = ['baemin', 'coupang', 'both'];
   var PP_TG_LABEL = { baemin: '배민 단독', coupang: '쿠팡 단독', both: '배민+쿠팡 합산' };
@@ -4270,7 +4270,7 @@
   function ppNormRule(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return ppEmptyRule();
     var n = toInt(raw.tierN, 0);
-    /* 구버전 '이후(초과)' 값은 같은 기준을 'N+1건부터(포함)'로 바꿔 이어받는다 (예: 100건 이후 → 101건부터, 적용 건수는 그대로) */
+    /* 구버전 초과 기준 값은 같은 기준을 N+1번째 건부터 포함으로 바꿔 이어받는다 (예: 100건 초과 → 101건부터, 적용 건수는 그대로) */
     if (raw.tierMode === 'after' && n > 0) n = n + 1;
     return {
       on: raw.on === true || raw.on === 1 || raw.on === 'true',
@@ -4357,7 +4357,7 @@
     if (rule.tierN > 0 && rule.tierAmt > 0) {
       out.hasTier = true;
       var n = rule.tierN;
-      /* N건부터(포함): N번째 건부터 건당 금액이 붙는다 → N-1건을 넘는 건수만큼 적용 */
+      /* N번째 건부터 포함: N번째 건부터 건당 금액이 붙는다 → N-1건을 넘는 건수만큼 적용 */
       out.applied = Math.max(0, count - (n - 1));
       out.achieved = out.applied > 0;
       out.remaining = Math.max(0, n - count);
