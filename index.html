@@ -841,6 +841,11 @@
   .pp_setbtn { margin-top: 10px; }
   .pp_toast { margin: 10px 0 0; padding: 9px 10px; border-radius: 10px; border: 1px solid #b7e2c9; background: #e8f8ee; font-size: 12.5px; font-weight: 800; line-height: 1.4; color: #0F6B3D; text-align: center; }
   .pp_panel { display: grid; gap: 10px; margin-top: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--fill); scroll-margin-top: 84px; }
+  .pp_wbox { display: grid; gap: 6px; min-width: 0; padding: 9px 10px; border-radius: 12px; border: 1px solid #c9defb; background: #fff; }
+  .pp_wlab { font-size: 12.5px; font-weight: 800; color: #2b4a78; }
+  .pp_wseg { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; width: 100%; padding: 3px; border-radius: 999px; }
+  .pp_wseg .sumchip { width: 100%; min-width: 0; min-height: 40px; padding: 0 4px; font-size: 12.5px; }
+  .pp_wnote { margin: 0; font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--quiet); word-break: keep-all; }
   .pp_phead { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
   .pp_phead > div { min-width: 0; }
   .pp_paneloff { flex: none; min-height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid #d9c08a; background: #fff; color: #8a5a00; font-size: 12px; font-weight: 800; white-space: nowrap; }
@@ -1581,7 +1586,7 @@
         <button type="button" class="pp_recbtn" id="ppRecBtn" aria-expanded="false" aria-controls="ppPanel">
           <span class="pp_recico" aria-hidden="true">⚡</span>
           <span class="pp_rectxt">
-            <span class="pp_rectitle">플러스 프로모션 설정</span>
+            <span class="pp_rectitle">플러스 지사용 프로모션 설정</span>
             <span class="pp_recsum" id="ppRecSum" hidden></span>
           </span>
           <span class="pp_recstate" id="ppRecState">꺼짐</span>
@@ -1592,12 +1597,20 @@
             <div class="pp_panel" id="ppPanel" hidden>
               <div class="pp_phead">
                 <div>
-                  <h3 class="pp_ptitle" id="ppPanelTitle">플러스 프로모션 규칙</h3>
+                  <h3 class="pp_ptitle" id="ppPanelTitle">플러스 지사용 프로모션 설정</h3>
                   <p class="pp_pwhen" id="ppPanelWhen" hidden></p>
                 </div>
                 <button type="button" class="pp_paneloff" id="ppPanelOff">프로모션 끄기</button>
               </div>
-              <p class="pp_pnote">주간 기준(월~일 / 수~화)은 누적 요약을 따라요. 바꾼 규칙은 이번 주에만 적용되고, 새 주에는 지난주 규칙이 이어져요.</p>
+              <div class="pp_wbox">
+                <span class="pp_wlab" id="ppWmodeLab">정산구간</span>
+                <div class="sumseg pp_wseg" id="ppWmode" role="group" aria-labelledby="ppWmodeLab">
+                  <button type="button" class="sumchip" data-pp-wmode="mon" aria-pressed="true">월요일~일요일</button>
+                  <button type="button" class="sumchip" data-pp-wmode="coupang" aria-pressed="false">수요일~화요일</button>
+                </div>
+                <p class="pp_wnote">지사의 정산구간을 고르세요 · 수입 리포트의 주간 기준과 함께 바뀌어요</p>
+              </div>
+              <p class="pp_pnote">바꾼 규칙은 이번 주에만 적용되고, 새 주에는 지난주 규칙이 이어져요.</p>
               <div class="pp_tgts" id="ppTgts"></div>
               <p class="pp_pnote">구간 프로모션은 N번째 건부터 건당 금액이 붙어요(앞의 N−1건은 제외). 예) 131건부터 1,000원 · 그 주 150건이면 20건 = 20,000원<br />총액만 입력한 날은 플랫폼 건수가 없어 계산에서 빠져요.</p>
               <div class="pp_actions">
@@ -2082,7 +2095,7 @@
             <button type="button" class="pay_more" id="payMore" hidden>더 보기</button>
             <p class="pay_empty" id="payEmpty" hidden>쿠팡·배민 매출을 넣으면 정산 예정일이 자동 계산돼요</p>
             <p class="pay_foot">일반대행·기타·미지정·총액만 입력은 정산 예정일에서 빠져요</p>
-            <p class="pay_pfoot" id="payPromoNote" hidden>⚡ 플러스 프로모션은 요건 달성분만 세후 예상 금액으로 더했어요. 합산 프로모션 입금일은 지사 안내를 확인하세요.</p>
+            <p class="pay_pfoot" id="payPromoNote" hidden>⚡ 플러스 지사용 프로모션은 요건 달성분만 세후 예상 금액으로 더했어요. 합산 프로모션 입금일은 지사 안내를 확인하세요.</p>
           </section>
           <section class="card" aria-labelledby="sumTitle">
             <div class="cardhead">
@@ -2205,11 +2218,11 @@
             <!-- ⚡ 플러스 프로모션 (기본 OFF · 켠 사람에게만 주간 진행률 카드 표시, 설정은 오늘 기록 상단과 같은 패널) -->
             <div class="ppromo" id="ppBlock">
               <div id="ppOff">
-                <button type="button" class="sumcardbtn pp_onbtn" id="ppOnBtn">⚡ 플러스 프로모션 설정 · 꺼짐</button>
+                <button type="button" class="sumcardbtn pp_onbtn" id="ppOnBtn">⚡ 플러스 지사용 프로모션 설정 · 꺼짐</button>
               </div>
               <div class="pp_onbox" id="ppOn" hidden>
                 <div class="pp_head">
-                  <h3 class="pp_title">⚡ 플러스 프로모션<span class="pp_badge">사용 중</span></h3>
+                  <h3 class="pp_title">⚡ 플러스 지사용 프로모션 설정<span class="pp_badge">사용 중</span></h3>
                   <button type="button" class="pp_offbtn" id="ppOffBtn">끄기</button>
                 </div>
                 <p class="pp_period" id="ppPeriod" hidden></p>
@@ -2589,6 +2602,7 @@
   var mfixEditYM = '', mfixInsMode = 'month';
   var plusPromo = { on: false, weeks: {} };
   var ppEditKey = '';
+  var ppEditAnchor = 'cur';
   var ppOpenedFromOff = false;
   var ppToastTimer = null;
   var pbPeriod = 'week', pbOffset = 0, wdPeriod = 'week', wdOffset = 0, vsPeriod = 'week', vsOffset = 0;
@@ -4539,7 +4553,7 @@
       $('ppTotalBox').hidden = true;
       var msg;
       if (active > 0 && single) msg = '선택한 플랫폼(' + (summaryPlatform === 'baemin' ? '배민만' : '쿠팡만') + ')에 해당하는 프로모션 규칙이 없어요. 배민+쿠팡 합산 프로모션은 플랫폼 전체 보기에서 보여요.';
-      else if (active > 0) msg = '이 기간에 적용된 플러스 프로모션 규칙이 없어요.';
+      else if (active > 0) msg = '이 기간에 적용된 플러스 지사용 프로모션 규칙이 없어요.';
       else msg = '아직 켜진 프로모션 규칙이 없어요. 아래 [규칙 수정]에서 규칙을 넣어 보세요.';
       $('ppCards').innerHTML = '<p class="pp_empty">' + msg + '</p>';
     }
@@ -4609,9 +4623,48 @@
     $('ppAmt_' + t).value = rule && rule.tierAmt > 0 ? fmtInt(rule.tierAmt) : '';
     $('ppReq_' + t).value = rule && rule.reqNote ? rule.reqNote : '';
   }
+  /* 편집 대상 주: 오늘 기록 바에서 열면 언제나 이번 주('cur'), 누적 요약에서 지난주를 보고 있으면 지난주('prev') */
+  function ppEditAnchorOf(where) {
+    if (where === 'rec') return 'cur';
+    return (period === 'week' && summaryWeekOffset === -1) ? 'prev' : 'cur';
+  }
+  function ppAnchorRange(anchor) {
+    return ppWeekRange(anchor === 'prev' ? addDays(todayStr, -7) : todayStr);
+  }
   function ppEditWeek() {
-    if (period === 'week' && summaryWeekOffset === -1) return ppWeekRange(addDays(todayStr, -7));
-    return ppWeekRange(todayStr);
+    return ppAnchorRange(ppEditAnchorOf('stats'));
+  }
+  function ppSyncWmodeButtons() {
+    var bs = document.querySelectorAll('#ppWmode .sumchip');
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute('data-pp-wmode') === summaryWeekMode ? 'true' : 'false');
+  }
+  function ppPanelWhenText(isPrev, wk) {
+    return isPrev ? ('지난주 ' + ppWeekShort(wk) + '를 고치고 있어요 — 저장하면 지난주 규칙만 바뀌어요.')
+      : ('이번 주 ' + ppWeekShort(wk) + ' 규칙이에요. 저장해도 지난주 계산은 그대로예요.');
+  }
+  /* 설정 패널의 정산구간 버튼과 주간 날짜 표기 갱신. 정산구간(수~화 ↔ 월~일)을 바꿔 주간 키가 실제로 달라지는 날(월·화요일)만
+     그 주 규칙으로 입력칸을 다시 채운다. 그 밖에는 입력 중인 값을 건드리지 않는다. */
+  function ppRefreshPanelPeriod() {
+    ppSyncWmodeButtons();
+    if (!$('ppPanel') || $('ppPanel').hidden) return;
+    var isPrev = ppEditAnchor === 'prev';
+    var wk = ppAnchorRange(ppEditAnchor);
+    var keyChanged = wk.key !== ppEditKey;
+    ppEditKey = wk.key;
+    var when = $('ppPanelWhen');
+    when.hidden = false;
+    when.textContent = ppPanelWhenText(isPrev, wk);
+    if (keyChanged) {
+      var eff = ppEffectiveWeek(ppEditKey);
+      var rules = eff ? eff.rules : ppEmptyRules();
+      PP_TARGETS.forEach(function (t) { ppPanelFillTarget(t, rules[t]); });
+    }
+  }
+  function setSummaryWeekMode(mode) {
+    summaryWeekMode = mode === 'coupang' ? 'coupang' : 'mon';
+    storeSet(KEY_SUM_WEEK, summaryWeekMode);
+    renderSummary();
+    ppRefreshPanelPeriod();
   }
   function ppShowToast(text) {
     var el = $('ppToast');
@@ -4630,17 +4683,18 @@
     ppHideToast();
     ppOpenedFromOff = false;
     /* 오늘 기록 상단에서 열면 언제나 이번 주 규칙. 누적 요약에서 열면 그때 보는 기간(지난주 등)의 규칙을 고친다. */
-    var wk = where === 'rec' ? ppWeekRange(todayStr) : ppEditWeek();
+    var anchor = ppEditAnchorOf(where);
+    var wk = ppAnchorRange(anchor);
+    ppEditAnchor = anchor;
     ppEditKey = wk.key;
-    var cur = ppWeekRange(todayStr);
     var eff = ppEffectiveWeek(ppEditKey);
     var rules = eff ? eff.rules : ppEmptyRules();
-    var isPrev = ppEditKey !== cur.key;
-    $('ppPanelTitle').textContent = (isPrev ? '지난주' : '이번 주') + ' 플러스 프로모션 규칙';
+    var isPrev = anchor === 'prev';
+    $('ppPanelTitle').textContent = '플러스 지사용 프로모션 설정';
+    ppSyncWmodeButtons();
     var when = $('ppPanelWhen');
     when.hidden = false;
-    when.textContent = isPrev ? ('지난주(' + ppWeekShort(wk) + ')를 고치고 있어요 — 저장하면 지난주 규칙만 바뀌어요.')
-      : ('이번 주(' + ppWeekShort(wk) + ') 규칙이에요. 저장해도 지난주 계산은 그대로예요.');
+    when.textContent = ppPanelWhenText(isPrev, wk);
     PP_TARGETS.forEach(function (t) { ppPanelFillTarget(t, rules[t]); });
     $('ppSaved').hidden = true;
     $('ppSaved').textContent = '';
@@ -4823,7 +4877,7 @@
     var spn = $('sumPromoNote');
     if (promo.gross > 0) {
       spn.hidden = false;
-      spn.textContent = '⚡ 플러스 프로모션 +' + fmtInt(promo.gross) + '원(세전)이 총수입·공제·실수입 계산에 포함됐어요';
+      spn.textContent = '⚡ 플러스 지사용 프로모션 +' + fmtInt(promo.gross) + '원(세전)이 총수입·공제·실수입 계산에 포함됐어요';
     } else { spn.hidden = true; spn.textContent = ''; }
     $('sumPerCallNote').textContent = promo.gross > 0 ? ' (기타·미션·프로모션 제외)' : ' (기타·미션 제외)';
     renderMonthlyFixed(t, single);
@@ -6483,9 +6537,16 @@
   var wmBtns = document.querySelectorAll('#weekModeSeg .sumchip');
   for (var wi = 0; wi < wmBtns.length; wi++) {
     wmBtns[wi].addEventListener('click', function () {
-      summaryWeekMode = this.getAttribute('data-wmode') === 'coupang' ? 'coupang' : 'mon';
-      storeSet(KEY_SUM_WEEK, summaryWeekMode);
-      renderSummary();
+      setSummaryWeekMode(this.getAttribute('data-wmode') === 'coupang' ? 'coupang' : 'mon');
+    });
+  }
+  /* 플러스 지사용 프로모션 설정 패널의 정산구간 버튼 (누적 요약의 주간 기준과 양방향 동기화) */
+  var ppWmBtns = document.querySelectorAll('#ppWmode .sumchip');
+  for (var pwi = 0; pwi < ppWmBtns.length; pwi++) {
+    ppWmBtns[pwi].addEventListener('click', function () {
+      var m = this.getAttribute('data-pp-wmode') === 'coupang' ? 'coupang' : 'mon';
+      if (m === summaryWeekMode) return;
+      setSummaryWeekMode(m);
     });
   }
   var pfBtns = document.querySelectorAll('#platformSeg .sumchip');
