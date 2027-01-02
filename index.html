@@ -796,7 +796,9 @@
   .pp_recstate { flex: none; padding: 3px 9px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 11.5px; font-weight: 800; white-space: nowrap; }
   .pp_recbtn.on .pp_recstate { background: var(--brand-grad); color: #fff; }
   .pp_rechost { min-width: 0; }
-  .pp_onbtn { margin-top: 0; border-color: #f0d498; background: linear-gradient(135deg, #fffdf5 0%, #fff3d6 100%); color: #7a5410; }
+  .pp_onbtn { margin-top: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-color: #f0d498; background: linear-gradient(135deg, #fffdf5 0%, #fff3d6 100%); color: #7a5410; text-align: left; }
+  .pp_onbtn_txt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pp_onbtn_state { flex: none; padding: 3px 9px; border-radius: 999px; background: rgba(15,35,66,0.08); color: var(--quiet); font-size: 11.5px; font-weight: 800; white-space: nowrap; }
   .pp_onbtn:active { background: #ffefc9; }
   .pp_onbox { padding: 12px; border-radius: 14px; border: 1px solid #f0d498; background: linear-gradient(135deg, #fffdf5 0%, #fff8e3 100%); }
   .pp_head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; min-width: 0; }
@@ -2038,7 +2040,7 @@
           <!-- ⚡ 플러스 지사용 프로모션 설정 (기본 OFF · 수입 리포트 맨 위 '남은 목표' 목표 바 바로 아래 · 켠 사람에게만 주간 진행률 카드 표시, 설정은 오늘 기록 상단과 같은 패널) -->
           <div class="ppromo" id="ppBlock">
             <div id="ppOff">
-              <button type="button" class="sumcardbtn pp_onbtn" id="ppOnBtn">⚡ 플러스 지사용 프로모션 설정 · 꺼짐</button>
+              <button type="button" class="sumcardbtn pp_onbtn" id="ppOnBtn"><span class="pp_onbtn_txt">⚡ 플러스 지사용 프로모션 설정</span><span class="pp_onbtn_state">꺼짐</span></button>
             </div>
             <div class="pp_onbox" id="ppOn" hidden>
               <div class="pp_head">
