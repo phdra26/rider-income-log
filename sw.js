@@ -8,9 +8,9 @@
  */
 'use strict';
 
-const SW_BUILD = '2027-01-03.5';
+const SW_BUILD = '2027-01-03.6';
 const CACHE_PREFIX = 'phdra-income-log-';
-const APP_CACHE = 'phdra-income-log-v16';
+const APP_CACHE = 'phdra-income-log-v17';
 const FONT_CACHE = 'phdra-income-log-font-v1';
 const NETWORK_TIMEOUT_MS = 3000;
 
@@ -60,21 +60,30 @@ function isHtmlResponse(res) {
 /* ---------- install: 핵심 파일 미리 저장 ---------- */
 self.addEventListener('install', function (event) {
   event.waitUntil((async function () {
-    const cache = await caches.open(APP_CACHE);
-    /* 개별 실패가 있어도 전체 설치가 깨지지 않게 하나씩 시도한다. */
-    for (let i = 0; i < PRECACHE.length; i++) {
-      const u = PRECACHE[i];
-      try {
-        await cache.add(new Request(u, { cache: 'reload' }));
-      } catch (e) {
-        /* 이 자산만 건너뛴다 */
+    try {
+      const cache = await caches.open(APP_CACHE);
+      /* 개별 실패가 있어도 전체 설치가 깨지지 않게 하나씩 시도한다. */
+      for (let i = 0; i < PRECACHE.length; i++) {
+        const u = PRECACHE[i];
+        try {
+          await cache.add(new Request(u, { cache: 'reload' }));
+        } catch (e) {
+          /* 이 자산만 건너뛴다 */
+        }
       }
-    }
-    /* 핵심 자산(화면 index.html)이 실제로 저장됐는지 검증한다. */
-    let core = null;
-    try { core = (await cache.match('./index.html', { ignoreSearch: true })) || (await cache.match('./', { ignoreSearch: true })); } catch (e) {}
-    if (!core) {
-      console.warn('[sw ' + SW_BUILD + '] 핵심 자산(index.html)을 캐시하지 못했습니다. 오프라인 열기가 제한될 수 있어요.');
+      /* 핵심 자산(앱 화면을 이루는 ./ 와 ./index.html)이 둘 다 실제로 저장됐는지 검증한다.
+       * 하나라도 없으면(네트워크 실패·404·부분 저장 등) 새 캐시를 지우고 설치를 실패 처리해
+       * 기존 활성 서비스워커와 기존 캐시가 그대로 남게 한다. */
+      let hasRoot = false;
+      let hasIndex = false;
+      try { hasRoot = !!(await cache.match('./', { ignoreSearch: true })); } catch (e) {}
+      try { hasIndex = !!(await cache.match('./index.html', { ignoreSearch: true })); } catch (e) {}
+      if (!hasRoot || !hasIndex) {
+        throw new Error('핵심 자산을 저장하지 못했습니다 (' + (!hasRoot ? './ 누락 ' : '') + (!hasIndex ? './index.html 누락' : '') + ')');
+      }
+    } catch (err) {
+      try { await caches.delete(APP_CACHE); } catch (e) {}
+      throw new Error('[sw ' + SW_BUILD + '] 설치 실패: ' + (err && err.message ? err.message : err));
     }
     /* skipWaiting()을 부르지 않는다 → 새 SW는 waiting 으로 대기하고, 사용자가 [새로고침]을 누를 때만 교체 */
   })());
