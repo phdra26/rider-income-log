@@ -522,6 +522,7 @@
   .incsub { font-size: 11.5px; font-weight: 500; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .incsub.neg { color: var(--red); }
   .incsub.long { font-size: 10.5px; }
+  .incexcl { margin-top: 1px; font-size: 10px; font-weight: 600; line-height: 1.3; color: var(--quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .deletebtn {
     width: 100%;
@@ -803,6 +804,7 @@
   .pp_badge { display: inline-block; margin-left: 4px; padding: 2px 7px; border-radius: 999px; background: var(--brand-grad); color: #fff; font-size: 10.5px; font-weight: 800; vertical-align: 2px; white-space: nowrap; }
   .pp_offbtn { flex: none; min-height: 36px; padding: 0 11px; border-radius: 10px; border: 1px solid #d9c08a; background: #fff; color: #8a5a00; font-size: 12px; font-weight: 800; white-space: nowrap; }
   .pp_period { margin: 0 0 8px; font-size: 11.5px; font-weight: 700; line-height: 1.45; color: #8a5a00; word-break: keep-all; }
+  .pp_weeknote { margin: -2px 0 8px; font-size: 11px; font-weight: 600; line-height: 1.4; color: var(--quiet); word-break: keep-all; }
   .pp_wk { display: grid; gap: 8px; }
   .pp_wk + .pp_wk { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e6c477; }
   .pp_wkhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
@@ -1728,11 +1730,13 @@
             <span class="inclabel">주간 총수입</span>
             <b class="incval" id="incWeek">0원</b>
             <span class="incsub" id="incWeekNet">순수익 0원</span>
+            <span class="incexcl" id="incWeekExcl" hidden>프로모션 제외</span>
           </div>
           <div class="incitem">
             <span class="inclabel">월간 총수입</span>
             <b class="incval" id="incMonth">0원</b>
             <span class="incsub" id="incMonthNet">순수익 0원</span>
+            <span class="incexcl" id="incMonthExcl" hidden>프로모션 제외</span>
           </div>
         </div>
       </section>
@@ -2042,6 +2046,7 @@
                 <button type="button" class="pp_offbtn" id="ppOffBtn">끄기</button>
               </div>
               <p class="pp_period" id="ppPeriod" hidden></p>
+              <p class="pp_weeknote" id="ppWeekNote">주 마지막 날 기준 달에 합산</p>
               <div id="ppCards"></div>
               <div class="pp_totalbox" id="ppTotalBox" hidden>
                 <div class="pp_totalline">
@@ -2606,10 +2611,14 @@
   var plusPromo = { on: false, weeks: {} };
   var ppEditKey = '';
   var ppEditAnchor = 'cur';
+  var ppCarry = null;          /* 저장 없이 이어 보여 주는 규칙: { key, rules, reqMet } (월·화요일 정산구간 전환 시 새 주에 규칙이 없을 때만) */
+  var ppPanelDirty = false;    /* 설정 패널에서 저장 전 입력 중인 값이 있는지 */
   var ppOpenedFromOff = false;
   var ppToastTimer = null;
   var pbPeriod = 'week', pbOffset = 0, wdPeriod = 'week', wdOffset = 0, vsPeriod = 'week', vsOffset = 0;
   var currentMode = 'platform';
+  var simpleUserEdited = false;   /* 총액만 입력 화면에서 사용자가 직접 고친 값이 있는지 */
+  var platformTouched = false;    /* 총액 화면에서 고친 뒤 플랫폼 입력 값을 다시 고쳤는지 */
   var currentMissionPlatform = '';
   var records = {};
   var goals = { daily: 0, monthly: 0, dailySales: 0, dailyCount: 0, monthlySales: 0, monthlyCount: 0 };
@@ -3068,6 +3077,9 @@
   function fillForm(rec) {
     var r = rec || emptyRecord();
     currentMode = r.mode === 'simple' ? 'simple' : 'platform';
+    /* 저장된 총액만 기록의 총액·건수는 사용자가 직접 넣은 값으로 본다 (플랫폼 값을 다시 고치기 전까지 전환해도 유지) */
+    simpleUserEdited = currentMode === 'simple' && ((r.total || 0) > 0 || (r.deliveries || 0) > 0);
+    platformTouched = false;
     currentAutoWithholding = rec ? !!r.autoWithholding : autoWithholdingDefault;
     currentAutoIndustrial = rec ? !!r.autoIndustrial : autoIndustrialDefault;
     currentAutoEmployment = rec ? !!r.autoEmployment : autoEmploymentDefault;
@@ -3244,12 +3256,21 @@
     s.classList.toggle('neg', t.net < 0);
   }
 
+  /* 오늘 기록 탭 '주간·월간 총수입' 칸 아래 '프로모션 제외' 표시: 플러스 프로모션이 켜져 있을 때만 */
+  function syncIncPromoExcl() {
+    var on = plusPromo.on === true;
+    var w = $('incWeekExcl'), m = $('incMonthExcl');
+    if (w) w.hidden = !on;
+    if (m) m.hidden = !on;
+  }
+
   function renderIncomeStrip() {
     var wkStart = startOfWeek(todayStr), wkEnd = addDays(wkStart, 6);
     var mm = monthStartEnd();
     setIncomeCell('incToday', 'incTodayNet', sumDates([todayStr]));
     setIncomeCell('incWeek', 'incWeekNet', sumDates(datesInRange(wkStart, wkEnd)));
     setIncomeCell('incMonth', 'incMonthNet', sumDates(datesInRange(mm.start, mm.end)));
+    syncIncPromoExcl();
   }
 
   function renderAll(rec) {
@@ -3425,6 +3446,8 @@
       }
       if (f.kind === 'int') formatCommaInput(el, f.max);
       else if (f.kind === 'dec') formatDecInput(el, f.max);
+      if (currentMode === 'simple' && (f === F.total || f === F.deliveries)) simpleUserEdited = true;
+      if (currentMode === 'platform' && (f === F.baemin || f === F.baeminCount || f === F.coupang || f === F.coupangCount || f === F.daehaeng || f === F.daehaengCount || f === F.other || f === F.otherCount || f === F.mission)) platformTouched = true;
       onRecordInput();
     });
     if (f.kind === 'int' || f.kind === 'dec') {
@@ -3458,6 +3481,8 @@
     var next = Math.max(0, Math.min(stepCap(f), cur + delta));
     if (next === cur) { updateStepButtons(); return; }
     setIntField(f, next);
+    if (currentMode === 'simple' && key === 'deliveries') simpleUserEdited = true;
+    if (currentMode === 'platform' && (key === 'baeminCount' || key === 'coupangCount' || key === 'daehaengCount' || key === 'otherCount')) platformTouched = true;
     onRecordInput();
     updateStepButtons();
   }
@@ -3483,15 +3508,30 @@
     });
   }
 
+  /* 플랫폼별 ↔ 총액만 입력 전환 세이브:
+     · 플랫폼별 → 총액만: 현재 플랫폼 합계(총액·총 건수)로 채운다.
+     · 플랫폼 금액·건수를 고친 뒤에는 예전 총액이 남지 않고 수정된 최신 합계가 반영된다.
+     · 총액 화면에서 사용자가 직접 고친 값은 플랫폼 값을 다시 고치기 전까지 유지한다. */
   function setMode(mode) {
     if (mode !== 'platform' && mode !== 'simple') return;
     if (mode === currentMode) return;
+    if (mode === 'platform') {
+      /* 총액만 → 플랫폼별: 플랫폼 입력값은 그대로 두고 숨긴 총액 칸의 값도 유지한다 */
+      currentMode = mode;
+      applyModeUI();
+      onRecordInput();
+      return;
+    }
     var prev = readForm();
     currentMode = mode;
     applyModeUI();
-    if (mode === 'simple' && F.total.el.value.trim() === '') {
-      var sum = platformRevenue(prev);
-      if (sum > 0) F.total.el.value = sum.toLocaleString('ko-KR');
+    if (simpleUserEdited && !platformTouched) {
+      /* 총액 화면에서 직접 고친 값이 있고 플랫폼 값을 다시 고치지 않았으면 그 값을 유지 */
+    } else {
+      setIntField(F.total, platformRevenue(prev));
+      setIntField(F.deliveries, platformCount(prev));
+      simpleUserEdited = false;
+      platformTouched = false;
     }
     onRecordInput();
   }
@@ -4348,6 +4388,8 @@
     if (!plusPromo || !plusPromo.weeks) return null;
     var own = plusPromo.weeks[key];
     if (own) return { rules: own.rules, reqMet: own.reqMet || {}, explicit: true };
+    /* 월·화요일에 정산구간을 바꿔 주간 키가 달라졌는데 그 주에 저장된 규칙이 없으면, 직전에 보던 규칙을 저장 없이 이어서 보여 준다 */
+    if (ppCarry && ppCarry.key === key) return { rules: ppCarry.rules, reqMet: ppCarry.reqMet || {}, explicit: false, carried: true };
     var best = null;
     for (var k in plusPromo.weeks) {
       if (!Object.prototype.hasOwnProperty.call(plusPromo.weeks, k)) continue;
@@ -4391,17 +4433,37 @@
     var a = baeminPayDate(week.end), b = coupangPayDate(week.end);
     return a > b ? a : b;
   }
+  /* 그 주 기록들에서 실제로 켜져 있는 공제 항목(원천징수·산재·고용)만 판별한다.
+     공제 '없음'(deductionEnabled === false)이거나 공제가 0원인 기록만 있는 주면 모두 false → 프로모션 공제도 0원. */
+  function ppDedFlagsForWeek(week) {
+    var flags = { wh: false, ind: false, emp: false };
+    var days = datesInRange(week.start, week.end);
+    for (var i = 0; i < days.length; i++) {
+      var ds = days[i], r = records[ds];
+      if (!r || r.deductionEnabled === false) continue;
+      if (withholdingOf(r, ds) > 0) flags.wh = true;
+      if (industrialOf(r, ds) > 0) flags.ind = true;
+      if (employmentOf(r) > 0) flags.emp = true;
+    }
+    return flags;
+  }
   /* 프로모션 수당의 법정 공제(2027년: 원천징수 2.2%·산재 0.93%·고용 0.80% / 2026년 이하: 3.3%·0.88%·0.80%).
-     원천징수는 지급일(정산 예정일) 연도, 산재·고용은 운행일(그 주 마지막 날) 연도 기준. */
-  function ppDedOf(gross, week, target) {
+     원천징수는 지급일(정산 예정일) 연도, 산재·고용은 운행일(그 주 마지막 날) 연도 기준.
+     그 주 기록에서 실제로 켜진 공제 항목에만 적용한다(꺼진 항목은 0원). 수입 리포트와 정산 예정일이 같은 flags·함수를 쓴다. */
+  function ppDedOf(gross, week, target, flags) {
     if (!(gross > 0)) return 0;
-    var pay = ppPayDate(week, target);
-    return calcWithholdingAt(gross, taxYearAt(pay)) + calcAutoIndustrial(gross, week.end) + calcAutoEmployment(gross);
+    if (!flags) flags = ppDedFlagsForWeek(week);
+    var pay = ppPayDate(week, target), ded = 0;
+    if (flags.wh) ded += calcWithholdingAt(gross, taxYearAt(pay));
+    if (flags.ind) ded += calcAutoIndustrial(gross, week.end);
+    if (flags.emp) ded += calcAutoEmployment(gross);
+    return ded;
   }
   function ppEvalWeek(week, filterPf) {
     var eff = ppEffectiveWeek(week.key);
     if (!eff) return null;
     var counts = ppWeekCounts(week);
+    var dedFlags = null;
     var ev = { key: week.key, start: week.start, end: week.end, counts: counts, items: [], gross: 0, ded: 0, unqualified: 0, active: 0, skippedOther: 0 };
     PP_TARGETS.forEach(function (t) {
       var rule = eff.rules[t];
@@ -4412,19 +4474,20 @@
       var note = (rule.reqNote || '').trim();
       var reqOk = !note || eff.reqMet[t] === true;
       var configured = calc.hasFixed || calc.hasTier;
-      var ded = (configured && reqOk) ? ppDedOf(calc.gross, week, t) : 0;
+      var ded = (configured && reqOk) ? ppDedOf(calc.gross, week, t, dedFlags || (dedFlags = ppDedFlagsForWeek(week))) : 0;
       if (configured && reqOk) { ev.gross += calc.gross; ev.ded += ded; }
       else if (configured) { ev.unqualified += calc.gross; }
       ev.items.push({ target: t, rule: rule, calc: calc, configured: configured, note: note, reqOk: reqOk, ded: ded });
     });
     return ev;
   }
-  /* 기간(주 또는 달)에 걸친 주들을 모아 계산. 달이면 그 달에 하루라도 걸친 주를 모두 합산한다. */
+  /* 기간(주 또는 달)에 걸친 주들을 모아 계산. 달이면 그 주의 마지막 날(월~일=일요일, 수~화=화요일)이 그 달에 속하는 주만
+     그 달에 합산한다(달이 걸친 주를 두 달에 모두 합산해 프로모션이 이중으로 잡히지 않도록). */
   function ppWeeksInRange(start, end) {
     var out = [], seen = {}, cur = start;
     while (cur <= end) {
       var w = ppWeekRange(cur);
-      if (!seen[w.key]) { seen[w.key] = 1; out.push(w); }
+      if (!seen[w.key] && w.end >= start && w.end <= end) { seen[w.key] = 1; out.push(w); }
       cur = addDays(w.end, 1);
     }
     return out;
@@ -4445,7 +4508,9 @@
     var keys = Object.keys(plusPromo.weeks || {});
     if (!keys.length) return [];
     keys.sort();
-    var earliest = keys[0], cur = ppWeekRange(todayStr), out = [], guard = 0;
+    var earliest = keys[0];
+    if (ppCarry && ppCarry.key && ppCarry.key < earliest) earliest = ppCarry.key;
+    var cur = ppWeekRange(todayStr), out = [], guard = 0;
     while (cur.start >= earliest && guard < 80) {
       var ev = ppEvalWeek(cur, 'all');
       if (ev) {
@@ -4559,6 +4624,16 @@
       else if (active > 0) msg = '이 기간에 적용된 플러스 지사용 프로모션 규칙이 없어요.';
       else msg = '아직 켜진 프로모션 규칙이 없어요. 아래 [규칙 수정]에서 규칙을 넣어 보세요.';
       $('ppCards').innerHTML = '<p class="pp_empty">' + msg + '</p>';
+      /* 월간 보기: 이 달에 합산되는 주가 없어도(주 마지막 날 기준) 이 달의 프로모션 합계 0원을 분명히 보여 준다 */
+      if (period === 'month' && Object.keys(plusPromo.weeks || {}).length > 0) {
+        $('ppTotalBox').hidden = false;
+        $('ppTotalLab').textContent = pname + ' 예상 프로모션';
+        var tv0 = $('ppTotalVal');
+        tv0.textContent = '0원';
+        tv0.classList.add('zero');
+        $('ppTotalSub').hidden = true;
+        $('ppTotalSub').textContent = '';
+      }
     }
     ppSyncExpanded();
   }
@@ -4588,6 +4663,7 @@
       sum.textContent = '';
     }
     ppSyncExpanded();
+    syncIncPromoExcl();
   }
   function ppSyncExpanded() {
     var panel = $('ppPanel'), shared = $('ppShared');
@@ -4657,15 +4733,41 @@
     var when = $('ppPanelWhen');
     when.hidden = false;
     when.textContent = ppPanelWhenText(isPrev, wk);
-    if (keyChanged) {
-      var eff = ppEffectiveWeek(ppEditKey);
-      var rules = eff ? eff.rules : ppEmptyRules();
+    if (!keyChanged) return;
+    /* 설정 패널에서 저장 전 입력 중인 값이 있으면 정산구간을 바꿔도 지우지 않는다 (입력값 보존) */
+    if (ppPanelDirty) return;
+    /* 바꾼 뒤의 주에 저장된 규칙이 있으면 그것을, 없으면 직전에 보던 규칙(이월/폼 값)을 이어서 보여 준다. 저장된 지난주 규칙은 건드리지 않는다. */
+    var eff = ppEffectiveWeek(ppEditKey);
+    if (eff) {
+      var rules = ppCopyRules(eff.rules);
       PP_TARGETS.forEach(function (t) { ppPanelFillTarget(t, rules[t]); });
     }
   }
   function setSummaryWeekMode(mode) {
-    summaryWeekMode = mode === 'coupang' ? 'coupang' : 'mon';
+    var nextMode = mode === 'coupang' ? 'coupang' : 'mon';
+    if (nextMode === summaryWeekMode) return;
+    var panelOpen = !!($('ppPanel') && !$('ppPanel').hidden);
+    /* 바꾸기 전에 보던 주: 설정 패널이 열려 있으면 그 편집 주, 아니면 수입 리포트가 보는 주 */
+    var anchor = panelOpen ? ppEditAnchor : (period === 'week' ? (summaryWeekOffset === -1 ? 'prev' : 'cur') : 'cur');
+    var anchorDate = anchor === 'prev' ? addDays(todayStr, -7) : todayStr;
+    var oldWk = ppWeekRange(anchorDate);
+    var oldRules = null;
+    if (panelOpen) {
+      /* 입력 중인 폼 값(저장 전 수정 포함)을 그대로 이어 보여 준다 */
+      oldRules = ppReadPanel();
+    } else {
+      var oldEff = ppEffectiveWeek(oldWk.key);
+      if (oldEff) oldRules = ppCopyRules(oldEff.rules);
+    }
+    summaryWeekMode = nextMode;
     storeSet(KEY_SUM_WEEK, summaryWeekMode);
+    var newWk = ppWeekRange(anchorDate);
+    ppCarry = null;
+    /* 주간 키가 실제로 달라졌고(월·화요일) 바꾼 뒤의 주에 저장된 규칙이 없으면 직전에 보던 규칙을 저장 없이 이어서 보여 준다.
+       이미 저장된 주(지난주 등)의 규칙은 그대로 둔다. */
+    if (newWk.key !== oldWk.key && oldRules && !(plusPromo.weeks && plusPromo.weeks[newWk.key])) {
+      ppCarry = { key: newWk.key, rules: ppCopyRules(oldRules), reqMet: {} };
+    }
     renderSummary();
     ppRefreshPanelPeriod();
   }
@@ -4699,6 +4801,7 @@
     when.hidden = false;
     when.textContent = ppPanelWhenText(isPrev, wk);
     PP_TARGETS.forEach(function (t) { ppPanelFillTarget(t, rules[t]); });
+    ppPanelDirty = false;
     $('ppSaved').hidden = true;
     $('ppSaved').textContent = '';
     $('ppPanelOff').hidden = !plusPromo.on;
@@ -4711,6 +4814,7 @@
   }
   function ppClosePanel() {
     $('ppPanel').hidden = true;
+    ppPanelDirty = false;
     /* 켜기만 하고 저장하지 않은 채 닫았다면 다시 꺼둔다 (쓰지 않는 라이더 화면·계산 보호) */
     if (ppOpenedFromOff && plusPromo.on) {
       var off = { on: false, weeks: ppCopyWeeks(plusPromo.weeks || {}) };
@@ -4762,6 +4866,8 @@
     }
     plusPromo = next;
     ppOpenedFromOff = false;
+    ppPanelDirty = false;
+    if (ppCarry && ppCarry.key === key) ppCarry = null;
     ppClosePanel();
     renderSummary();
     renderPayout();
@@ -4779,6 +4885,7 @@
     var next = { on: true, weeks: map };
     if (!storeSet(KEY_PLUS_PROMO, JSON.stringify(next))) return;
     plusPromo = next;
+    if (ppCarry && ppCarry.key === weekKey) ppCarry = null;
     renderSummary();
     renderPayout();
   }
@@ -4803,6 +4910,7 @@
   }
   function ppPanelToggleTarget(t) {
     if (PP_TARGETS.indexOf(t) < 0) return;
+    ppPanelDirty = true;
     var btn = $('ppOn_' + t);
     var on = btn.getAttribute('aria-pressed') !== 'true';
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -5925,19 +6033,36 @@
         var todayRate = todayCb.amount / todayCb.count;
         var diffRate = Math.round(todayRate - avgRate);
         var diffDay = Math.round(todayRev - avgRev);
-        var up = diffRate >= 0;
+        var subBase = '오늘 콜당 ' + withWon(todayRate) + ' vs ' + pd + base.length + '일 평균 ' + withWon(avgRate) + '(기타·미션 제외) · ';
+        var daySub = diffDay === 0 ? '오늘 일 매출도 평균과 같아요' : ('오늘 일 매출도 평균보다 ' + (diffDay > 0 ? '+' : '−') + withWon(Math.abs(diffDay)));
+        /* 차이가 0원이면 '+0원 높아요' 대신 '평균과 같아요'로 표시 */
+        if (diffRate === 0) {
+          return {
+            icon: '📊', tone: 'blue',
+            main: '콜당 단가가 평균과 같아요',
+            sub: subBase + daySub
+          };
+        }
+        var up = diffRate > 0;
         return {
           icon: up ? '📈' : '🎯',
           tone: up ? 'gold' : 'blue',
           main: '평균보다 콜당 단가가 ' + (up ? '+' + withWon(diffRate) + ' 높아요' : withWon(-diffRate) + ' 낮아요'),
-          sub: '오늘 콜당 ' + withWon(todayRate) + ' vs ' + pd + base.length + '일 평균 ' + withWon(avgRate) + '(기타·미션 제외) · 오늘 일 매출도 평균보다 ' + (diffDay >= 0 ? '+' : '−') + withWon(Math.abs(diffDay))
+          sub: subBase + daySub
         };
       }
       var dDay = Math.round(todayRev - avgRev);
+      if (dDay === 0) {
+        return {
+          icon: '📊', tone: 'blue',
+          main: '오늘 일 매출은 평균과 같아요',
+          sub: '오늘 ' + withWon(todayRev) + ' vs ' + pd + base.length + '일 평균 ' + withWon(avgRev)
+        };
+      }
       return {
-        icon: dDay >= 0 ? '📈' : '🎯',
-        tone: dDay >= 0 ? 'gold' : 'blue',
-        main: '오늘 일 매출은 평균보다 ' + (dDay >= 0 ? '+' + withWon(dDay) + ' 높아요' : withWon(-dDay) + ' 낮아요'),
+        icon: dDay > 0 ? '📈' : '🎯',
+        tone: dDay > 0 ? 'gold' : 'blue',
+        main: '오늘 일 매출은 평균보다 ' + (dDay > 0 ? '+' + withWon(dDay) + ' 높아요' : withWon(-dDay) + ' 낮아요'),
         sub: '오늘 ' + withWon(todayRev) + ' vs ' + pd + base.length + '일 평균 ' + withWon(avgRev)
       };
     }
@@ -6600,6 +6725,7 @@
   });
   $('ppTgts').addEventListener('input', function (e) {
     var el = e.target;
+    ppPanelDirty = true;
     if (el && el.classList && el.classList.contains('pp_num')) formatCommaInput(el, 7);
   });
   var mfInsBtns = document.querySelectorAll('#mfInsMode .sumchip');
