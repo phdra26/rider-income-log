@@ -37,7 +37,7 @@
    - 카카오톡 안내 배너: `phdra_log_kakao_alert_hide` (안내 배너 오늘 숨기기 날짜)
    - 축하 카드 확인 기록: `phdra_log_honor_ack`
    - 매달 나가는 돈: `phdra_log_monthly_fixed` (`{ "YYYY-MM": { insMode: "month"|"year", insInput, insurance, lease, telecom } }`, 금액은 원·`insurance`는 한 달 기준 보험료(`year`면 `Math.round(insInput/12)`)), `phdra_log_monthly_fixed_ack` (첫 입력 `지난달에도 적용할까요?` 질문에 답한 표시). 예전 형식(`insuranceYear`)만 있는 값은 연 입력으로 읽어 호환합니다.
-   - 플러스 프로모션: `phdra_log_plus_promo` (`{ on: true, weeks: { "YYYY-MM-DD": { rules: { baemin|coupang|both: { on, fixed, tierN, tierAmt, reqNote } }, reqMet: { baemin|coupang|both: true } } } }`, 구간은 `tierN`번째 건부터 포함 단일 기준, 주 키는 주간 기준과 무관하게 그 주 시작일이 속한 주의 월요일 날짜. 이월된 주의 `요건 달성`은 모두 미체크로 시작합니다. 예전 `tierMode: "after"` 저장값·백업은 읽을 때 `tierN + 1`로 자동 변환합니다).
+   - 플러스 프로모션: `phdra_log_plus_promo` (`{ on: true, weeks: { "YYYY-MM-DD": { rules: { baemin|coupang|both: { on, fixed, tierN, tierAmt, reqNote } }, reqMet: { baemin|coupang|both: true } } }, carry?: { key, wmode, rules, reqMet } }`, 구간은 `tierN`번째 건부터 포함 단일 기준, 주 키는 주간 기준과 무관하게 그 주 시작일이 속한 주의 월요일 날짜. 이월된 주의 `요건 달성`은 모두 미체크로 시작합니다. 예전 `tierMode: "after"` 저장값·백업은 읽을 때 `tierN + 1`로 자동 변환합니다. `carry`는 월·화요일에 정산구간을 바꿔 주간 키가 달라졌고 새 주에 저장된 규칙이 없을 때 직전에 보던 저장 규칙을 저장 없이 이어 보여 주는 별도 항목으로, `weeks`에 섞지 않고 저장 당시 정산구간(`wmode`: `mon`|`coupang`)과 지금 정산구간이 같을 때만 적용합니다. 그 주에 규칙을 저장하거나 요건 달성을 누르면 `weeks` 값을 쓰고 `carry`를 지웁니다. `carry`가 없는 예전 저장값도 그대로 읽습니다).
    - 누적 요약 필터: `phdra_log_summary_week_mode`, `phdra_log_summary_platform`, `phdra_log_summary_week_offset`
 2. **외부 웹폰트** — [Pretendard](https://github.com/orioncactus/pretendard)(jsDelivr)와 JetBrains Mono(Google Fonts)를 `<link>`로 불러오고, 차단·오프라인이면 `system-ui` 등 시스템 폰트로 자연스럽게 폴백합니다.
 3. **PWA / 홈 화면 추가 메타** — `manifest.json`, `apple-touch-icon`, `theme-color`, `description`·`og:title`·`og:description` 추가. 브라우저 메뉴의 "홈 화면에 추가"로 앱처럼 열 수 있습니다(HTTPS 필요).
@@ -95,7 +95,7 @@
 ```
 
 - `settings.monthlyFixed`는 매달 나가는 돈(`phdra_log_monthly_fixed`) 전체입니다. 이 항목이 없는 예전 백업도 오류 없이 복원되며(병합은 기존 값을 그대로 둠, 덮어쓰기는 기록·설정을 백업 내용으로만 교체), `monthlyFixed`가 있는 새 백업은 덮어쓰기·병합 모두에서 달별 금액과 유상운송보험 내는 방식(`insMode`)·입력 금액(`insInput`)까지 그대로 되돌립니다.
-- `settings.plusPromo`는 플러스 프로모션(`phdra_log_plus_promo`)의 켜짐 여부·주별 규칙·요건 달성입니다. 이 항목이 없는 예전 백업도 오류 없이 복원되며(병합은 기존 프로모션 설정을 그대로 둠, 덮어쓰기는 백업 내용으로만 교체), 병합 시에는 주별로 기존 주를 두고 백업의 주만 바꿉니다.
+- `settings.plusPromo`는 플러스 프로모션(`phdra_log_plus_promo`)의 켜짐 여부·주별 규칙·요건 달성·이어 보기 규칙(`carry`)입니다. 이 항목이 없는 예전 백업과 `carry`가 없는 예전 백업도 오류 없이 복원되며(병합은 기존 프로모션 설정을 그대로 둠, 덮어쓰기는 백업 내용으로만 교체), 병합 시에는 주별로 기존 주를 두고 백업의 주만 바꿉니다. 병합에서 백업에 `carry`가 있으면 그것을 쓰고, 없으면 기존 `carry`를 둡니다.
 
 - 복원 시 `schema`가 `phdra-rider-income-log-v1`인지, `entries`의 날짜가 실제 `YYYY-MM-DD`인지 검증합니다. 손상된 JSON·다른 형식·빈 데이터는 카드 안에 친절한 오류 메시지로 안내합니다.
 - **기존 데이터와 병합**: 같은 날짜 기록과 백업에 들어 있는 설정만 바꾸고, 백업에 없는 기존 날짜는 그대로 둡니다.

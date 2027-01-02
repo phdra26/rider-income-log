@@ -2619,7 +2619,7 @@
   var plusPromo = { on: false, weeks: {} };
   var ppEditKey = '';
   var ppEditAnchor = 'cur';
-  var ppCarry = null;          /* 저장 없이 이어 보여 주는 규칙: { key, rules, reqMet } (월·화요일 정산구간 전환 시 새 주에 규칙이 없을 때만) */
+  var ppCarry = null;          /* 저장 없이 이어 보여 주는 규칙: { key, wmode, rules, reqMet } (월·화요일 정산구간 전환 시 새 주에 규칙이 없을 때만) — phdra_log_plus_promo의 carry 항목에 저장되어 새로고침 뒤에도 되살린다 */
   var ppPanelDirty = false;    /* 설정 패널에서 저장 전 입력 중인 값이 있는지 */
   var ppOpenedFromOff = false;
   var ppToastTimer = null;
@@ -2972,6 +2972,8 @@
     monthlyFixedAck = storeGet(KEY_MONTHLY_FIXED_ACK) === '1';
     mfixPromoHidden = storeGet(KEY_MFIX_PROMO_HIDE) === '1';
     plusPromo = ppParse(storeGet(KEY_PLUS_PROMO));
+    /* 새로고침 전에 이어 보던 규칙(carry)도 되살린다 (같은 정산구간일 때만 적용) */
+    ppCarry = ppNormCarry(plusPromo.carry);
   }
 
   /* ---------- form fields ---------- */
@@ -3041,7 +3043,13 @@
       memo: String(F.memo.el.value || '').trim().slice(0, 80),
       tags: currentTags.slice()
     };
-    if (rec.mode === 'platform') rec.deliveries = platformCount(rec);
+    if (rec.mode === 'platform') {
+      var platCnt = platformCount(rec), platRev = platformRevenue(rec);
+      /* 플랫폼 금액 합계·건수 합계가 모두 0이고 총액·건수 칸에 값이 있으면(총액만으로 기록해 둔 값) 총액만 입력 기록을 그대로 유지한다.
+         총액만 기록 → 플랫폼별 화면을 들렀다가 날짜 이동·새로고침해도 총액·건수가 0으로 덮여 저장된 기록이 지워지지 않게 한다. */
+      if (platCnt === 0 && platRev === 0 && (rec.total > 0 || rec.deliveries > 0)) rec.mode = 'simple';
+      else rec.deliveries = platCnt;
+    }
     var gross = revenueOf(rec);
     if (rec.autoWithholding) rec.withholding = calcAutoWithholding(gross, selectedDate, rec);
     if (rec.autoIndustrial) rec.industrial = calcAutoIndustrial(gross, selectedDate);
@@ -3533,8 +3541,13 @@
     var prev = readForm();
     currentMode = mode;
     applyModeUI();
-    if (simpleUserEdited && !platformTouched) {
-      /* 총액 화면에서 직접 고친 값이 있고 플랫폼 값을 다시 고치지 않았으면 그 값을 유지 */
+    /* 플랫폼 금액 합계와 건수 합계가 모두 0인데 총액·건수 칸에 값이 있으면 그 값을 그대로 유지한다
+       (플랫폼 값이 없으니 0으로 덮지 않고, 저장된 기록도 지워지지 않게) */
+    var keepSimpleVal = platformRevenue(prev) === 0 && platformCount(prev) === 0 &&
+      (fieldIntValue(F.total) > 0 || fieldIntValue(F.deliveries) > 0);
+    if (keepSimpleVal) simpleUserEdited = true;
+    if ((simpleUserEdited && !platformTouched) || keepSimpleVal) {
+      /* 총액 화면에서 직접 고친 값이 있거나 유지할 총액·건수 값이 있으면 그 값을 유지 */
     } else {
       setIntField(F.total, platformRevenue(prev));
       setIntField(F.deliveries, platformCount(prev));
@@ -4317,8 +4330,10 @@
   /* ---------- ⚡ 플러스 프로모션 (주간 프로모션: 매 콜 추가 / 기준 건수부터 추가) ----------
      - 기본 OFF: plusPromo.on === false 이면 어떤 계산·화면에도 관여하지 않는다.
      - 주간 키(weekKey = 그 주의 시작 날짜)별 저장 + 이전 주 규칙 자동 이월. 누적 요약의 주간 기준(월~일 / 수~화)을 따른다.
-     - 저장 형식: phdra_log_plus_promo = { on: true, weeks: { "YYYY-MM-DD": { rules: { baemin|coupang|both: {...} }, reqMet: { baemin|coupang|both: true } } } }
+     - 저장 형식: phdra_log_plus_promo = { on: true, weeks: { "YYYY-MM-DD": { rules: { baemin|coupang|both: {...} }, reqMet: { baemin|coupang|both: true } } }, carry?: { key, wmode, rules, reqMet } }
        규칙: { on, fixed(매 콜 추가: 모든 콜에 콜당 금액), tierN(기준 건수부터 추가: 이 건수부터 적용), tierAmt(콜당 금액), reqNote(지급 요건 메모) }
+     - carry는 월·화요일에 정산구간(월~일/수~화)을 바꿔 주간 키가 달라졌고 새 주에 저장된 규칙이 없을 때 직전에 보던 저장 규칙을 저장 없이 이어 보여 주는 별도 항목이다(weeks에 섞지 않음).
+       wmode(정산구간)가 지금 정산구간과 같을 때만 적용하고, 그 주에 규칙을 저장하거나 요건 달성을 누르면 weeks 값을 쓰고 carry를 지운다. carry가 없는 예전 저장값·백업도 그대로 읽는다.
      - 구간 기준은 N번째 건부터 포함 하나로 통일했다(적용건수 = 주간건수 - (N - 1)). 예전 초과 기준 저장값은 읽을 때 N+1건부터로 바꿔 이어받는다.
      - 지급 요건 메모가 있는 규칙은 그 주의 [요건 달성]을 체크해야만 예상 금액이 총수입·공제·정산에 합산된다. */
   var PP_TARGETS = ['baemin', 'coupang', 'both'];
@@ -4360,8 +4375,16 @@
     if (!raw.rules || typeof raw.rules !== 'object' || Array.isArray(raw.rules)) return null;
     return { rules: ppCopyRules(raw.rules), reqMet: ppCopyReqMet(raw.reqMet) };
   }
+  /* 저장 없이 이어 보여 주는 규칙(carry) 한 항목: 주간 키·정산구간(월~일=mon / 수~화=coupang)·규칙·요건 달성 */
+  function ppNormCarry(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var k = raw.key;
+    if (typeof k !== 'string' || !DATE_RE.test(k) || ymdOf(parseYmd(k)) !== k) return null;
+    if (!raw.rules || typeof raw.rules !== 'object' || Array.isArray(raw.rules)) return null;
+    return { key: k, wmode: raw.wmode === 'coupang' ? 'coupang' : 'mon', rules: ppCopyRules(raw.rules), reqMet: ppCopyReqMet(raw.reqMet) };
+  }
   function ppParse(raw) {
-    var out = { on: false, weeks: {} }, obj = raw;
+    var out = { on: false, weeks: {}, carry: null }, obj = raw;
     if (typeof raw === 'string') { try { obj = JSON.parse(raw); } catch (e) { return out; } }
     if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
     out.on = obj.on === true || obj.on === 1 || obj.on === 'true';
@@ -4374,6 +4397,15 @@
         if (e) out.weeks[ks[i]] = e;
       }
     }
+    /* 별도 항목 carry(주간 키·정산구간·규칙·요건 달성). carry가 없는 예전 저장값·백업도 그대로 읽는다 */
+    out.carry = ppNormCarry(obj.carry);
+    return out;
+  }
+  /* phdra_log_plus_promo에 저장할 형태: { on, weeks, carry? } (weeks는 그대로, carry는 별도 항목) */
+  function ppStoredState(on, weeks, carry) {
+    var out = { on: on === true, weeks: weeks };
+    var c = ppNormCarry(carry);
+    if (c) out.carry = c;
     return out;
   }
   /* 주간 기준(월~일 / 수~화)에 따른 그 날짜가 속한 주의 키·범위 */
@@ -4396,8 +4428,9 @@
     if (!plusPromo || !plusPromo.weeks) return null;
     var own = plusPromo.weeks[key];
     if (own) return { rules: own.rules, reqMet: own.reqMet || {}, explicit: true };
-    /* 월·화요일에 정산구간을 바꿔 주간 키가 달라졌는데 그 주에 저장된 규칙이 없으면, 직전에 보던 규칙을 저장 없이 이어서 보여 준다 */
-    if (ppCarry && ppCarry.key === key) return { rules: ppCarry.rules, reqMet: ppCarry.reqMet || {}, explicit: false, carried: true };
+    /* 월·화요일에 정산구간을 바꿔 주간 키가 달라졌는데 그 주에 저장된 규칙이 없으면, 직전에 보던 규칙을 저장 없이 이어서 보여 준다.
+       carry는 저장 당시와 같은 정산구간(wmode)일 때만 적용한다 */
+    if (ppCarry && ppCarry.key === key && ppCarry.wmode === summaryWeekMode) return { rules: ppCarry.rules, reqMet: ppCarry.reqMet || {}, explicit: false, carried: true };
     var best = null;
     for (var k in plusPromo.weeks) {
       if (!Object.prototype.hasOwnProperty.call(plusPromo.weeks, k)) continue;
@@ -4517,7 +4550,7 @@
     if (!keys.length) return [];
     keys.sort();
     var earliest = keys[0];
-    if (ppCarry && ppCarry.key && ppCarry.key < earliest) earliest = ppCarry.key;
+    if (ppCarry && ppCarry.key && ppCarry.wmode === summaryWeekMode && ppCarry.key < earliest) earliest = ppCarry.key;
     var cur = ppWeekRange(todayStr), out = [], guard = 0;
     while (cur.start >= earliest && guard < 80) {
       var ev = ppEvalWeek(cur, 'all');
@@ -4759,22 +4792,23 @@
     var anchor = panelOpen ? ppEditAnchor : (period === 'week' ? (summaryWeekOffset === -1 ? 'prev' : 'cur') : 'cur');
     var anchorDate = anchor === 'prev' ? addDays(todayStr, -7) : todayStr;
     var oldWk = ppWeekRange(anchorDate);
-    var oldRules = null;
-    if (panelOpen) {
-      /* 입력 중인 폼 값(저장 전 수정 포함)을 그대로 이어 보여 준다 */
-      oldRules = ppReadPanel();
-    } else {
-      var oldEff = ppEffectiveWeek(oldWk.key);
-      if (oldEff) oldRules = ppCopyRules(oldEff.rules);
-    }
+    /* 이어 보여 줄 규칙은 저장된 규칙(이월 포함)으로만 만든다. 설정 패널에 입력 중인 저장 전 값(ppReadPanel)은 계산에 넣지 않는다. */
+    var oldEff = ppEffectiveWeek(oldWk.key);
+    var oldRules = oldEff ? ppCopyRules(oldEff.rules) : null;
     summaryWeekMode = nextMode;
     storeSet(KEY_SUM_WEEK, summaryWeekMode);
     var newWk = ppWeekRange(anchorDate);
     ppCarry = null;
     /* 주간 키가 실제로 달라졌고(월·화요일) 바꾼 뒤의 주에 저장된 규칙이 없으면 직전에 보던 규칙을 저장 없이 이어서 보여 준다.
-       이미 저장된 주(지난주 등)의 규칙은 그대로 둔다. */
+       이미 저장된 주(지난주 등)의 규칙은 그대로 둔다. 저장된 규칙이 없으면 carry를 만들지 않는다. */
     if (newWk.key !== oldWk.key && oldRules && !(plusPromo.weeks && plusPromo.weeks[newWk.key])) {
-      ppCarry = { key: newWk.key, rules: ppCopyRules(oldRules), reqMet: {} };
+      ppCarry = { key: newWk.key, wmode: nextMode, rules: ppCopyRules(oldRules), reqMet: {} };
+    }
+    /* carry도 phdra_log_plus_promo 안의 별도 항목으로 저장해 새로고침 뒤에도 이어 보게 한다 */
+    var ppWeeksNow = ppCopyWeeks(plusPromo.weeks || {});
+    if (plusPromo.on || Object.keys(ppWeeksNow).length || ppCarry) {
+      var ppNextState = ppStoredState(plusPromo.on, ppWeeksNow, ppCarry);
+      if (storeSet(KEY_PLUS_PROMO, JSON.stringify(ppNextState))) plusPromo = ppNextState;
     }
     renderSummary();
     ppRefreshPanelPeriod();
@@ -4825,7 +4859,7 @@
     ppPanelDirty = false;
     /* 켜기만 하고 저장하지 않은 채 닫았다면 다시 꺼둔다 (쓰지 않는 라이더 화면·계산 보호) */
     if (ppOpenedFromOff && plusPromo.on) {
-      var off = { on: false, weeks: ppCopyWeeks(plusPromo.weeks || {}) };
+      var off = ppStoredState(false, ppCopyWeeks(plusPromo.weeks || {}), ppCarry);
       if (storeSet(KEY_PLUS_PROMO, JSON.stringify(off))) { plusPromo = off; renderSummary(); renderPayout(); }
     }
     ppOpenedFromOff = false;
@@ -4866,7 +4900,9 @@
       if (oldNote !== rules[t].reqNote) delete reqMet[t];
     });
     map[key] = { rules: rules, reqMet: reqMet };
-    var next = { on: true, weeks: map };
+    /* 그 주에 규칙을 직접 저장했으면 weeks 값을 쓰고 그 주의 carry는 지운다 */
+    var keepCarry = (ppCarry && ppCarry.key === key) ? null : ppCarry;
+    var next = ppStoredState(true, map, keepCarry);
     if (!storeSet(KEY_PLUS_PROMO, JSON.stringify(next))) {
       $('ppSaved').hidden = false;
       $('ppSaved').textContent = '저장하지 못했어요. 저장 공간을 확인해 주세요.';
@@ -4890,7 +4926,9 @@
     if (entry.reqMet[target] === true) delete entry.reqMet[target];
     else entry.reqMet[target] = true;
     map[weekKey] = entry;
-    var next = { on: true, weeks: map };
+    /* 요건 달성을 누른 주는 weeks 값을 쓰고 그 주의 carry는 지운다 */
+    var keepCarryReq = (ppCarry && ppCarry.key === weekKey) ? null : ppCarry;
+    var next = ppStoredState(true, map, keepCarryReq);
     if (!storeSet(KEY_PLUS_PROMO, JSON.stringify(next))) return;
     plusPromo = next;
     if (ppCarry && ppCarry.key === weekKey) ppCarry = null;
@@ -4898,7 +4936,7 @@
     renderPayout();
   }
   function ppEnable(where) {
-    var next = { on: true, weeks: ppCopyWeeks(plusPromo.weeks || {}) };
+    var next = ppStoredState(true, ppCopyWeeks(plusPromo.weeks || {}), ppCarry);
     if (!storeSet(KEY_PLUS_PROMO, JSON.stringify(next))) return;
     plusPromo = next;
     renderSummary();
@@ -4908,7 +4946,7 @@
   }
   function ppDisable() {
     ppOpenedFromOff = false;
-    var next = { on: false, weeks: ppCopyWeeks(plusPromo.weeks || {}) };
+    var next = ppStoredState(false, ppCopyWeeks(plusPromo.weeks || {}), ppCarry);
     if (!storeSet(KEY_PLUS_PROMO, JSON.stringify(next))) return;
     plusPromo = next;
     ppClosePanel();
@@ -4927,13 +4965,17 @@
   }
   function ppBackupData() {
     var keys = Object.keys(plusPromo.weeks || {});
-    if (!plusPromo.on && !keys.length) return null;
-    return { on: plusPromo.on === true, weeks: ppCopyWeeks(plusPromo.weeks || {}) };
+    var carry = ppNormCarry(ppCarry);
+    if (!plusPromo.on && !keys.length && !carry) return null;
+    var out = { on: plusPromo.on === true, weeks: ppCopyWeeks(plusPromo.weeks || {}) };
+    if (carry) out.carry = carry;
+    return out;
   }
   function ppParseBackup(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
     var p = ppParse(raw);
-    if (!p.on && !Object.keys(p.weeks).length) return null;
+    /* carry가 없는 예전 백업도 그대로 통과한다 */
+    if (!p.on && !Object.keys(p.weeks).length && !p.carry) return null;
     return p;
   }
   function renderSummary() {
@@ -6306,7 +6348,7 @@
       else if (settings[d.prop] === true) n++;
     }
     if (settings.monthlyFixed && typeof settings.monthlyFixed === 'object' && !Array.isArray(settings.monthlyFixed) && Object.keys(settings.monthlyFixed).length) n++;
-    if (settings.plusPromo && (settings.plusPromo.on === true || Object.keys(settings.plusPromo.weeks || {}).length)) n++;
+    if (settings.plusPromo && (settings.plusPromo.on === true || Object.keys(settings.plusPromo.weeks || {}).length || settings.plusPromo.carry)) n++;
     return n;
   }
 
@@ -6546,14 +6588,17 @@
       if (!failed && job.settings.plusPromo) {
         var bp = job.settings.plusPromo;
         var outP = { on: bp.on === true, weeks: {} };
-        if (mode !== 'overwrite') {
-          var curP = ppParse(storeGet(KEY_PLUS_PROMO));
+        var curP = (mode !== 'overwrite') ? ppParse(storeGet(KEY_PLUS_PROMO)) : null;
+        if (curP) {
           var cwk = Object.keys(curP.weeks);
           for (var pc = 0; pc < cwk.length; pc++) outP.weeks[cwk[pc]] = { rules: ppCopyRules(curP.weeks[cwk[pc]].rules), reqMet: ppCopyReqMet(curP.weeks[cwk[pc]].reqMet) };
           outP.on = outP.on || curP.on;
         }
         var bwk = Object.keys(bp.weeks);
         for (var pb = 0; pb < bwk.length; pb++) outP.weeks[bwk[pb]] = { rules: ppCopyRules(bp.weeks[bwk[pb]].rules), reqMet: ppCopyReqMet(bp.weeks[bwk[pb]].reqMet) };
+        /* 이어 보던 규칙(carry): 덮어쓰기는 백업 것만, 병합은 백업에 있으면 그것을, 없으면(예전 백업) 기존 carry를 둔다 */
+        var outCarry = ppNormCarry(bp.carry) || (curP ? ppNormCarry(curP.carry) : null);
+        if (outCarry && !outP.weeks[outCarry.key]) outP.carry = outCarry;
         if (!storeSet(KEY_PLUS_PROMO, JSON.stringify(outP))) failed = true;
       }
     } catch (e) { failed = true; }
