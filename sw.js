@@ -8,9 +8,9 @@
  */
 'use strict';
 
-const SW_BUILD = '2027-01-03.3';
+const SW_BUILD = '2027-01-03.4';
 const CACHE_PREFIX = 'phdra-income-log-';
-const APP_CACHE = 'phdra-income-log-v14';
+const APP_CACHE = 'phdra-income-log-v15';
 const FONT_CACHE = 'phdra-income-log-font-v1';
 const NETWORK_TIMEOUT_MS = 3000;
 

@@ -3367,6 +3367,19 @@
     gaSaveTimer = setTimeout(gaFlushSave, GA_SAVE_DELAY);
   }
 
+  /* 저장소 영구 보관 요청: 기록을 처음 저장할 때 세션에 한 번만 부탁한다.
+     지원하지 않거나 거절돼도 오류 없이 지나가고 저장은 지금처럼 localStorage에 한다. */
+  var storagePersistAsked = false;
+  function requestStoragePersist() {
+    if (storagePersistAsked) return;
+    storagePersistAsked = true;
+    try {
+      if (!(navigator.storage && typeof navigator.storage.persist === 'function')) return;
+      var pr = navigator.storage.persist();
+      if (pr && typeof pr.catch === 'function') pr.catch(function () {});
+    } catch (e) {}
+  }
+
   function persist(rec) {
     var key = LOG_PREFIX + selectedDate;
     if (isRecordEmpty(rec)) {
@@ -3379,7 +3392,7 @@
       var isNew = !records[selectedDate];
       records[selectedDate] = rec;
       $('deleteBtn').hidden = false;
-      if (storeSet(key, JSON.stringify(rec))) { flashSaved('저장됨'); gaTrackSave(isNew); }
+      if (storeSet(key, JSON.stringify(rec))) { flashSaved('저장됨'); gaTrackSave(isNew); requestStoragePersist(); }
     }
     updateBackupAlert();
   }
@@ -6349,6 +6362,7 @@
     }
     if (settings.monthlyFixed && typeof settings.monthlyFixed === 'object' && !Array.isArray(settings.monthlyFixed) && Object.keys(settings.monthlyFixed).length) n++;
     if (settings.plusPromo && (settings.plusPromo.on === true || Object.keys(settings.plusPromo.weeks || {}).length || settings.plusPromo.carry)) n++;
+    if (settings.summaryWeekMode === 'mon' || settings.summaryWeekMode === 'coupang') n++;
     return n;
   }
 
@@ -6375,6 +6389,8 @@
     /* ⚡ 플러스 프로모션: 켜짐 여부와 주별 규칙·요건 달성을 백업에 포함 */
     var ppd = ppBackupData();
     if (ppd) settings.plusPromo = ppd;
+    /* 주간 기준(월요일~일요일 / 수요일~화요일) */
+    settings.summaryWeekMode = summaryWeekMode === 'coupang' ? 'coupang' : 'mon';
     return { schema: BACKUP_SCHEMA, exported_at: new Date().toISOString(), entries: entries, settings: settings };
   }
 
@@ -6456,6 +6472,8 @@
     /* 새 백업의 plusPromo(플러스 프로모션). 예전 백업에는 없어도 그대로 통과(하위 호환). */
     var ppParsed = ppParseBackup(rawSet.plusPromo);
     if (ppParsed) settings.plusPromo = ppParsed;
+    /* 주간 기준(월요일~일요일·수요일~화요일): 유효값일 때만. 예전 백업에는 없어도 그대로 통과(하위 호환). */
+    if (rawSet.summaryWeekMode === 'mon' || rawSet.summaryWeekMode === 'coupang') settings.summaryWeekMode = rawSet.summaryWeekMode;
     var n = Object.keys(entries).length;
     var m = countBackupSettings(settings);
     if (n === 0 && m === 0) {
@@ -6600,6 +6618,10 @@
         var outCarry = ppNormCarry(bp.carry) || (curP ? ppNormCarry(curP.carry) : null);
         if (outCarry && !outP.weeks[outCarry.key]) outP.carry = outCarry;
         if (!storeSet(KEY_PLUS_PROMO, JSON.stringify(outP))) failed = true;
+      }
+      /* 주간 기준(월요일~일요일 / 수요일~화요일): 유효값일 때만 복원한다. 예전 백업(없음)은 지금 설정을 그대로 둔다. */
+      if (!failed && (job.settings.summaryWeekMode === 'mon' || job.settings.summaryWeekMode === 'coupang')) {
+        if (!storeSet(KEY_SUM_WEEK, job.settings.summaryWeekMode)) failed = true;
       }
     } catch (e) { failed = true; }
 
